@@ -193,6 +193,16 @@ export default class StationWorld implements GameScene<'stationworld'> {
     } catch { this.concourse = null; }
 
     this.buildStationV2();
+    // 统一站厅（方案 B）：站体 GLB 自带的站厅楼板与地面站厅重叠，隐藏掉避免"两层楼板打架"
+    {
+      let hidden = 0;
+      this.scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        if (/^SM_Concourse_Slab/i.test(m.name || '')) { m.visible = false; hidden++; }
+      });
+      if (hidden) console.warn('[station] 隐藏重复站厅楼板:', hidden);
+    }
     // 记录站体实际包围盒：heightAt 只在这个范围内下沉到站台层，范围外一律地面
     {
       const box = new THREE.Box3();
@@ -209,13 +219,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
       });
       if (!box.isEmpty()) {
         box.getSize(size);
-        // 夹紧到合理的站体范围，避免个别构件的包围盒把下沉区拉得过大
-        const clampX = (v: number) => Math.min(Math.max(v, this.origin.x - 170), this.origin.x + 6);
-        const clampZ = (v: number) => Math.min(Math.max(v, this.origin.z - 26), this.origin.z + 26);
+        // 用实测范围 + 4m 余量（不再按固定偏移夹紧，避免覆盖到没有几何的区域）
         (this as any).stationBox = {
-          minX: clampX(box.min.x), maxX: clampX(box.max.x),
-          minZ: clampZ(box.min.z), maxZ: clampZ(box.max.z),
+          minX: box.min.x - 4, maxX: box.max.x + 4,
+          minZ: box.min.z - 4, maxZ: box.max.z + 4,
         };
+        console.warn('[station] 站体包围盒(实用值) x', Math.round(box.min.x - 4), '~', Math.round(box.max.x + 4),
+          ' z', Math.round(box.min.z - 4), '~', Math.round(box.max.z + 4));
         console.warn('[station] 站体范围 x', Math.round(box.min.x), '~', Math.round(box.max.x), ' z', Math.round(box.min.z), '~', Math.round(box.max.z));
       }
     }
