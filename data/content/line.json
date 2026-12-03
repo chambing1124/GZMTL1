@@ -1,0 +1,512 @@
+{
+  "id": "L1",
+  "name": {
+    "zh": "广州地铁1号线",
+    "en": "Guangzhou Metro Line 1"
+  },
+  "colour": "#F3D03E",
+  "opened": "1997-06-28",
+  "stations": [
+    {
+      "key": "XL",
+      "name": {
+        "zh": "西塱",
+        "en": "Xilang"
+      },
+      "order": 0,
+      "explorable": true,
+      "level": "ground",
+      "transfers": [
+        "GF",
+        "10",
+        "22"
+      ],
+      "xy": [
+        -3297.08,
+        -6589.15
+      ]
+    },
+    {
+      "key": "KK",
+      "name": {
+        "zh": "坑口",
+        "en": "Kengkou"
+      },
+      "order": 1,
+      "explorable": false,
+      "level": "ground",
+      "transfers": [],
+      "xy": [
+        -3249.14,
+        -5140.71
+      ]
+    },
+    {
+      "key": "HDW",
+      "name": {
+        "zh": "花地湾",
+        "en": "Huadiwan"
+      },
+      "order": 2,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -3090.28,
+        -4244.22
+      ]
+    },
+    {
+      "key": "FC",
+      "name": {
+        "zh": "芳村",
+        "en": "Fangcun"
+      },
+      "order": 3,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [
+        "11",
+        "22"
+      ],
+      "xy": [
+        -2895.77,
+        -2970.65
+      ]
+    },
+    {
+      "key": "HS",
+      "name": {
+        "zh": "黄沙",
+        "en": "Huangsha"
+      },
+      "order": 4,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [
+        "6"
+      ],
+      "xy": [
+        -2446.02,
+        -1790.87
+      ]
+    },
+    {
+      "key": "CSL",
+      "name": {
+        "zh": "长寿路",
+        "en": "Changshou Lu"
+      },
+      "order": 5,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -2268.52,
+        -780.98
+      ]
+    },
+    {
+      "key": "CJC",
+      "name": {
+        "zh": "陈家祠",
+        "en": "Chen Clan Academy"
+      },
+      "order": 6,
+      "explorable": true,
+      "level": "underground",
+      "transfers": [
+        "8"
+      ],
+      "xy": [
+        -1788.86,
+        71.65
+      ]
+    },
+    {
+      "key": "XMK",
+      "name": {
+        "zh": "西门口",
+        "en": "Ximenkou"
+      },
+      "order": 7,
+      "explorable": true,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -870.51,
+        -15.5
+      ]
+    },
+    {
+      "key": "GYQ",
+      "name": {
+        "zh": "公园前",
+        "en": "Gongyuanqian"
+      },
+      "order": 8,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [
+        "2"
+      ],
+      "xy": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "key": "NJS",
+      "name": {
+        "zh": "农讲所",
+        "en": "Peasant Movement Institute"
+      },
+      "order": 9,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        1163.14,
+        121.16
+      ]
+    },
+    {
+      "key": "LSLY",
+      "name": {
+        "zh": "烈士陵园",
+        "en": "Martyrs' Park"
+      },
+      "order": 10,
+      "explorable": true,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        2177.36,
+        135.89
+      ]
+    },
+    {
+      "key": "DSK",
+      "name": {
+        "zh": "东山口",
+        "en": "Dongshankou"
+      },
+      "order": 11,
+      "explorable": true,
+      "level": "underground",
+      "transfers": [
+        "6"
+      ],
+      "xy": [
+        3207.45,
+        -178.74
+      ]
+    },
+    {
+      "key": "YJ",
+      "name": {
+        "zh": "杨箕",
+        "en": "Yangji"
+      },
+      "order": 12,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [
+        "5"
+      ],
+      "xy": [
+        4482.14,
+        219.83
+      ]
+    },
+    {
+      "key": "TYXL",
+      "name": {
+        "zh": "体育西路",
+        "en": "Tiyu Xilu"
+      },
+      "order": 13,
+      "explorable": true,
+      "level": "underground",
+      "transfers": [
+        "3"
+      ],
+      "xy": [
+        5867.55,
+        633.24
+      ]
+    },
+    {
+      "key": "TYZX",
+      "name": {
+        "zh": "体育中心",
+        "en": "Tianhe Sports Center"
+      },
+      "order": 14,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        6555.85,
+        1033.92
+      ]
+    },
+    {
+      "key": "GZDZ",
+      "name": {
+        "zh": "广州东站",
+        "en": "Guangzhou East Railway Station"
+      },
+      "order": 15,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [
+        "3",
+        "11"
+      ],
+      "xy": [
+        6165.71,
+        2840.52
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": "XL",
+      "to": "KK",
+      "km": 1.46,
+      "runSec": 157,
+      "surface": "ground"
+    },
+    {
+      "from": "KK",
+      "to": "HDW",
+      "km": 0.93,
+      "runSec": 111,
+      "surface": "portal"
+    },
+    {
+      "from": "HDW",
+      "to": "FC",
+      "km": 1.31,
+      "runSec": 144,
+      "surface": "tunnel"
+    },
+    {
+      "from": "FC",
+      "to": "HS",
+      "km": 1.28,
+      "runSec": 142,
+      "surface": "tunnel"
+    },
+    {
+      "from": "HS",
+      "to": "CSL",
+      "km": 1.05,
+      "runSec": 121,
+      "surface": "tunnel"
+    },
+    {
+      "from": "CSL",
+      "to": "CJC",
+      "km": 1.19,
+      "runSec": 134,
+      "surface": "tunnel"
+    },
+    {
+      "from": "CJC",
+      "to": "XMK",
+      "km": 0.93,
+      "runSec": 111,
+      "surface": "tunnel"
+    },
+    {
+      "from": "XMK",
+      "to": "GYQ",
+      "km": 0.87,
+      "runSec": 106,
+      "surface": "tunnel"
+    },
+    {
+      "from": "GYQ",
+      "to": "NJS",
+      "km": 1.18,
+      "runSec": 132,
+      "surface": "tunnel"
+    },
+    {
+      "from": "NJS",
+      "to": "LSLY",
+      "km": 1.02,
+      "runSec": 119,
+      "surface": "tunnel"
+    },
+    {
+      "from": "LSLY",
+      "to": "DSK",
+      "km": 1.06,
+      "runSec": 122,
+      "surface": "tunnel"
+    },
+    {
+      "from": "DSK",
+      "to": "YJ",
+      "km": 1.32,
+      "runSec": 145,
+      "surface": "tunnel"
+    },
+    {
+      "from": "YJ",
+      "to": "TYXL",
+      "km": 1.52,
+      "runSec": 162,
+      "surface": "tunnel"
+    },
+    {
+      "from": "TYXL",
+      "to": "TYZX",
+      "km": 0.95,
+      "runSec": 113,
+      "surface": "tunnel"
+    },
+    {
+      "from": "TYZX",
+      "to": "GZDZ",
+      "km": 1.89,
+      "runSec": 194,
+      "surface": "tunnel"
+    }
+  ],
+  "memories": [
+    {
+      "id": "M01",
+      "year": "1997",
+      "segment": "XL-KK",
+      "title": {
+        "zh": "第一班车",
+        "en": "The first train"
+      },
+      "body": {
+        "zh": "1997年6月28日，1号线西塱至黄沙段开通，广州从此有了地铁。两年后的1999年6月28日，全线贯通至广州东站。",
+        "en": "On 28 June 1997 the Xilang-Huangsha section of Line 1 opened: Guangzhou had a metro. Two years later, on 28 June 1999, the full line to Guangzhou East Railway Station opened."
+      }
+    },
+    {
+      "id": "M02",
+      "year": "1997",
+      "segment": "KK-HDW",
+      "title": {
+        "zh": "阳光里的地铁",
+        "en": "A metro in the sunshine"
+      },
+      "body": {
+        "zh": "西塱到坑口一段在地面行驶，车窗外是芳村的厂房、花圃与车辆段。全线只有西塱、坑口两站在地面，这是乘客在1号线上看得到日光的一段。",
+        "en": "Between Xilang and Kengkou the trains run at ground level, past Fangcun's workshops, nurseries and the depot. Only these two stations on Line 1 are above ground, so this is the stretch where riders see daylight."
+      }
+    },
+    {
+      "id": "M03",
+      "year": "1997",
+      "segment": "HDW-FC",
+      "title": {
+        "zh": "“大西”列车",
+        "en": "The 'Daxi' trains"
+      },
+      "body": {
+        "zh": "1号线最早的A1型列车由德国Adtranz与西门子在1996至1998年间制造，常被昵称为“大西”。",
+        "en": "Line 1's first A1 cars were built by Adtranz and Siemens between 1996 and 1998. They are often nicknamed 'Daxi'."
+      }
+    },
+    {
+      "id": "M04",
+      "year": "1997",
+      "segment": "FC-HS",
+      "title": {
+        "zh": "穿过珠江",
+        "en": "Under the Pearl River"
+      },
+      "body": {
+        "zh": "列车在芳村与黄沙之间从珠江底下穿过，由珠江南岸的芳村进入老城西关。",
+        "en": "Between Fangcun and Huangsha the line dives beneath the Pearl River, from Fangcun on the south bank into the old western city."
+      }
+    },
+    {
+      "id": "M05",
+      "year": "1999",
+      "segment": "CSL-CJC",
+      "title": {
+        "zh": "西关小姐",
+        "en": "Xiguan ladies"
+      },
+      "body": {
+        "zh": "长寿路、陈家祠一带属于西关。老广常说“东山少爷，西关小姐”，西关大屋与趟栊门曾是富商人家的标志，骑楼街上则商铺林立。",
+        "en": "Changshou Lu and Chen Clan Academy lie in Xiguan. An old Cantonese saying pairs 'Dongshan young masters' with 'Xiguan young ladies': Xiguan was the merchants' quarter of grand houses and arcades."
+      }
+    },
+    {
+      "id": "M06",
+      "year": "1999",
+      "segment": "XMK-GYQ",
+      "title": {
+        "zh": "老城中轴",
+        "en": "The old city axis"
+      },
+      "body": {
+        "zh": "公园前站位于北京路与中山路一带，是广州老城的中心。后来2号线开通，这里成为广州最早的地铁换乘站之一。",
+        "en": "Gongyuanqian sits by Beijing Lu and Zhongshan Lu, the heart of the old city. Once Line 2 opened it became one of Guangzhou's first metro interchanges."
+      }
+    },
+    {
+      "id": "M07",
+      "year": "1999",
+      "segment": "LSLY-DSK",
+      "title": {
+        "zh": "东山少爷",
+        "en": "Dongshan young masters"
+      },
+      "body": {
+        "zh": "东山口以东山洋楼闻名。二十世纪初，传教士、归国华侨与官员在这里兴建了一片红砖小楼和花园。",
+        "en": "Dongshankou is known for its red-brick villas, built in the early 20th century by missionaries, returning overseas Chinese and officials."
+      }
+    },
+    {
+      "id": "M08",
+      "year": "1999",
+      "segment": "YJ-TYXL",
+      "title": {
+        "zh": "从农田到天河",
+        "en": "From fields to Tianhe"
+      },
+      "body": {
+        "zh": "1987年第六届全国运动会在新建的天河体育中心举行，周边从田野逐步变成今天的天河中央商务区。",
+        "en": "In 1987 the 6th National Games were held at the new Tianhe Sports Center; the fields around it gradually became today's Tianhe CBD."
+      }
+    },
+    {
+      "id": "M09",
+      "year": "1999",
+      "segment": "TYXL-TYZX",
+      "title": {
+        "zh": "天河城",
+        "en": "Teemall"
+      },
+      "body": {
+        "zh": "1996年开业的天河城常被称为“中国第一Mall”，天河路商圈随之兴旺起来。",
+        "en": "Teemall opened in 1996. Often called 'China's first mall', it helped the Tianhe Road shopping district take off."
+      }
+    },
+    {
+      "id": "M10",
+      "year": "1999",
+      "segment": "DSK-YJ",
+      "title": {
+        "zh": "黄色的1号线",
+        "en": "Yellow Line 1"
+      },
+      "body": {
+        "zh": "1号线的线路色是黄色。从线路图到站内导向标识，这一抹黄色帮乘客一眼认出1号线。",
+        "en": "Line 1's colour is yellow. On maps and station signs, that yellow tells riders at a glance which line they are on."
+      }
+    }
+  ]
+}

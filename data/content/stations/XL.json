@@ -1,0 +1,321 @@
+{
+  "key": "XL",
+  "name": {
+    "zh": "西塱",
+    "en": "Xilang"
+  },
+  "level": "ground",
+  "platformType": "island",
+  "transfers": [
+    "GF",
+    "10",
+    "22"
+  ],
+  "intro": {
+    "zh": "1号线西端起点，地面车站，旁边就是西塱车辆段。可换乘广佛线、10号线和22号线。",
+    "en": "Western terminus at ground level beside the Xilang depot. Interchange with the Guangfo Line, Line 10 and Line 22."
+  },
+  "story": {
+    "title": {
+      "zh": "从这里出发",
+      "en": "Where it all started"
+    },
+    "body": {
+      "zh": "1997年6月28日，1号线首段从西塱开到黄沙。近三十年来，列车每天从这片露天的站台出发，驶过芳村，钻入珠江底。",
+      "en": "On 28 June 1997 the first section of Line 1 opened from Xilang to Huangsha. For nearly thirty years trains have left these open-air platforms every day, crossed Fangcun and dived under the Pearl River."
+    }
+  },
+  "tile": "XL",
+  "exits": [
+    {
+      "ref": "A",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道南",
+        "en": "Huadi Avenue (S)"
+      },
+      "scene": false,
+      "osm": [
+        48.75,
+        -169.88
+      ]
+    },
+    {
+      "ref": "B",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道南",
+        "en": "Huadi Avenue (S)"
+      },
+      "scene": false,
+      "osm": [
+        35.96,
+        -174.89
+      ]
+    },
+    {
+      "ref": "C",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道南",
+        "en": "Huadi Road South"
+      },
+      "scene": false,
+      "osm": [
+        58.62,
+        -124.68
+      ]
+    },
+    {
+      "ref": "D",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道中",
+        "en": "Huadi Avenue Central"
+      },
+      "scene": false,
+      "osm": [
+        168.2,
+        127.31
+      ]
+    },
+    {
+      "ref": "E",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道南",
+        "en": "Huadi Road South"
+      },
+      "scene": true,
+      "osm": [
+        74.08,
+        -72.13
+      ],
+      "spawn": {
+        "x": 80.0,
+        "y": -78.0,
+        "heading": 300
+      }
+    },
+    {
+      "ref": "F",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道中",
+        "en": "Huadi Avenue Central"
+      },
+      "scene": false,
+      "osm": [
+        219.89,
+        214.82
+      ]
+    },
+    {
+      "ref": "G",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道中、市一眼耳鼻喉口腔中心",
+        "en": "Huadi Avenue Central / Ophthalmology Otolaryngology and Stomatology Medical Center of Guangzhou First People's Hospital"
+      },
+      "scene": false,
+      "osm": [
+        149.92,
+        209.19
+      ]
+    },
+    {
+      "ref": "J",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道中",
+        "en": "Huadi Avenue Central"
+      },
+      "scene": false,
+      "osm": [
+        9.56,
+        92.71
+      ]
+    },
+    {
+      "ref": "K",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道南",
+        "en": "Huadi Road South"
+      },
+      "scene": false,
+      "osm": [
+        -153.17,
+        -50.71
+      ]
+    },
+    {
+      "ref": "L",
+      "status": "open",
+      "leadsTo": {
+        "zh": "花地大道南",
+        "en": "Huadi Road South"
+      },
+      "scene": false,
+      "osm": [
+        -56.69,
+        -188.69
+      ]
+    }
+  ],
+  "infoPoints": [
+    {
+      "id": "XL-I1",
+      "title": {
+        "zh": "1号线的起点",
+        "en": "Start of Line 1"
+      },
+      "era": "1997",
+      "body": {
+        "zh": "西塱站是1号线的西端起点。1997年6月28日西塱至黄沙段开通，1999年6月28日全线贯通到广州东站，全长约18.5公里，共16座车站。",
+        "en": "Xilang is the western terminus of Line 1. The Xilang-Huangsha section opened on 28 June 1997 and the full 18.5 km line with 16 stations on 28 June 1999."
+      },
+      "x": 65.1,
+      "y": -57.6,
+      "anchor": {
+        "zh": "西塱站",
+        "en": "Xilang station"
+      }
+    },
+    {
+      "id": "XL-I2",
+      "title": {
+        "zh": "地面段",
+        "en": "The open-air section"
+      },
+      "era": "1997-",
+      "body": {
+        "zh": "西塱至坑口之间的线路在地面上行驶，乘客能在车窗里看到阳光、厂房和车辆段。1号线其余各站都在地下，这段露天线路近三十年来一直是它的一张名片。",
+        "en": "Between Xilang and Kengkou the line runs at ground level, with sunlight, workshops and the depot outside the windows. Every other station on Line 1 is underground, so for nearly thirty years this open-air stretch has been one of the line's signatures."
+      },
+      "x": 40.0,
+      "y": 10.0,
+      "anchor": {
+        "zh": "露天轨道",
+        "en": "Open-air tracks"
+      }
+    },
+    {
+      "id": "XL-I3",
+      "title": {
+        "zh": "西塱车辆段",
+        "en": "Xilang depot"
+      },
+      "body": {
+        "zh": "站台旁的大片厂房属于西塱车辆段，1号线的列车在这里停放、检修和清洗。",
+        "en": "The large sheds beside the platforms belong to the Xilang depot, where Line 1 trains are stabled, serviced and washed."
+      },
+      "x": 70.0,
+      "y": 20.0,
+      "anchor": {
+        "zh": "车辆段",
+        "en": "Depot"
+      },
+      "era": ""
+    },
+    {
+      "id": "XL-I4",
+      "title": {
+        "zh": "花地",
+        "en": "Huadi, the flower land"
+      },
+      "body": {
+        "zh": "西塱所在的芳村，花地一带早在九世纪就以花圃闻名，种花育苗的传统延续至今。如今的花地大道、花地湾站都沿用了这个地名。",
+        "en": "Fangcun, where Xilang lies, has been known for the flower nurseries of Huadi since as early as the 9th century, and the trade continues today. Huadi Avenue and Huadiwan station carry the name."
+      },
+      "x": 120.0,
+      "y": -150.0,
+      "anchor": {
+        "zh": "花地大道",
+        "en": "Huadi Avenue"
+      },
+      "era": ""
+    }
+  ],
+  "checkinSpots": [
+    {
+      "id": "XL-CK1",
+      "name": {
+        "zh": "西塱 · 地面段",
+        "en": "Xilang · open-air section"
+      },
+      "x": 52.0,
+      "y": -20.0,
+      "radius": 14,
+      "stamp": {
+        "motif": {
+          "zh": "地面行驶的列车与花",
+          "en": "Train at ground level, with flowers"
+        },
+        "colour": "#B5473A"
+      }
+    }
+  ],
+  "landmarks": [],
+  "shops": [
+    {
+      "id": "XL-S1",
+      "name": {
+        "zh": "花地手信（示例店铺）",
+        "en": "Huadi Gifts (demo shop)"
+      },
+      "category": {
+        "zh": "花卉手信",
+        "en": "Flower gifts"
+      },
+      "x": 68.12,
+      "y": -65.05,
+      "heading": 252.8,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1519715475",
+      "products": [
+        "XL-P1",
+        "XL-P2",
+        "XL-P3"
+      ]
+    },
+    {
+      "id": "XL-S2",
+      "name": {
+        "zh": "芳村茶居（示例餐厅）",
+        "en": "Fangcun Tea House (demo restaurant)"
+      },
+      "category": {
+        "zh": "粤式茶点",
+        "en": "Cantonese dim sum"
+      },
+      "x": 51.63,
+      "y": -117.88,
+      "heading": 253.1,
+      "facade": "brick",
+      "kind": "restaurant",
+      "realAddress": {
+        "zh": "示例餐厅，待商家入驻",
+        "en": "Demo restaurant, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1519715476",
+      "products": [
+        "XL-D1",
+        "XL-D2",
+        "XL-D3",
+        "XL-D4",
+        "XL-D5"
+      ]
+    }
+  ],
+  "sources": [
+    "https://cs.gzmtr.com/",
+    "https://www.openstreetmap.org",
+    "https://en.wikipedia.org/wiki/Line_1_(Guangzhou_Metro)"
+  ]
+}

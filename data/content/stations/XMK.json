@@ -1,0 +1,250 @@
+{
+  "key": "XMK",
+  "name": {
+    "zh": "西门口",
+    "en": "Ximenkou"
+  },
+  "level": "underground",
+  "platformType": "island",
+  "transfers": [],
+  "intro": {
+    "zh": "广州古城西门所在，光孝寺与骑楼老街就在附近。",
+    "en": "Site of the old city's west gate, near Guangxiao Temple and the arcade streets."
+  },
+  "story": {
+    "title": {
+      "zh": "城门不在，地名还在",
+      "en": "The gate is gone, the name remains"
+    },
+    "body": {
+      "zh": "“西门口”就是明清广州城西门的门口。城墙在二十世纪初拆除修路，地名却一直留到今天，成了1号线的站名。",
+      "en": "Ximenkou means 'at the West Gate' of Ming and Qing Guangzhou. The walls came down in the early 20th century to make way for roads, but the name survived, and became a Line 1 station."
+    }
+  },
+  "tile": "XMK",
+  "exits": [
+    {
+      "ref": "A",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山六路、人民中路、纸行路、广州市妇婴医院、广州市儿童医院",
+        "en": "Zhongshan 6ᵗʰ Road / Renmin Middle Road / Zhihang Road / Guangzhou Women and Infants' Hospital / Guangzhou Children’s Hospital"
+      },
+      "scene": false,
+      "osm": [
+        -29.78,
+        -35.46
+      ]
+    },
+    {
+      "ref": "B",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山六路、光塔路、朝天路、纸行路、海珠中路、惠福西路、诗书路",
+        "en": "Zhongshan 6ᵗʰ Road / Guangta Road / Chaotian Road / Zhihang Road / Haizhu Middle Road / Huifu West Road / Shishu Road"
+      },
+      "scene": false,
+      "osm": [
+        77.63,
+        -33.84
+      ]
+    },
+    {
+      "ref": "C",
+      "status": "open",
+      "leadsTo": {
+        "zh": "光孝路、中山六路、海珠北路、广州光孝寺",
+        "en": "Guangxiao Road / Zhongshan 6ᵗʰ Road / Haizhu North Road / Guangzhou Guangxiao Temple"
+      },
+      "scene": true,
+      "osm": [
+        45.13,
+        45.89
+      ],
+      "spawn": {
+        "x": 27.8,
+        "y": 47.3,
+        "heading": 90
+      }
+    },
+    {
+      "ref": "D",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山六路、中山七路、人民北路、光复北路、西华路、广州市第一人民医院、广州南粤医药研究所",
+        "en": "Zhongshan 6ᵗʰ Road / Zhongshan 7ᵗʰ Road / Renmin North Road / Guangfu North Road / Xihua Road / GUANGZHOU FIRST PEOPLE'S HOSPITAL / Guangzhou Nanyue Institute of Medicine"
+      },
+      "scene": true,
+      "osm": [
+        -23.98,
+        16.46
+      ],
+      "spawn": {
+        "x": -31.5,
+        "y": 9.4,
+        "heading": 270
+      }
+    }
+  ],
+  "infoPoints": [
+    {
+      "id": "XMK-I1",
+      "title": {
+        "zh": "古城西门",
+        "en": "The old West Gate"
+      },
+      "era": "Ming-Qing",
+      "body": {
+        "zh": "明清时期，广州城的西门就在这一带，城门外便是商业繁盛的西关。二十世纪初广州拆城墙、修马路，城门消失了，“西门口”的名字保留了下来。",
+        "en": "In Ming and Qing times the city's west gate stood here, with the bustling Xiguan district outside. In the early 20th century the walls were pulled down for roads; the gate vanished, the name stayed."
+      },
+      "x": -10.0,
+      "y": 10.0,
+      "anchor": {
+        "zh": "西门口",
+        "en": "Ximenkou"
+      }
+    },
+    {
+      "id": "XMK-I2",
+      "title": {
+        "zh": "未有羊城，先有光孝",
+        "en": "'Guangxiao before the city'"
+      },
+      "era": "",
+      "body": {
+        "zh": "从C口出站往北就是光孝寺。广州有“未有羊城，先有光孝”的说法，形容这座古寺历史之久。禅宗六祖慧能曾在此剃度。",
+        "en": "North of exit C is Guangxiao Temple. A local saying claims 'Guangxiao came before the city', so old is the temple. Huineng, the Sixth Patriarch of Chan Buddhism, was tonsured here."
+      },
+      "x": 48.0,
+      "y": 80.0,
+      "anchor": {
+        "zh": "光孝路",
+        "en": "Guangxiao Lu"
+      }
+    }
+  ],
+  "checkinSpots": [
+    {
+      "id": "XMK-CK1",
+      "name": {
+        "zh": "西门口 · 古城西门",
+        "en": "Ximenkou · the old West Gate"
+      },
+      "x": 19.0,
+      "y": 30.0,
+      "radius": 14,
+      "stamp": {
+        "motif": {
+          "zh": "城门与雉堞",
+          "en": "City gate and battlements"
+        },
+        "colour": "#B5473A"
+      }
+    },
+    {
+      "id": "XMK-CK2",
+      "name": {
+        "zh": "光孝寺 · 山门",
+        "en": "Guangxiao Temple · gate"
+      },
+      "x": 35.5,
+      "y": 47.0,
+      "radius": 8,
+      "stamp": {
+        "motif": {
+          "zh": "光孝寺大殿与菩提树",
+          "en": "Guangxiao hall and bodhi tree"
+        },
+        "colour": "#B5473A"
+      }
+    }
+  ],
+  "landmarks": [],
+  "shops": [
+    {
+      "id": "XMK-S1",
+      "name": {
+        "zh": "光孝素斋（示例餐厅）",
+        "en": "Guangxiao Vegetarian (demo restaurant)"
+      },
+      "category": {
+        "zh": "素菜",
+        "en": "Vegetarian"
+      },
+      "x": 21.97,
+      "y": 60.82,
+      "heading": 282.9,
+      "facade": "brick",
+      "kind": "restaurant",
+      "realAddress": {
+        "zh": "示例餐厅，待商家入驻",
+        "en": "Demo restaurant, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1466372710",
+      "products": [
+        "XMK-D1",
+        "XMK-D2",
+        "XMK-D3",
+        "XMK-D4",
+        "XMK-D5"
+      ]
+    },
+    {
+      "id": "XMK-S2",
+      "name": {
+        "zh": "骑楼手信（示例店铺）",
+        "en": "Arcade Gifts (demo shop)"
+      },
+      "category": {
+        "zh": "西关手信",
+        "en": "Xiguan gifts"
+      },
+      "x": -5.7,
+      "y": 12.7,
+      "heading": 180.0,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/299232408",
+      "products": [
+        "XMK-P1",
+        "XMK-P2",
+        "XMK-P3"
+      ]
+    },
+    {
+      "id": "XMK-S3",
+      "name": {
+        "zh": "光孝寺（示例寺院）",
+        "en": "Guangxiao Temple (demo temple)"
+      },
+      "category": {
+        "zh": "千年古刹",
+        "en": "A thousand-year temple"
+      },
+      "x": 40.0,
+      "y": 47.0,
+      "heading": 270.0,
+      "facade": "lingnan",
+      "kind": "temple",
+      "realAddress": {
+        "zh": "示例寺院，待寺院授权",
+        "en": "Demo temple, permission pending"
+      },
+      "source": "https://www.openstreetmap.org/relation/1234567",
+      "products": [
+        "XMK-P4",
+        "XMK-P5",
+        "XMK-P6"
+      ]
+    }
+  ],
+  "sources": [
+    "https://cs.gzmtr.com/",
+    "https://www.openstreetmap.org"
+  ]
+}

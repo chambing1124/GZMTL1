@@ -1,0 +1,95 @@
+{
+  "disclosure": {
+    "zh": "商品链接",
+    "en": "Product links"
+  },
+  "currencyRates": {
+    "CNY": 1,
+    "USD": 0.14,
+    "EUR": 0.13,
+    "HKD": 1.09
+  },
+  "products": [
+    {
+      "id": "CJC-P1",
+      "shopId": "CJC-S1",
+      "name": {
+        "zh": "茶叶",
+        "en": "Tea"
+      },
+      "desc": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "price": {
+        "amount": 88,
+        "currency": "CNY"
+      },
+      "images": [
+        "/assets/products/CJC-P1.jpg"
+      ],
+      "tags": [
+        "tea"
+      ],
+      "status": "live",
+      "links": {
+        "cn": "https://example.org/tea?utm_source=shop#buy",
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-P2",
+      "shopId": "CJC-S1",
+      "name": {
+        "zh": "茶叶",
+        "en": "Tea"
+      },
+      "desc": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "price": {
+        "amount": 88,
+        "currency": "CNY"
+      },
+      "images": [
+        "/assets/products/CJC-P2.jpg"
+      ],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-P1",
+      "shopId": "XMK-S1",
+      "name": {
+        "zh": "茶叶",
+        "en": "Tea"
+      },
+      "desc": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "price": {
+        "amount": 88,
+        "currency": "CNY"
+      },
+      "images": [
+        "/assets/products/XMK-P1.jpg"
+      ],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,798 @@
+{
+ "scene": "GZL1_Platform",
+ "station": "DSK",
+ "units": "metre",
+ "axes_blender": "X along platform (+X to 广州东站), Y across, Z up; floor Z=0",
+ "axes_threejs": "glTF/three.js: x = X, y = Z, z = -Y",
+ "player": {
+  "eye_height": 1.6,
+  "capsule_radius": 0.3,
+  "capsule_height": 1.75,
+  "step_height": 0.2
+ },
+ "walkable_polygon_xy": [
+  [
+   -71.7,
+   -5.71
+  ],
+  [
+   71.7,
+   -5.71
+  ],
+  [
+   71.7,
+   5.71
+  ],
+  [
+   -71.7,
+   5.71
+  ]
+ ],
+ "colliders": [
+  {
+   "name": "COL_Floor_Walkable",
+   "kind": "walkable",
+   "shape": "box",
+   "min": [
+    -72.0,
+    -5.76,
+    -0.1
+   ],
+   "max": [
+    72.0,
+    5.76,
+    0.0
+   ]
+  },
+  {
+   "name": "COL_PSD_N",
+   "kind": "wall",
+   "shape": "box",
+   "min": [
+    -72.0,
+    5.76,
+    0.0
+   ],
+   "max": [
+    72.0,
+    6.0,
+    3.2
+   ]
+  },
+  {
+   "name": "COL_PSD_S",
+   "kind": "wall",
+   "shape": "box",
+   "min": [
+    -72.0,
+    -6.0,
+    0.0
+   ],
+   "max": [
+    72.0,
+    -5.76,
+    3.2
+   ]
+  },
+  {
+   "name": "COL_EndWall_W",
+   "kind": "wall",
+   "shape": "box",
+   "min": [
+    -72.3,
+    -6.0,
+    0.0
+   ],
+   "max": [
+    -72.0,
+    6.0,
+    3.2
+   ]
+  },
+  {
+   "name": "COL_EndWall_E",
+   "kind": "wall",
+   "shape": "box",
+   "min": [
+    72.0,
+    -6.0,
+    0.0
+   ],
+   "max": [
+    72.3,
+    6.0,
+    3.2
+   ]
+  },
+  {
+   "name": "COL_Ceiling",
+   "kind": "ceiling",
+   "shape": "box",
+   "min": [
+    -72.0,
+    -6.0,
+    3.2
+   ],
+   "max": [
+    72.0,
+    6.0,
+    3.3
+   ]
+  },
+  {
+   "name": "COL_StairEscalatorGroup",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    -7.05,
+    -2.3,
+    0.0
+   ],
+   "max": [
+    7.4,
+    2.3,
+    5.2
+   ]
+  },
+  {
+   "name": "COL_Column_S_01",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -67.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_01",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -67.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_02",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -58.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_02",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -58.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_03",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -49.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_03",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -49.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_04",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -40.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_04",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -40.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_05",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -31.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_05",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -31.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_06",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -22.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_06",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -22.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_07",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -13.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_07",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -13.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_08",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -4.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_08",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -4.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_09",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    4.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_09",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    4.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_10",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    13.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_10",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    13.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_11",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    22.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_11",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    22.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_12",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    31.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_12",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    31.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_13",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    40.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_13",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    40.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_14",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    49.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_14",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    49.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_15",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    58.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_15",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    58.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_S_16",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    67.5,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Column_N_16",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    67.5,
+    2.7,
+    0.0
+   ],
+   "radius": 0.42000000000000004,
+   "height": 3.2
+  },
+  {
+   "name": "COL_Bench_S_-58",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    -59.47,
+    -0.56,
+    0.0
+   ],
+   "max": [
+    -57.53,
+    -0.04,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_N_-58",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    -59.47,
+    0.04,
+    0.0
+   ],
+   "max": [
+    -57.53,
+    0.56,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_S_-40",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    -41.47,
+    -0.56,
+    0.0
+   ],
+   "max": [
+    -39.53,
+    -0.04,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_N_-40",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    -41.47,
+    0.04,
+    0.0
+   ],
+   "max": [
+    -39.53,
+    0.56,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_S_-22",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    -23.47,
+    -0.56,
+    0.0
+   ],
+   "max": [
+    -21.53,
+    -0.04,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_N_-22",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    -23.47,
+    0.04,
+    0.0
+   ],
+   "max": [
+    -21.53,
+    0.56,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_S_+22",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    21.53,
+    -0.56,
+    0.0
+   ],
+   "max": [
+    23.47,
+    -0.04,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_N_+22",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    21.53,
+    0.04,
+    0.0
+   ],
+   "max": [
+    23.47,
+    0.56,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_S_+40",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    39.53,
+    -0.56,
+    0.0
+   ],
+   "max": [
+    41.47,
+    -0.04,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_N_+40",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    39.53,
+    0.04,
+    0.0
+   ],
+   "max": [
+    41.47,
+    0.56,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_S_+58",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    57.53,
+    -0.56,
+    0.0
+   ],
+   "max": [
+    59.47,
+    -0.04,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bench_N_+58",
+   "kind": "block",
+   "shape": "box",
+   "min": [
+    57.53,
+    0.04,
+    0.0
+   ],
+   "max": [
+    59.47,
+    0.56,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Bin_S_-32",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -30.75,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.21,
+   "height": 0.84
+  },
+  {
+   "name": "COL_Bin_N_-32",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -30.75,
+    2.7,
+    0.0
+   ],
+   "radius": 0.21,
+   "height": 0.84
+  },
+  {
+   "name": "COL_Bin_S_+32",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    32.25,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.21,
+   "height": 0.84
+  },
+  {
+   "name": "COL_Bin_N_+32",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    32.25,
+    2.7,
+    0.0
+   ],
+   "radius": 0.21,
+   "height": 0.84
+  },
+  {
+   "name": "COL_Bin_S_-50",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -48.75,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.21,
+   "height": 0.84
+  },
+  {
+   "name": "COL_Bin_N_-50",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    -48.75,
+    2.7,
+    0.0
+   ],
+   "radius": 0.21,
+   "height": 0.84
+  },
+  {
+   "name": "COL_Bin_S_+50",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    50.25,
+    -2.7,
+    0.0
+   ],
+   "radius": 0.21,
+   "height": 0.84
+  },
+  {
+   "name": "COL_Bin_N_+50",
+   "kind": "block",
+   "shape": "cylinder",
+   "center": [
+    50.25,
+    2.7,
+    0.0
+   ],
+   "radius": 0.21,
+   "height": 0.84
+  }
+ ]
+}

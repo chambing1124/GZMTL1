@@ -1,0 +1,64 @@
+{
+  "inputBytes": 2423264,
+  "outputBytes": 522576,
+  "textureCodec": "webp",
+  "fallback": false,
+  "before": {
+    "triangles": 22004,
+    "drawCalls": 879,
+    "batches": 0,
+    "instances": 0,
+    "nodes": 879,
+    "meshes": 879,
+    "materials": 12,
+    "textures": [
+      {
+        "name": "panel_figures2",
+        "size": [
+          285,
+          175
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "panel_birds",
+        "size": [
+          1080,
+          420
+        ],
+        "mimeType": "image/png"
+      }
+    ],
+    "extensions": []
+  },
+  "triangles": 22004,
+  "drawCalls": 137,
+  "batches": 53,
+  "instances": 795,
+  "nodes": 137,
+  "meshes": 137,
+  "materials": 12,
+  "textures": [
+    {
+      "name": "panel_figures2",
+      "size": [
+        256,
+        128
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "panel_birds",
+      "size": [
+        1024,
+        512
+      ],
+      "mimeType": "image/webp"
+    }
+  ],
+  "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+  ]
+}

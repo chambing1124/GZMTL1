@@ -1,0 +1,318 @@
+{
+  "key": "DSK",
+  "name": {
+    "zh": "东山口",
+    "en": "Dongshankou"
+  },
+  "level": "underground",
+  "platformType": "island",
+  "transfers": [
+    "6"
+  ],
+  "intro": {
+    "zh": "东山洋楼与新河浦的红砖小巷，老洋房里开满了小店。可换乘6号线。",
+    "en": "Red-brick villas and quiet lanes of Dongshan, now full of small shops. Interchange with Line 6."
+  },
+  "story": {
+    "title": {
+      "zh": "东山少爷的街区",
+      "en": "The quarter of the Dongshan young masters"
+    },
+    "body": {
+      "zh": "从东山口F口出站，沿署前路往南走一两百米，楼房慢慢变矮，红砖小楼和老树出现在路两边。一百年前，这里是城东的新住宅区；1999年，1号线把它和整座城市连在了一起。",
+      "en": "Leave by exit F and walk a couple of hundred metres south along Shuqian Lu: the buildings get lower and red-brick villas and old trees appear. A century ago this was the city's new eastern suburb; in 1999 Line 1 joined it to the rest of the city."
+    }
+  },
+  "tile": "DSK",
+  "exits": [
+    {
+      "ref": "A",
+      "status": "closed",
+      "leadsTo": {
+        "zh": "中山二路（暂时关闭）",
+        "en": "Zhongshan 2nd Road (temporarily closed)"
+      },
+      "scene": false,
+      "osm": null
+    },
+    {
+      "ref": "C",
+      "status": "open",
+      "leadsTo": {
+        "zh": "农林下路、三育路、东山公交站场、广东药科大学附属第一医院、广东省老干部大学",
+        "en": "Nonglin Xia Road / Sanyu Road / Dongshan Bus Terminal / The First Affiliated Hospital of Guangdong Pharmaceutical University / Guangdong Veteran Cadre University"
+      },
+      "scene": false,
+      "osm": [
+        5.2,
+        117.86
+      ]
+    },
+    {
+      "ref": "D",
+      "status": "open",
+      "leadsTo": {
+        "zh": "农林上路、中山一路、省人大、广州市育才中学",
+        "en": "Nonglin Shang Road / Zhongshan 1st Road / Guangdong Provincial People's Congress / Guangzhou Yucai Middle School"
+      },
+      "scene": false,
+      "osm": [
+        144.36,
+        118.08
+      ]
+    },
+    {
+      "ref": "E",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山一路、署前路、达道路、共青团广东省委员会、广州市越秀区少年宫、广州市第七中学、广州市培正中学、中共三大会址纪念馆(全国爱国主义教育示范基地)",
+        "en": "Zhongshan 1st Road / Shuqian Road / Dadao Road / The Communist Youth League of Guangdong Province / Guangzhou Children's Palace in Yuexiu District / Guangzhou No.7 Middle School / Guangzhou Pui Ching Middle School / The Memorial of the Third National Congress of the Communist Party of China (National Patriotic Education Demonstration Base)"
+      },
+      "scene": true,
+      "osm": [
+        17.64,
+        -41.43
+      ],
+      "spawn": {
+        "x": 10.8,
+        "y": -46.2,
+        "heading": 185
+      }
+    },
+    {
+      "ref": "F",
+      "status": "open",
+      "leadsTo": {
+        "zh": "市政通道（2、3、4号出口）、署前路、中山二路、东华北路、龟岗大马路",
+        "en": "Municipal Walkway (Exit2, 3, 4) / Shuqian Road / Zhongshan 2nd Road / Donghua North Road / Guigang Road"
+      },
+      "scene": true,
+      "osm": [
+        -39.87,
+        -27.03
+      ],
+      "spawn": {
+        "x": -30.8,
+        "y": -44.4,
+        "heading": 181
+      }
+    }
+  ],
+  "infoPoints": [
+    {
+      "id": "DSK-I1",
+      "title": {
+        "zh": "东山口：东山的路口",
+        "en": "Dongshankou: the way into Dongshan"
+      },
+      "body": {
+        "zh": "“东山”一名可追溯到明代：成化年间，太监韦眷在老城东面的小山岗上建了东山寺，这一带由此得名。二十世纪初，这里还是城郊，随着道路修通和新式住宅兴起，东山逐渐成为广州的高级住宅区，“东山口”就是进入这片街区的路口。\n出站后沿署前路往南走，就进入了东山洋楼最集中的一带。",
+        "en": "The name Dongshan, 'East Hill', goes back to the Ming dynasty, when the eunuch Wei Juan built Dongshan Temple on a low hill east of the old city. In the early 20th century new roads and modern houses turned the suburb into one of Guangzhou's most desirable neighbourhoods; Dongshankou, 'the mouth of Dongshan', is the way in.\nWalk south along Shuqian Lu to reach the densest cluster of Dongshan's villas."
+      },
+      "era": "",
+      "x": -28.0,
+      "y": -62.0,
+      "anchor": {
+        "zh": "东山口：东山的路口",
+        "en": "Dongshankou: the way into Dongshan"
+      }
+    },
+    {
+      "id": "DSK-I2",
+      "title": {
+        "zh": "东山洋楼",
+        "en": "The red-brick villas of Dongshan"
+      },
+      "body": {
+        "zh": "庙前西街、龟岗大马路、恤孤院路一带保存着大量民国时期的红砖小楼。它们多建于二十世纪二三十年代，主人有归国华侨、政界人物和教会人士。红砖清水墙、拱形窗、外廊和带围墙的小花园，是这些建筑的共同特点。\n老广说“东山少爷，西关小姐”，前半句说的就是住在这里的富家子弟，后半句则指城西西关的商户千金。",
+        "en": "Around Miaoqian Xijie, Guigang Damalu and Xuguyuan Lu stand many Republic-era red-brick villas, mostly built in the 1920s and 1930s for returning overseas Chinese, officials and church families. Fair-faced red brick, arched windows, verandas and small walled gardens are their signature.\nThe old saying 'Dongshan young masters, Xiguan young ladies' pairs the well-off sons of these households with the merchants' daughters of Xiguan in the west of the city."
+      },
+      "era": "1920s-1930s",
+      "x": -85.7,
+      "y": -216.5,
+      "anchor": {
+        "zh": "东山洋楼",
+        "en": "The red-brick villas of Dongshan"
+      }
+    },
+    {
+      "id": "DSK-I3",
+      "title": {
+        "zh": "教会与东山的开发",
+        "en": "Missionaries and the making of Dongshan"
+      },
+      "body": {
+        "zh": "二十世纪初，美国南方浸信会的传教士在东山建起教堂、学校和医院，周边道路和住宅随之兴起。今天的基督教东山堂就在寺贝通津一带，红砖教堂是东山街区的地标之一。",
+        "en": "In the early 1900s American Southern Baptist missionaries built a church, schools and a hospital in Dongshan, and roads and houses followed. The red-brick Tung Shan church near Sibei Tongjin is still one of the neighbourhood's landmarks."
+      },
+      "era": "early 1900s",
+      "x": 165.0,
+      "y": -150.0,
+      "anchor": {
+        "zh": "教会与东山的开发",
+        "en": "Missionaries and the making of Dongshan"
+      }
+    },
+    {
+      "id": "DSK-I4",
+      "title": {
+        "zh": "百年名校",
+        "en": "Century-old schools"
+      },
+      "body": {
+        "zh": "培正、培道两所浸信会学校早在二十世纪初就落户东山，至今已逾百年；培道女中的校园后来成为广州市第七中学。两校校园里仍留存着不少老建筑，讲述着这段教育历史。",
+        "en": "The Baptist schools Pui Ching and Pui To settled in Dongshan in the early 1900s, more than a century ago; Pui To's campus is now Guangzhou No.7 Middle School. Both campuses keep many historic buildings that tell this story."
+      },
+      "era": "",
+      "x": 168.0,
+      "y": -205.0,
+      "anchor": {
+        "zh": "百年名校",
+        "en": "Century-old schools"
+      }
+    },
+    {
+      "id": "DSK-I5",
+      "title": {
+        "zh": "恤孤院路与中共三大",
+        "en": "Xuguyuan Lu and the CPC's Third Congress"
+      },
+      "body": {
+        "zh": "1923年6月12日至20日，中国共产党第三次全国代表大会在广州东山恤孤院后街31号（今恤孤院路3号）召开。会址原建筑后来毁于日军轰炸，今天的中共三大会址纪念馆就建在原址上；附近新河浦的春园，据记载曾是部分代表的住所。",
+        "en": "From 12 to 20 June 1923 the Communist Party of China held its Third National Congress at what is now 3 Xuguyuan Lu in Dongshan. The original building was later destroyed by Japanese bombing; a memorial museum now stands on the site, and the nearby Chunyuan villa on Xinhepu is recorded as housing some of the delegates."
+      },
+      "era": "1923",
+      "x": 112.0,
+      "y": -318.0,
+      "anchor": {
+        "zh": "恤孤院路与中共三大",
+        "en": "Xuguyuan Lu and the CPC's Third Congress"
+      }
+    },
+    {
+      "id": "DSK-I6",
+      "title": {
+        "zh": "老东山的日常",
+        "en": "Everyday Dongshan"
+      },
+      "body": {
+        "zh": "署前路一带是东山街坊买菜、逛街的地方。老百货商店、街市和小吃店是几代人的共同记忆；如今红砖楼里又开出了咖啡店、书店和设计师小店，老街区有了新的生活。",
+        "en": "Shuqian Lu is where Dongshan residents have long shopped: old department stores, the wet market and snack shops are shared memories. Today the old villas also house cafés, bookshops and designer stores, giving the neighbourhood a new life."
+      },
+      "era": "",
+      "x": -62.0,
+      "y": -150.0,
+      "anchor": {
+        "zh": "老东山的日常",
+        "en": "Everyday Dongshan"
+      }
+    }
+  ],
+  "checkinSpots": [
+    {
+      "id": "DSK-CK1",
+      "name": {
+        "zh": "庙前西街 · 红砖洋楼",
+        "en": "Miaoqian Xijie · red-brick villas"
+      },
+      "x": -82.0,
+      "y": -214.0,
+      "radius": 12,
+      "stamp": {
+        "motif": {
+          "zh": "红砖洋楼与外廊",
+          "en": "Red-brick villa with veranda"
+        },
+        "colour": "#B5473A"
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "DSK-L1",
+      "name": {
+        "zh": "基督教东山堂",
+        "en": "Tung Shan Church"
+      },
+      "x": 181.0,
+      "y": -128.0,
+      "built": "1900s",
+      "kind": "church",
+      "visual": "red brick church"
+    },
+    {
+      "id": "DSK-L2",
+      "name": {
+        "zh": "东山洋楼群",
+        "en": "Dongshan villas"
+      },
+      "x": -95.0,
+      "y": -222.0,
+      "built": "1920s-1930s",
+      "kind": "villa",
+      "visual": "2-3 storey red brick villas"
+    }
+  ],
+  "shops": [
+    {
+      "id": "DSK-S1",
+      "name": {
+        "zh": "红砖手信（示例店铺）",
+        "en": "Red Brick Gifts (demo shop)"
+      },
+      "category": {
+        "zh": "文创手信",
+        "en": "Gifts & crafts"
+      },
+      "x": -95.91,
+      "y": -210.17,
+      "heading": 179.0,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/514785670",
+      "products": [
+        "DSK-P1",
+        "DSK-P2",
+        "DSK-P3",
+        "DSK-P4"
+      ]
+    },
+    {
+      "id": "DSK-S2",
+      "name": {
+        "zh": "东山茶室（示例餐厅）",
+        "en": "Dongshan Tea Room (demo restaurant)"
+      },
+      "category": {
+        "zh": "粤式茶点",
+        "en": "Cantonese dim sum"
+      },
+      "x": -54.49,
+      "y": -229.8,
+      "heading": 117.1,
+      "facade": "brick",
+      "kind": "restaurant",
+      "realAddress": {
+        "zh": "示例餐厅，待商家入驻",
+        "en": "Demo restaurant, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/514785666",
+      "products": [
+        "DSK-D1",
+        "DSK-D2",
+        "DSK-D3",
+        "DSK-D4",
+        "DSK-D5"
+      ]
+    }
+  ],
+  "sources": [
+    "https://cs.gzmtr.com/",
+    "https://www.openstreetmap.org",
+    "https://en.wikipedia.org/wiki/Line_1_(Guangzhou_Metro)"
+  ]
+}

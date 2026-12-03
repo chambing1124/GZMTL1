@@ -1,0 +1,482 @@
+{
+  "stationKey": "XMK",
+  "npcs": [
+    {
+      "id": "XMK-N1",
+      "role": "staff",
+      "name": {
+        "zh": "站务员",
+        "en": "Station staff"
+      },
+      "scene": "platform",
+      "shopId": null,
+      "x": 0.0,
+      "y": 0.0,
+      "heading": 0,
+      "anchor": "NPC_Staff_01",
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "你好！需要帮忙吗？",
+              "en": "Hello! Can I help you?"
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "我想出站去逛逛，走哪个口？",
+                  "en": "Which exit should I take to explore?"
+                },
+                "next": "exit",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "怎么坐车去别的站？",
+                  "en": "How do I ride to another station?"
+                },
+                "next": "ride",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "打卡怎么玩？",
+                  "en": "How does the stamp passport work?"
+                },
+                "next": "stamp",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "没事了，谢谢！",
+                  "en": "Nothing, thanks!"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "exit": {
+            "text": {
+              "zh": "想看古城西门一带走D口；去光孝寺走C口，沿光孝路往北。",
+              "en": "For the old West Gate area take exit D; for Guangxiao Temple take exit C and walk north along Guangxiao Lu."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "帮我打开出口信息",
+                  "en": "Show me the exits"
+                },
+                "next": null,
+                "action": "open_exit_board"
+              },
+              {
+                "label": {
+                  "zh": "还有别的问题",
+                  "en": "Another question"
+                },
+                "next": "greet",
+                "action": null
+              }
+            ]
+          },
+          "ride": {
+            "text": {
+              "zh": "在站台上靠近屏蔽门的上车点，选好目的站就能出发。打开线路图也可以选站。",
+              "en": "Go to a boarding point by the platform screen doors and choose a destination. You can also pick a station on the line map."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "打开线路图",
+                  "en": "Open the line map"
+                },
+                "next": null,
+                "action": "open_line_map"
+              },
+              {
+                "label": {
+                  "zh": "好的，谢谢",
+                  "en": "Got it, thanks"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "stamp": {
+            "text": {
+              "zh": "从正确的出口出站，走到街上的红色打卡点就能盖章。六个站都集齐有徽章哦。",
+              "en": "Leave by the right exit and walk to the red check-in spot in the street to collect a stamp. Collect all six for a badge."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看我的护照",
+                  "en": "Show my passport"
+                },
+                "next": null,
+                "action": "open_passport"
+              },
+              {
+                "label": {
+                  "zh": "明白了",
+                  "en": "Understood"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "XMK-T1",
+      "role": "guide",
+      "name": {
+        "zh": "光孝寺法师",
+        "en": "Guangxiao monk"
+      },
+      "scene": "shop",
+      "shopId": "XMK-S3",
+      "x": 4,
+      "y": 16,
+      "heading": 200,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "阿弥陀佛。光孝寺是岭南最古老的寺院之一，素有“未有羊城，先有光孝”之说。想听哪一处？",
+              "en": "Welcome. Guangxiao is one of Lingnan's oldest temples; people say 'before Guangzhou, there was Guangxiao'. What would you like to hear?"
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "大雄宝殿",
+                  "en": "The Mahavira Hall"
+                },
+                "next": "hall",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "瘗发塔与六祖",
+                  "en": "The pagoda and Huineng"
+                },
+                "next": "pagoda",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "菩提树",
+                  "en": "The bodhi tree"
+                },
+                "next": "tree",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "我自己走走",
+                  "en": "I'll walk around"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "hall": {
+            "text": {
+              "zh": "大雄宝殿始建于东晋，唐代重修，殿内梭形柱与斗拱保留了唐宋建筑的特征。",
+              "en": "The Mahavira Hall was first built in the Eastern Jin and rebuilt in the Tang; its shuttle-shaped columns and bracket sets keep Tang-Song features."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "去看看",
+                  "en": "I'll take a look"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "pagoda": {
+            "text": {
+              "zh": "六祖惠能在光孝寺落发受戒，僧众把他的头发埋在瘗发塔下。塔是后世纪念他的地方。",
+              "en": "Huineng was ordained here; his hair was buried beneath the reliquary pagoda, which later generations built in his memory."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "去看看",
+                  "en": "I'll take a look"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "tree": {
+            "text": {
+              "zh": "大殿后的菩提树相传是南朝梁天监年间从印度引种，六祖也在此树下剃度。原树枯死后，寺僧从南华寺取孙枝补种。",
+              "en": "The bodhi tree behind the hall is said to descend from a seed brought from India in the Liang dynasty; Huineng was ordained beneath it. After the original died, the monks replanted a descendant from Nanhua Temple."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "去看看",
+                  "en": "I'll take a look"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "XMK-T2",
+      "role": "tourist",
+      "name": {
+        "zh": "香客",
+        "en": "Worshipper"
+      },
+      "scene": "shop",
+      "shopId": "XMK-S3",
+      "x": -7,
+      "y": 12,
+      "heading": 90,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "今日人不多，殿里很静。你是第一次来光孝寺吗？",
+              "en": "It's quiet today. Is this your first time at Guangxiao?"
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "第一次来",
+                  "en": "First time"
+                },
+                "next": null,
+                "action": "close"
+              },
+              {
+                "label": {
+                  "zh": "来打卡",
+                  "en": "Here for the stamp"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "XMK-T3",
+      "role": "tourist",
+      "name": {
+        "zh": "游客",
+        "en": "Visitor"
+      },
+      "scene": "shop",
+      "shopId": "XMK-S3",
+      "x": 8,
+      "y": 9,
+      "heading": 200,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "山门进来先看到天王殿，再往里是大雄宝殿，菩提树在殿后。慢慢行。",
+              "en": "From the gate you pass the Heavenly Kings Hall, then the Mahavira Hall; the bodhi tree is behind it. Take your time."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "多谢",
+                  "en": "Thanks"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "XMK-S1-N",
+      "role": "owner",
+      "name": {
+        "zh": "茶室老板",
+        "en": "Teahouse owner"
+      },
+      "scene": "shop",
+      "shopId": "XMK-S1",
+      "x": 1.6,
+      "y": 4.2,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎光临！光孝素斋，今日罗汉斋、素叉烧、斋肠粉，清净又好味。先坐低，慢慢睇菜单。",
+              "en": "Welcome! Guangxiao vegetarian: Buddha's delight, vegetarian char siu and rice rolls today. Take a seat and look at the menu."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看菜单点菜",
+                  "en": "See the menu and order"
+                },
+                "next": null,
+                "action": "open_menu"
+              },
+              {
+                "label": {
+                  "zh": "有什么招牌菜？",
+                  "en": "What do you recommend?"
+                },
+                "next": "signature",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "“饮茶”是什么意思？",
+                  "en": "What does 'yum cha' mean?"
+                },
+                "next": "yumcha",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "我只是看看",
+                  "en": "Just looking"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "signature": {
+            "text": {
+              "zh": "罗汉斋用当季时蔬，素叉烧是豆制品，斋肠粉配香菇青菜。光孝寺一带吃素，讲究清而不寡。",
+              "en": "Buddha's delight uses seasonal vegetables; the char siu is bean-curd based; the rice roll comes with mushroom and greens. Near Guangxiao Temple, vegetarian food is clean but never bland."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "各来一份",
+                  "en": "One of each, please"
+                },
+                "next": null,
+                "action": "open_menu"
+              },
+              {
+                "label": {
+                  "zh": "先看看菜单",
+                  "en": "Let me see the menu"
+                },
+                "next": null,
+                "action": "open_menu"
+              }
+            ]
+          },
+          "yumcha": {
+            "text": {
+              "zh": "饮茶就是广州人上茶楼，一盅两件：一壶茶配两样点心，慢慢倾偈（聊天）。",
+              "en": "'Yum cha' means going to a teahouse: a pot of tea and a couple of dim sum, and a long chat."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我也来一盅两件",
+                  "en": "Then tea and two dim sum for me"
+                },
+                "next": null,
+                "action": "open_menu"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "XMK-S2-N",
+      "role": "clerk",
+      "name": {
+        "zh": "店主",
+        "en": "Shopkeeper"
+      },
+      "scene": "shop",
+      "shopId": "XMK-S2",
+      "x": -2.3,
+      "y": 5.0,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎！随便看看，喜欢可以拿起来细看。",
+              "en": "Welcome! Have a look around; pick anything up to see it closer."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

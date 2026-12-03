@@ -1,0 +1,36 @@
+node_modules/
+dist/
+server/var/
+*.blend1
+*.log
+.env
+.env.*
+!.env.example
+_research*/
+.tmp_fetch/
+.codex_logs/
+
+_tools_tyxl/
+.tmp_scripts/
+_research_xl_tools.py
+web/public/content/
+web/public/tiles/
+.tmp/
+__pycache__/
+*.pyc
+.dream-loop/
+# local caches
+.vite/
+.cache/
+*.tsbuildinfo
+.tmp_gh_login.log
+.local/
+# 体积过大，不进 Git（Pages 用 web/public/models 与 export 其余部分）
+/assets/blender/
+/assets/export/raw/
+web/public/assets/export/landmarks/
+server/node_modules/
+# 源文件/开发截图，不进 Git（Pages 不需要）
+/assets/
+/renders/
+/textures/

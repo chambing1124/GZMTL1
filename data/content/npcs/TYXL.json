@@ -1,0 +1,696 @@
+{
+  "stationKey": "TYXL",
+  "npcs": [
+    {
+      "id": "TYXL-N1",
+      "role": "staff",
+      "name": {
+        "zh": "站务员",
+        "en": "Station staff"
+      },
+      "scene": "platform",
+      "shopId": null,
+      "x": 0.0,
+      "y": 0.0,
+      "heading": 0,
+      "anchor": "NPC_Staff_01",
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "你好！需要帮忙吗？",
+              "en": "Hello! Can I help you?"
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "我想出站去逛逛，走哪个口？",
+                  "en": "Which exit should I take to explore?"
+                },
+                "next": "exit",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "怎么坐车去别的站？",
+                  "en": "How do I ride to another station?"
+                },
+                "next": "ride",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "打卡怎么玩？",
+                  "en": "How does the stamp passport work?"
+                },
+                "next": "stamp",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "没事了，谢谢！",
+                  "en": "Nothing, thanks!"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "exit": {
+            "text": {
+              "zh": "逛天河路商圈走C口（天河城南门）或B口（天环广场）。",
+              "en": "For the Tianhe Road shops take exit C (Teemall south gate) or B (Parc Central)."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "帮我打开出口信息",
+                  "en": "Show me the exits"
+                },
+                "next": null,
+                "action": "open_exit_board"
+              },
+              {
+                "label": {
+                  "zh": "还有别的问题",
+                  "en": "Another question"
+                },
+                "next": "greet",
+                "action": null
+              }
+            ]
+          },
+          "ride": {
+            "text": {
+              "zh": "在站台上靠近屏蔽门的上车点，选好目的站就能出发。打开线路图也可以选站。",
+              "en": "Go to a boarding point by the platform screen doors and choose a destination. You can also pick a station on the line map."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "打开线路图",
+                  "en": "Open the line map"
+                },
+                "next": null,
+                "action": "open_line_map"
+              },
+              {
+                "label": {
+                  "zh": "好的，谢谢",
+                  "en": "Got it, thanks"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "stamp": {
+            "text": {
+              "zh": "从正确的出口出站，走到街上的红色打卡点就能盖章。六个站都集齐有徽章哦。",
+              "en": "Leave by the right exit and walk to the red check-in spot in the street to collect a stamp. Collect all six for a badge."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看我的护照",
+                  "en": "Show my passport"
+                },
+                "next": null,
+                "action": "open_passport"
+              },
+              {
+                "label": {
+                  "zh": "明白了",
+                  "en": "Understood"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TYXL-S3-M1",
+      "role": "clerk",
+      "name": {
+        "zh": "天环客服",
+        "en": "Parc Central desk"
+      },
+      "scene": "shop",
+      "shopId": "TYXL-S3",
+      "x": -9,
+      "y": 8,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎来到天环广场！可以看看中庭的导览牌，也可以直接问我。",
+              "en": "Welcome to 天环! Browse the atrium directory or just ask me."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TYXL-S3-M2",
+      "role": "clerk",
+      "name": {
+        "zh": "中庭导览",
+        "en": "Atrium guide"
+      },
+      "scene": "shop",
+      "shopId": "TYXL-S3",
+      "x": 0,
+      "y": 14,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "天环的中庭和几条廊道都开着，慢慢逛。",
+              "en": "The atrium and arcades of 天环 are all open; take your time."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TYXL-S3-M3",
+      "role": "clerk",
+      "name": {
+        "zh": "天环礼品",
+        "en": "Parc Central gifts"
+      },
+      "scene": "shop",
+      "shopId": "TYXL-S3",
+      "x": 9,
+      "y": 8,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "这里的文创和城市手信都可以在面板里看，购买链接随后补充。",
+              "en": "The city gifts are in the panel; real purchase links will follow."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TYXL-S4-M1",
+      "role": "clerk",
+      "name": {
+        "zh": "天河城客服",
+        "en": "Teemall desk"
+      },
+      "scene": "shop",
+      "shopId": "TYXL-S4",
+      "x": -9,
+      "y": 8,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎来到天河城广场！可以看看中庭的导览牌，也可以直接问我。",
+              "en": "Welcome to 天河城! Browse the atrium directory or just ask me."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TYXL-S4-M2",
+      "role": "clerk",
+      "name": {
+        "zh": "东廊导览",
+        "en": "East arcade guide"
+      },
+      "scene": "shop",
+      "shopId": "TYXL-S4",
+      "x": 0,
+      "y": 14,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "天河城的中庭和几条廊道都开着，慢慢逛。",
+              "en": "The atrium and arcades of 天河城 are all open; take your time."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TYXL-S4-M3",
+      "role": "clerk",
+      "name": {
+        "zh": "天河城礼品",
+        "en": "Teemall gifts"
+      },
+      "scene": "shop",
+      "shopId": "TYXL-S4",
+      "x": 9,
+      "y": 8,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "这里的文创和城市手信都可以在面板里看，购买链接随后补充。",
+              "en": "The city gifts are in the panel; real purchase links will follow."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TYXL-S1-N",
+      "role": "owner",
+      "name": {
+        "zh": "茶室老板",
+        "en": "Teahouse owner"
+      },
+      "scene": "shop",
+      "shopId": "TYXL-S1",
+      "x": 1.6,
+      "y": 4.2,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎光临！天河茶室，今日虾饺、烧鹅、白切鸡，写字楼落班都来食。先坐低，慢慢睇菜单。",
+              "en": "Welcome! Tianhe Tea Room: har gow, roast goose and poached chicken, busy after office hours. Take a seat and look at the menu."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看菜单点菜",
+                  "en": "See the menu and order"
+                },
+                "next": null,
+                "action": "open_menu"
+              },
+              {
+                "label": {
+                  "zh": "有什么招牌菜？",
+                  "en": "What do you recommend?"
+                },
+                "next": "signature",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "“饮茶”是什么意思？",
+                  "en": "What does 'yum cha' mean?"
+                },
+                "next": "yumcha",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "我只是看看",
+                  "en": "Just looking"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "signature": {
+            "text": {
+              "zh": "虾饺一笼四只，烧鹅斩件上，白切鸡配姜葱。最后来碗双皮奶，甜而不腻。",
+              "en": "Four har gow to a basket, goose chopped to order, poached chicken with ginger-scallion. Finish with double-skin milk pudding, sweet but not heavy."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "各来一份",
+                  "en": "One of each, please"
+                },
+                "next": null,
+                "action": "open_menu"
+              },
+              {
+                "label": {
+                  "zh": "先看看菜单",
+                  "en": "Let me see the menu"
+                },
+                "next": null,
+                "action": "open_menu"
+              }
+            ]
+          },
+          "yumcha": {
+            "text": {
+              "zh": "饮茶就是广州人上茶楼，一盅两件：一壶茶配两样点心，慢慢倾偈（聊天）。",
+              "en": "'Yum cha' means going to a teahouse: a pot of tea and a couple of dim sum, and a long chat."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我也来一盅两件",
+                  "en": "Then tea and two dim sum for me"
+                },
+                "next": null,
+                "action": "open_menu"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TYXL-S2-N",
+      "role": "clerk",
+      "name": {
+        "zh": "店主",
+        "en": "Shopkeeper"
+      },
+      "scene": "shop",
+      "shopId": "TYXL-S2",
+      "x": -2.3,
+      "y": 5.0,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎！随便看看，喜欢可以拿起来细看。",
+              "en": "Welcome! Have a look around; pick anything up to see it closer."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

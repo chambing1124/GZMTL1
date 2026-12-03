@@ -1,0 +1,490 @@
+{
+  "stationKey": "CJC",
+  "npcs": [
+    {
+      "id": "CJC-N1",
+      "role": "staff",
+      "name": {
+        "zh": "站务员",
+        "en": "Station staff"
+      },
+      "scene": "platform",
+      "shopId": null,
+      "x": 0.0,
+      "y": 0.0,
+      "heading": 0,
+      "anchor": "NPC_Staff_01",
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "你好！需要帮忙吗？",
+              "en": "Hello! Can I help you?"
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "我想出站去逛逛，走哪个口？",
+                  "en": "Which exit should I take to explore?"
+                },
+                "next": "exit",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "怎么坐车去别的站？",
+                  "en": "How do I ride to another station?"
+                },
+                "next": "ride",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "打卡怎么玩？",
+                  "en": "How does the stamp passport work?"
+                },
+                "next": "stamp",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "没事了，谢谢！",
+                  "en": "Nothing, thanks!"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "exit": {
+            "text": {
+              "zh": "去陈家祠走E口或D口，出站就是陈家祠广场，往西北走一会儿就到书院头门。",
+              "en": "For the Chen Clan Academy take exit E or D: you come out on the academy square, the main gate is a short walk north-west."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "帮我打开出口信息",
+                  "en": "Show me the exits"
+                },
+                "next": null,
+                "action": "open_exit_board"
+              },
+              {
+                "label": {
+                  "zh": "还有别的问题",
+                  "en": "Another question"
+                },
+                "next": "greet",
+                "action": null
+              }
+            ]
+          },
+          "ride": {
+            "text": {
+              "zh": "在站台上靠近屏蔽门的上车点，选好目的站就能出发。打开线路图也可以选站。",
+              "en": "Go to a boarding point by the platform screen doors and choose a destination. You can also pick a station on the line map."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "打开线路图",
+                  "en": "Open the line map"
+                },
+                "next": null,
+                "action": "open_line_map"
+              },
+              {
+                "label": {
+                  "zh": "好的，谢谢",
+                  "en": "Got it, thanks"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "stamp": {
+            "text": {
+              "zh": "从正确的出口出站，走到街上的红色打卡点就能盖章。六个站都集齐有徽章哦。",
+              "en": "Leave by the right exit and walk to the red check-in spot in the street to collect a stamp. Collect all six for a badge."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看我的护照",
+                  "en": "Show my passport"
+                },
+                "next": null,
+                "action": "open_passport"
+              },
+              {
+                "label": {
+                  "zh": "明白了",
+                  "en": "Understood"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CJC-CITY1",
+      "role": "guide",
+      "name": {
+        "zh": "陈家祠讲解员",
+        "en": "Chen Clan guide"
+      },
+      "scene": "city",
+      "shopId": "CJC-S1",
+      "x": -123.1,
+      "y": 95.3,
+      "heading": 189,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎来到陈家祠。这里是清代的陈氏书院，也是广东民间工艺博物馆。想先听一段历史，还是看看文创？",
+              "en": "Welcome to the Chen Clan Academy, a Qing-era clan school and now the Guangdong Folk Arts Museum. Would you like the history first, or a look at the crafts?"
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "介绍一下陈家祠",
+                  "en": "Tell me its history"
+                },
+                "next": "history",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "看看文创商品",
+                  "en": "Show me the cultural gifts"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "我自己逛逛",
+                  "en": "I'll look around"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "history": {
+            "text": {
+              "zh": "陈家祠由广东七十二县的陈姓宗亲合资兴建，1888 年开始筹建，1893 年落成。它既是合族祠，也是族中子弟到省城应考时落脚的书院。屋脊上的陶塑、墙上的砖雕木雕，合称“三雕两塑一铸一画”。",
+              "en": "The academy was funded by Chen families from 72 counties of Guangdong. Planning began in 1888 and it was completed in 1893: an ancestral hall and a lodging for clansmen sitting the provincial exams. Its roof ridges, brick and wood carvings are famed as the 'three carvings, two sculptures, one casting and one painting'."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "屋脊上都有什么？",
+                  "en": "What is on the roof ridges?"
+                },
+                "next": "ridge",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "看看文创商品",
+                  "en": "Show me the cultural gifts"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          },
+          "ridge": {
+            "text": {
+              "zh": "屋脊上的陶塑人物、楼阁和花果有数百个，演的是戏曲和民间故事。广彩、广绣、牙雕、木雕这些岭南工艺，现在都能在两侧廊庑的展柜里看到。",
+              "en": "Hundreds of ceramic figures, pavilions and fruits crowd the ridges, acting out operas and folk tales. Canton porcelain, embroidery, ivory and wood carving are displayed in the side halls."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看文创商品",
+                  "en": "Show me the cultural gifts"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "谢谢，我去看看",
+                  "en": "Thanks, I'll take a look"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CJC-CITY2",
+      "role": "tourist",
+      "name": {
+        "zh": "游客",
+        "en": "Visitor"
+      },
+      "scene": "city",
+      "shopId": null,
+      "x": -130.5,
+      "y": 117.7,
+      "heading": 20,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "第一次来陈家祠，屋顶上的陶塑小人真有意思。你也是来打卡的吗？",
+              "en": "My first time here. The little ceramic figures on the roof are amazing. Are you collecting stamps too?"
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "是啊，刚在聚贤堂盖了章",
+                  "en": "Yes, just stamped in Juxian Hall"
+                },
+                "next": "stamp",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "随便看看",
+                  "en": "Just looking around"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "stamp": {
+            "text": {
+              "zh": "听说集齐六个站的章有徽章。我去过东山口，红砖洋楼很好拍。",
+              "en": "They say collecting all six stations earns a badge. I've been to Dongshankou; the red-brick villas photograph beautifully."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "祝你集齐",
+                  "en": "Good luck collecting them all"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CJC-CITY3",
+      "role": "tourist",
+      "name": {
+        "zh": "游客",
+        "en": "Visitor"
+      },
+      "scene": "city",
+      "shopId": null,
+      "x": -152.1,
+      "y": 121.6,
+      "heading": 90,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "这边的木雕展柜做得很细，你看这块雀替。",
+              "en": "The wood-carving cases here are wonderful. Look at this bracket."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "确实精致",
+                  "en": "Really fine work"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CJC-S1-N",
+      "role": "clerk",
+      "name": {
+        "zh": "店主",
+        "en": "Shopkeeper"
+      },
+      "scene": "shop",
+      "shopId": "CJC-S1",
+      "x": -2.3,
+      "y": 5.0,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎！随便看看，喜欢可以拿起来细看。",
+              "en": "Welcome! Have a look around; pick anything up to see it closer."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看看店里的东西",
+                  "en": "Let me look around"
+                },
+                "next": null,
+                "action": "open_shop"
+              },
+              {
+                "label": {
+                  "zh": "有什么推荐？",
+                  "en": "Anything you'd recommend?"
+                },
+                "next": "rec",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "下次再来",
+                  "en": "Maybe next time"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "rec": {
+            "text": {
+              "zh": "店里都是示例商品，商家入驻后会换成真实好物，海外也能直接下单。",
+              "en": "These are demo items for now. Once the merchant joins, real products appear here and can be ordered from overseas too."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我先看看",
+                  "en": "I'll have a look"
+                },
+                "next": null,
+                "action": "open_shop"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CJC-S2-N",
+      "role": "owner",
+      "name": {
+        "zh": "茶室老板",
+        "en": "Teahouse owner"
+      },
+      "scene": "shop",
+      "shopId": "CJC-S2",
+      "x": 1.6,
+      "y": 4.2,
+      "heading": 180,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "欢迎光临！西关茶楼，今日虾饺、干蒸烧卖、叉烧包都新鲜出炉。先坐低，慢慢睇菜单。",
+              "en": "Welcome! Xiguan teahouse: har gow, siu mai and char siu bao are fresh from the steamer. Take a seat and look at the menu."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看菜单点菜",
+                  "en": "See the menu and order"
+                },
+                "next": null,
+                "action": "open_menu"
+              },
+              {
+                "label": {
+                  "zh": "有什么招牌菜？",
+                  "en": "What do you recommend?"
+                },
+                "next": "signature",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "“饮茶”是什么意思？",
+                  "en": "What does 'yum cha' mean?"
+                },
+                "next": "yumcha",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "我只是看看",
+                  "en": "Just looking"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "signature": {
+            "text": {
+              "zh": "虾饺要皮薄馅爽，烧卖要猪肉虾仁分明，叉烧包要蜜汁流心。再配一壶普洱，就是西关的早茶。",
+              "en": "Har gow should have a thin skin and springy filling; siu mai needs clear pork and prawn; char siu bao should have a honeyed centre. With a pot of pu'er, that is Xiguan morning tea."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "各来一份",
+                  "en": "One of each, please"
+                },
+                "next": null,
+                "action": "open_menu"
+              },
+              {
+                "label": {
+                  "zh": "先看看菜单",
+                  "en": "Let me see the menu"
+                },
+                "next": null,
+                "action": "open_menu"
+              }
+            ]
+          },
+          "yumcha": {
+            "text": {
+              "zh": "饮茶就是广州人上茶楼，一盅两件：一壶茶配两样点心，慢慢倾偈（聊天）。",
+              "en": "'Yum cha' means going to a teahouse: a pot of tea and a couple of dim sum, and a long chat."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "那我也来一盅两件",
+                  "en": "Then tea and two dim sum for me"
+                },
+                "next": null,
+                "action": "open_menu"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "key": "TYXL",
+  "name": {
+    "zh": "体育西路",
+    "en": "Tiyu Xilu"
+  },
+  "level": "underground",
+  "platformType": "island",
+  "transfers": [
+    "3"
+  ],
+  "intro": {
+    "zh": "天河路商圈的核心，1号线与3号线的换乘大站。",
+    "en": "Heart of the Tianhe Road shopping district and the busy Line 1/Line 3 interchange."
+  },
+  "story": {
+    "title": {
+      "zh": "从田野到中轴",
+      "en": "From fields to the city's axis"
+    },
+    "body": {
+      "zh": "四十多年前，这里还是旧天河机场和城郊田野。1987年天河体育中心建成，1996年天河城开业，1999年1号线通车，天河一步步变成了广州新的城市中心。",
+      "en": "Forty-odd years ago this was an old airfield amid suburban fields. The Tianhe Sports Center opened in 1987 and Teemall in 1996; with Line 1 arriving in 1999, Tianhe grew into Guangzhou's new centre."
+    }
+  },
+  "tile": "TYXL",
+  "exits": [
+    {
+      "ref": "A",
+      "status": "open",
+      "leadsTo": {
+        "zh": "体育西路、广利路、广东省市场监督管理局（知识产权局）、广州市市场监督管理局（知识产权局）",
+        "en": "Tiyu Xilu / Guangli Lu / Guangdong Administration for Market Regulation (Guangdong Intellectual Property Administration) / Guangzhou Administration for Market Regulation (Guangzhou Intellectual Property Administration)"
+      },
+      "scene": false,
+      "osm": [
+        -29.71,
+        3.2
+      ]
+    },
+    {
+      "ref": "B",
+      "status": "open",
+      "leadsTo": {
+        "zh": "天环广场、天河南一路、体育东路",
+        "en": "Parc Central / Tianhenan 1 Lu / Tiyu Donglu"
+      },
+      "scene": true,
+      "osm": [
+        113.06,
+        -32.54
+      ],
+      "spawn": {
+        "x": 116.0,
+        "y": -19.0,
+        "heading": 90
+      }
+    },
+    {
+      "ref": "C",
+      "status": "open",
+      "leadsTo": {
+        "zh": "天河南一路、天河城（南门）",
+        "en": "Tianhenan 1 Lu / Teemall (South Gate)"
+      },
+      "scene": true,
+      "osm": [
+        107.78,
+        23.3
+      ],
+      "spawn": {
+        "x": 108.0,
+        "y": 30.0,
+        "heading": 80
+      }
+    },
+    {
+      "ref": "D",
+      "status": "open",
+      "leadsTo": {
+        "zh": "天河路、广州天河体育中心、体育西路",
+        "en": "Tianhe Lu / Guangzhou Tianhe Sports Center / Tiyu Xilu"
+      },
+      "scene": false,
+      "osm": [
+        30.12,
+        47.54
+      ]
+    },
+    {
+      "ref": "E",
+      "status": "open",
+      "leadsTo": {
+        "zh": "广州市南沙公证处天河点、广州天河体育中心",
+        "en": "Tianhe Office of Guangzhou Nansha Notary Office / Guangzhou Tianhe Sports Center"
+      },
+      "scene": false,
+      "osm": [
+        1.82,
+        56.48
+      ]
+    },
+    {
+      "ref": "G",
+      "status": "open",
+      "leadsTo": {
+        "zh": "体育西路、黄埔大道西、天荣中学",
+        "en": "Tiyu Xilu / Huangpu Dadao Xi / Tianrong Middle School"
+      },
+      "scene": false,
+      "osm": [
+        -36.97,
+        -121.69
+      ]
+    },
+    {
+      "ref": "H",
+      "status": "open",
+      "leadsTo": {
+        "zh": "体育西路、天河南一路",
+        "en": "Tiyu Xilu / Tianhenan 1 Lu"
+      },
+      "scene": false,
+      "osm": [
+        36.03,
+        -68.33
+      ]
+    }
+  ],
+  "infoPoints": [
+    {
+      "id": "TYXL-I1",
+      "title": {
+        "zh": "天河体育中心",
+        "en": "Tianhe Sports Center"
+      },
+      "era": "1987",
+      "body": {
+        "zh": "天河体育中心为1987年第六届全国运动会而建，它的落成带动了天河从郊区变为城市新中心。",
+        "en": "Built for the 6th National Games in 1987, the Tianhe Sports Center pulled Tianhe from suburb to new city centre."
+      },
+      "x": 39.0,
+      "y": 80.0,
+      "anchor": {
+        "zh": "体育中心",
+        "en": "Sports Center"
+      }
+    },
+    {
+      "id": "TYXL-I2",
+      "title": {
+        "zh": "天河城",
+        "en": "Teemall"
+      },
+      "era": "1996",
+      "body": {
+        "zh": "C口出站即是天河城南门。1996年开业的天河城常被称为“中国第一Mall”，天河路商圈随之兴旺起来。",
+        "en": "Exit C opens onto Teemall's south gate. Opened in 1996 and often called 'China's first mall', it helped the Tianhe Road shopping district take off."
+      },
+      "x": 118.9,
+      "y": 37.2,
+      "anchor": {
+        "zh": "天河城南门",
+        "en": "Teemall south gate"
+      }
+    }
+  ],
+  "checkinSpots": [
+    {
+      "id": "TYXL-CK1",
+      "name": {
+        "zh": "体育西路 · 天河路商圈",
+        "en": "Tiyu Xilu · Tianhe Road"
+      },
+      "x": 100.0,
+      "y": 38.0,
+      "radius": 14,
+      "stamp": {
+        "motif": {
+          "zh": "城市天际线与体育场弧线",
+          "en": "Skyline and stadium arc"
+        },
+        "colour": "#B5473A"
+      }
+    },
+    {
+      "id": "TYXL-CK2",
+      "name": {
+        "zh": "天环广场",
+        "en": "Parc Central"
+      },
+      "x": 112.0,
+      "y": -39.8,
+      "radius": 8,
+      "stamp": {
+        "motif": {
+          "zh": "天环广场穹顶",
+          "en": "The Parc Central dome"
+        },
+        "colour": "#B5473A"
+      }
+    },
+    {
+      "id": "TYXL-CK3",
+      "name": {
+        "zh": "天河城",
+        "en": "Teemall"
+      },
+      "x": 147.0,
+      "y": -18.5,
+      "radius": 8,
+      "stamp": {
+        "motif": {
+          "zh": "天河城与天河路",
+          "en": "Teemall and Tianhe Road"
+        },
+        "colour": "#B5473A"
+      }
+    }
+  ],
+  "landmarks": [],
+  "shops": [
+    {
+      "id": "TYXL-S1",
+      "name": {
+        "zh": "天河茶室（示例餐厅）",
+        "en": "Tianhe Tea Room (demo restaurant)"
+      },
+      "category": {
+        "zh": "粤式茶点",
+        "en": "Cantonese dim sum"
+      },
+      "x": 109.49,
+      "y": -44.51,
+      "heading": 91.9,
+      "facade": "brick",
+      "kind": "restaurant",
+      "realAddress": {
+        "zh": "示例餐厅，待商家入驻",
+        "en": "Demo restaurant, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610433",
+      "products": [
+        "TYXL-D1",
+        "TYXL-D2",
+        "TYXL-D3",
+        "TYXL-D4",
+        "TYXL-D5"
+      ]
+    },
+    {
+      "id": "TYXL-S2",
+      "name": {
+        "zh": "天河手信（示例店铺）",
+        "en": "Tianhe Gifts (demo shop)"
+      },
+      "category": {
+        "zh": "城市手信",
+        "en": "City gifts"
+      },
+      "x": 79.29,
+      "y": -43.81,
+      "heading": 91.8,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610432",
+      "products": [
+        "TYXL-P1",
+        "TYXL-P2",
+        "TYXL-P3"
+      ]
+    },
+    {
+      "id": "TYXL-S3",
+      "name": {
+        "zh": "天环广场（示例商场）",
+        "en": "Parc Central (demo mall)"
+      },
+      "category": {
+        "zh": "天河商圈 · 商场",
+        "en": "Tianhe retail · mall"
+      },
+      "x": 118.77,
+      "y": -39.82,
+      "heading": 271.7,
+      "facade": "modern",
+      "kind": "mall",
+      "realAddress": {
+        "zh": "示例商场，待商家入驻",
+        "en": "Demo mall, merchants to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610434",
+      "products": [
+        "TYXL-P4",
+        "TYXL-P5",
+        "TYXL-P6"
+      ]
+    },
+    {
+      "id": "TYXL-S4",
+      "name": {
+        "zh": "天河城（示例商场）",
+        "en": "Teemall (demo mall)"
+      },
+      "category": {
+        "zh": "天河商圈 · 商场",
+        "en": "Tianhe retail · mall"
+      },
+      "x": 147.0,
+      "y": -22.5,
+      "heading": 0.0,
+      "facade": "modern",
+      "kind": "mall",
+      "realAddress": {
+        "zh": "示例商场，待商家入驻",
+        "en": "Demo mall, merchants to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610434",
+      "products": [
+        "TYXL-P7",
+        "TYXL-P8",
+        "TYXL-P9"
+      ]
+    }
+  ],
+  "sources": [
+    "https://cs.gzmtr.com/",
+    "https://www.openstreetmap.org"
+  ]
+}

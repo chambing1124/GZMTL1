@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>一号线 · 商品管理</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #edeae3;
+        color: #292d30;
+        font: 1rem system-ui;
+        margin: 0;
+      }
+      main {
+        max-width: 56rem;
+        margin: auto;
+        padding: 2rem 1rem;
+      }
+      h1 {
+        border-top: 6px solid #f3d03e;
+        padding-top: 1rem;
+      }
+      section {
+        padding: 1rem;
+        background: #fff;
+        margin: 1rem 0;
+      }
+      label {
+        display: grid;
+        gap: 0.3rem;
+      }
+      form {
+        display: grid;
+        gap: 0.8rem;
+      }
+      article {
+        border-top: 1px solid #ccc;
+        padding: 1rem 0;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        padding: 0.45rem;
+      }
+      button {
+        width: fit-content;
+        cursor: pointer;
+      }
+      pre {
+        white-space: pre-wrap;
+      }
+      output {
+        display: block;
+        min-height: 1.4em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>一号线 · 商品管理</h1>
+      <section>
+        <form id="login">
+          <label>管理口令<input id="token" type="password" autocomplete="off" required /></label
+          ><button>查看后台</button>
+        </form>
+      </section>
+      <output id="message" role="status"></output>
+      <div id="dashboard" hidden>
+        <nav><button id="overviewTab">统计与商品</button> <button id="contentTab">内容</button></nav>
+        <div id="overview">
+        <section>
+          <h2>访问统计</h2>
+          <pre id="stats"></pre>
+        </section>
+        <section>
+          <h2>商品</h2>
+          <div id="products"></div>
+        </section>
+        </div>
+        <section id="contentPanel" hidden><fieldset id="contentControls"><legend>内容编辑</legend>
+          <label>站点<select id="stationKey"></select></label>
+          <label>文件<select id="contentType"><option value="stations">站点</option><option value="npcs">NPC 对话</option></select></label>
+          <label>完整 JSON<textarea id="jsonText" rows="22" spellcheck="false"></textarea></label>
+          <button id="validateDoc">校验</button> <button id="saveDoc">保存</button>
+          <label>历史版本<select id="historyFiles"></select></label><button id="restoreDoc">恢复所选版本</button>
+        </fieldset></section>
+      </div>
+    </main>
+    <template id="editor"
+      ><article>
+        <h3></h3>
+        <form>
+          <label>国内链接<input name="cn" type="url" maxlength="2048" /></label
+          ><label>海外链接<input name="global" type="url" maxlength="2048" /></label
+          ><label>价格<input name="amount" type="number" min="0" step="any" required /></label
+          ><label>币种<input name="currency" pattern="[A-Z]{3}" required /></label
+          ><label
+            >状态<select name="status">
+              <option>live</option>
+              <option>placeholder</option>
+              <option>hidden</option>
+            </select></label
+          ><button>保存修改</button>
+        </form>
+      </article></template
+    >
+    <script>
+      const el = (id) => document.getElementById(id);
+      const token = el('token');
+      token.value = sessionStorage.getItem('gzl1AdminToken') || '';
+      async function api(route, method = 'GET', body) {
+        const headers = { 'X-Admin-Token': token.value };
+        if (body) headers['Content-Type'] = 'application/json';
+        const response = await fetch('/api/v1/admin/' + route, {
+          method,
+          headers,
+          body: JSON.stringify(body),
+        });
+        const data = await response.json();
+        if (!response.ok) throw Error(data.errors?.join(' · ') || data.error.message);
+        return data;
+      }
+      function edit(product) {
+        const card = el('editor').content.cloneNode(true);
+        card.querySelector('h3').textContent = product.name.zh + ' · ' + product.id;
+        const form = card.querySelector('form');
+        const f = form.elements;
+        for (const ch of ['cn', 'global']) f[ch].value = product.links[ch] || '';
+        f.amount.value = product.price.amount;
+        f.currency.value = product.price.currency;
+        f.status.value = product.status;
+        form.onsubmit = async (event) => {
+          event.preventDefault();
+          try {
+            await api('products/' + encodeURIComponent(product.id), 'PATCH', {
+              links: { cn: f.cn.value || null, global: f.global.value || null },
+              price: { amount: Number(f.amount.value), currency: f.currency.value },
+              status: f.status.value,
+            });
+            el('message').textContent = '已保存 ' + product.id;
+          } catch (error) {
+            el('message').textContent = error.message;
+          }
+        };
+        return card;
+      }
+      const selection = () => el('contentType').value + '/' + el('stationKey').value;
+      async function runEditor(action) {
+        el('contentControls').disabled = true;
+        try { await action(); } catch (error) { el('message').textContent = error.message; }
+        finally { el('contentControls').disabled = false; }
+      }
+      async function readEditor() {
+        const target = selection();
+        el('jsonText').value = '';
+        el('historyFiles').replaceChildren();
+        const { files } = await api('content/history/' + target);
+        el('historyFiles').replaceChildren(...files.map(file => new Option(file, file)));
+        el('restoreDoc').disabled = !files.length;
+        el('jsonText').value = JSON.stringify(await api('content/' + target), null, 2);
+      }
+      el('contentTab').onclick = () => runEditor(async () => {
+        el('overview').hidden = true;
+        el('contentPanel').hidden = false;
+        const { stations } = await api('content');
+        el('stationKey').replaceChildren(...stations.map(key => new Option(key, key)));
+        await readEditor();
+      });
+      el('overviewTab').onclick = () => { el('overview').hidden = false; el('contentPanel').hidden = true; };
+      el('contentType').onchange = el('stationKey').onchange = () => runEditor(readEditor);
+      for (const [button, method, suffix] of [['validateDoc','POST','/validate'], ['saveDoc','PUT','']]) {
+        el(button).onclick = () => runEditor(async () => {
+          const result = await api('content/' + selection() + suffix, method, JSON.parse(el('jsonText').value));
+          if (method === 'PUT') await readEditor();
+          el('message').textContent = [method === 'PUT' ? '已保存' : '校验通过', ...result.warnings].join(' · ');
+        });
+      }
+      el('restoreDoc').onclick = () => runEditor(async () => {
+        await api('content/history/' + selection() + '/restore', 'POST', { file: el('historyFiles').value });
+        await readEditor();
+        el('message').textContent = '已恢复所选版本';
+      });
+      async function load() {
+        el('dashboard').hidden = true;
+        try {
+          const [stats, data] = await Promise.all([api('stats'), api('products')]);
+          sessionStorage.setItem('gzl1AdminToken', token.value);
+          el('stats').textContent = JSON.stringify(stats, null, 2);
+          el('products').replaceChildren(...data.products.map(edit));
+          el('message').textContent = '';
+          el('dashboard').hidden = false;
+        } catch (error) {
+          el('message').textContent = error.message;
+        }
+      }
+      el('login').onsubmit = (event) => {
+        event.preventDefault();
+        load();
+      };
+      if (token.value) load();
+    </script>
+  </body>
+</html>

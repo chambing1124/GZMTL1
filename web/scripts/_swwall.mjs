@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const b=await chromium.launch({executablePath:EDGE,headless:true,args:['--enable-gpu','--use-angle=d3d11']});
+const p=await b.newPage({viewport:{width:800,height:500}});
+await p.goto('http://localhost:5173/?lang=zh&scene=stationworld&station=CJC',{waitUntil:'load',timeout:60000});
+await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000});
+await p.evaluate(()=>{const pl=window.gzl1.player; pl.teleport(-14,12,-Math.PI/2,0); pl.heightAt=()=>0.18; pl.position.y=0.18;});
+await p.waitForTimeout(300);
+const data=await p.evaluate(()=>{const s=window.gzl1.current.scene;const out=[];s.updateMatrixWorld(true);s.traverse(o=>{if(!o.isMesh||!o.visible)return;const g=o.geometry;if(!g)return;g.computeBoundingBox();if(!g.boundingBox)return;const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x>-18&&bb.min.x<-8&&bb.max.z>7&&bb.min.z<17&&bb.max.y>1)out.push({name:o.name,mat:o.material&&o.material.name,color:o.material&&o.material.color?o.material.color.getHexString():'',min:[bb.min.x.toFixed(1),bb.min.y.toFixed(1),bb.min.z.toFixed(1)],max:[bb.max.x.toFixed(1),bb.max.y.toFixed(1),bb.max.z.toFixed(1)]});});return out.slice(0,20);});
+console.log(JSON.stringify(data));
+await b.close();

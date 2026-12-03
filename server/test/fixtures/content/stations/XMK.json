@@ -1,0 +1,166 @@
+{
+  "key": "XMK",
+  "name": {
+    "zh": "西门口",
+    "en": "Ximenkou"
+  },
+  "level": "underground",
+  "platformType": "island",
+  "transfers": [],
+  "intro": {
+    "zh": "街区",
+    "en": "Neighbourhood"
+  },
+  "story": {
+    "title": {
+      "zh": "西门口",
+      "en": "Ximenkou"
+    },
+    "body": {
+      "zh": "街区",
+      "en": "Neighbourhood"
+    }
+  },
+  "tile": "XMK",
+  "exits": [
+    {
+      "ref": "B",
+      "status": "open",
+      "scene": true,
+      "leadsTo": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "spawn": {
+        "x": 3,
+        "y": 4,
+        "heading": 90
+      },
+      "osm": [
+        3,
+        4
+      ]
+    },
+    {
+      "ref": "A",
+      "status": "open",
+      "scene": false,
+      "leadsTo": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "osm": null
+    },
+    {
+      "ref": "C",
+      "status": "under_construction",
+      "scene": false,
+      "leadsTo": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "osm": null
+    },
+    {
+      "ref": "D",
+      "status": "closed",
+      "scene": false,
+      "leadsTo": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "osm": null
+    },
+    {
+      "ref": "E",
+      "status": "planned",
+      "scene": false,
+      "leadsTo": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "osm": null
+    }
+  ],
+  "infoPoints": [
+    {
+      "id": "XMK-I1",
+      "title": {
+        "zh": "西门口",
+        "en": "Ximenkou"
+      },
+      "body": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "era": "1990s",
+      "x": 0,
+      "y": 0,
+      "anchor": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      }
+    }
+  ],
+  "checkinSpots": [
+    {
+      "id": "XMK-CK1",
+      "name": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "x": 3,
+      "y": 4,
+      "radius": 5,
+      "stamp": {
+        "motif": {
+          "zh": "街区",
+          "en": "Neighbourhood"
+        },
+        "colour": "#B5473A"
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "XMK-L1",
+      "name": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "x": 3,
+      "y": 4,
+      "built": "1997",
+      "kind": "arcade",
+      "visual": "砖砌骑楼"
+    }
+  ],
+  "shops": [
+    {
+      "id": "XMK-S1",
+      "name": {
+        "zh": "茶铺",
+        "en": "Tea shop"
+      },
+      "category": {
+        "zh": "茶",
+        "en": "Tea"
+      },
+      "x": 1,
+      "y": 2,
+      "heading": 90,
+      "facade": "arcade",
+      "realAddress": {
+        "zh": "街区",
+        "en": "Neighbourhood"
+      },
+      "source": "https://example.org/shop",
+      "products": [
+        "XMK-P1"
+      ]
+    }
+  ],
+  "sources": [
+    "https://example.org/station"
+  ]
+}

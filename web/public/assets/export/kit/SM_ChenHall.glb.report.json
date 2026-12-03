@@ -1,0 +1,127 @@
+{
+  "inputBytes": 2587792,
+  "outputBytes": 604004,
+  "textureCodec": "webp",
+  "fallback": true,
+  "before": {
+    "triangles": 16002,
+    "drawCalls": 12,
+    "batches": 0,
+    "instances": 0,
+    "nodes": 1,
+    "meshes": 1,
+    "materials": 12,
+    "textures": [
+      {
+        "name": "T_Granite_Court",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Roof_GreyTile",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Brick_Qing",
+        "size": [
+          1024,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "panel_figures2",
+        "size": [
+          285,
+          175
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "panel_birds",
+        "size": [
+          1080,
+          420
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_ChenRidge_Crest",
+        "size": [
+          2048,
+          512
+        ],
+        "mimeType": "image/png"
+      }
+    ],
+    "extensions": []
+  },
+  "triangles": 16002,
+  "drawCalls": 12,
+  "batches": 0,
+  "instances": 0,
+  "nodes": 1,
+  "meshes": 1,
+  "materials": 12,
+  "textures": [
+    {
+      "name": "T_Granite_Court",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Roof_GreyTile",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Brick_Qing",
+      "size": [
+        1024,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "panel_figures2",
+      "size": [
+        256,
+        128
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "panel_birds",
+      "size": [
+        1024,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_ChenRidge_Crest",
+      "size": [
+        2048,
+        512
+      ],
+      "mimeType": "image/webp"
+    }
+  ],
+  "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+  ]
+}

@@ -1,0 +1,30 @@
+import { chromium } from 'playwright-core';
+const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = await chromium.launch({ executablePath: EDGE, headless: true, args: ['--enable-gpu', '--use-angle=d3d11'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+page.on('pageerror', e => console.log('ERR', e.message));
+await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('gzl1.settings')||'{}'); localStorage.setItem('gzl1.settings', JSON.stringify({...s, quality:'high', headBob:false})); });
+await page.goto('http://localhost:5173/?lang=zh&scene=city&station=CJC&exit=E', { waitUntil: 'load' });
+await page.waitForFunction(() => window.__gzl1Ready === true, null, { timeout: 90000 });
+await page.waitForTimeout(1000);
+await page.evaluate(() => window.gzl1.player.teleport(-123.1, -93.2, 0, -0.02));
+await page.waitForTimeout(1200);
+const talk = await page.evaluate(() => { const f = window.gzl1.interactor.focused; if (f) window.gzl1.interactor.activate(); return f ? { id: f.id, label: f.label() } : null; });
+console.log('talk', JSON.stringify(talk));
+await page.waitForTimeout(400);
+await page.screenshot({ path: 'C:/Users/18312/GZL1_Project/.tmp/chen_dialog.png' });
+console.log('dialog', JSON.stringify(await page.evaluate(() => ({ modal: !!document.querySelector('.modal'), text: document.querySelector('.dialog-text')?.textContent, opts: [...document.querySelectorAll('.dialog-opt')].map(b=>b.textContent) }))));
+// open the cultural gifts from the dialog
+const clicked = await page.evaluate(() => { const b = [...document.querySelectorAll('.dialog-opt')].find(x => /文创/.test(x.textContent||'')); b?.click(); return !!b; });
+await page.waitForTimeout(600);
+await page.screenshot({ path: 'C:/Users/18312/GZL1_Project/.tmp/chen_gifts.png' });
+console.log('gifts', JSON.stringify(await page.evaluate(() => ({ modal: !!document.querySelector('.modal'), title: document.querySelector('.panel h2, .panel h1')?.textContent, products: [...document.querySelectorAll('.shop-grid .product-name')].map(x=>x.textContent) }))));
+// check-in on the main hall platform
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+await page.evaluate(() => window.gzl1.player.teleport(-128.1, -116.2, 0, -0.02));
+await page.waitForTimeout(1000);
+const ck = await page.evaluate(() => { const p = window.gzl1.player.position; const f = window.gzl1.interactor.focused; return { y:+p.y.toFixed(2), f: f ? { id: f.id, label: f.label() } : null }; });
+console.log('checkin', JSON.stringify(ck));
+await page.screenshot({ path: 'C:/Users/18312/GZL1_Project/.tmp/chen_checkin.png' });
+await browser.close();

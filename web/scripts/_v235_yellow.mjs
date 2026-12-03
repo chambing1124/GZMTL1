@@ -1,0 +1,26 @@
+
+import { chromium } from 'playwright-core';
+const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const b=await chromium.launch({executablePath:EDGE,headless:true,args:['--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:1280,height:720}});
+await p.goto('http://127.0.0.1:5178/?lang=zh&scene=stationworld&station=TYXL&start=station',{waitUntil:'load',timeout:180000});
+await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:240000});
+await p.waitForTimeout(4000);
+await p.evaluate(()=>{document.querySelector('.paused')?.classList.remove('visible'); window.gzl1.engine.start();});
+await p.waitForTimeout(600);
+// 站到站台、列车前方
+await p.evaluate(()=>{
+  const c = window.gzl1.current;
+  window.gzl1.player.teleport(c.origin.x - 8, c.trainZ - 7, Math.PI, 0.02);
+  c.trainCountdown = 1;
+});
+await p.waitForTimeout(12000);
+const st = await p.evaluate(()=>({
+  st: window.gzl1.current.trainState,
+  vis: !!window.gzl1.current.carGroup?.visible,
+  pos: window.gzl1.player.position.toArray().map(v=>+v.toFixed(1)),
+  carZ: +(window.gzl1.current.carGroup?.position.z ?? 0).toFixed(1),
+}));
+await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/TRAIN_YELLOW.png'});
+console.log(JSON.stringify(st));
+await b.close();

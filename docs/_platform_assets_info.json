@@ -1,0 +1,452 @@
+{
+ "KIT_PlatformSlab_Bay9": {
+  "zh": "站台板模块(9m柱跨)",
+  "cat": "Structure",
+  "dims": [
+   9.0,
+   12.0,
+   1.4
+  ],
+  "notes": "12.0 m island platform, finished floor Z=0 (= rail top +1.080), warning strip 300 mm in front of PSD, guide strip"
+ },
+ "KIT_Ceiling_Bay9": {
+  "zh": "吊顶模块(铝条板+灯带)",
+  "cat": "Structure",
+  "dims": [
+   9.0,
+   11.52,
+   0.06
+  ],
+  "notes": "aluminium strip ceiling Z=3.20, 3 continuous linear light troughs"
+ },
+ "SM_Ceiling_StairVoid": {
+  "zh": "吊顶(扶梯开洞段)",
+  "cat": "Structure",
+  "dims": [
+   18,
+   11.52,
+   1.45
+  ],
+  "notes": "unique, ceiling void over escalators"
+ },
+ "KIT_Trackway_Bay9": {
+  "zh": "轨行区模块(轨道+道床+接触轨+侧墙)",
+  "cat": "Track",
+  "dims": [
+   9.0,
+   4.3,
+   4.85
+  ],
+  "notes": "1435 gauge, 60kg/m rail, twin-block sleepers @600, centre ditch, rigid conductor rail at rail+4.04 m"
+ },
+ "KIT_Column_D800": {
+  "zh": "站台立柱(Φ800 搪瓷钢板包柱)",
+  "cat": "Column",
+  "dims": [
+   0.82,
+   0.82,
+   3.2
+  ],
+  "notes": "two rows at Y=+-2.70, 9.0 m longitudinal spacing; stainless skirting"
+ },
+ "KIT_PSD_SlidingDoor_A": {
+  "zh": "屏蔽门滑动门单元(往广州东站侧)",
+  "cat": "PSD",
+  "dims": [
+   2.2,
+   0.34,
+   3.2
+  ],
+  "notes": "full-height PSD, clear opening 2.0 x 2.1 m, header box with strip route map + door status lamp"
+ },
+ "KIT_PSD_SlidingDoor_B": {
+  "zh": "屏蔽门滑动门单元(往西塱侧)",
+  "cat": "PSD",
+  "dims": [
+   2.2,
+   0.34,
+   3.2
+  ],
+  "notes": "full-height PSD, clear opening 2.0 x 2.1 m, header box with strip route map + door status lamp"
+ },
+ "KIT_PSD_DoorLeaf": {
+  "zh": "屏蔽门滑动门扇",
+  "cat": "PSD",
+  "dims": [
+   1.0,
+   0.04,
+   2.1
+  ],
+  "notes": "animated in the web: slide 0.98 m along X"
+ },
+ "KIT_PSD_Fixed_2200": {
+  "zh": "屏蔽门固定门 2.2m",
+  "cat": "PSD",
+  "dims": [
+   2.2,
+   0.34,
+   3.2
+  ],
+  "notes": "fixed glass panel with kick rail, header and closure"
+ },
+ "KIT_PSD_Fixed_2400": {
+  "zh": "屏蔽门固定门 2.4m",
+  "cat": "PSD",
+  "dims": [
+   2.4,
+   0.34,
+   3.2
+  ],
+  "notes": "fixed glass panel with kick rail, header and closure"
+ },
+ "KIT_PSD_Fixed_2700": {
+  "zh": "屏蔽门固定门 2.7m",
+  "cat": "PSD",
+  "dims": [
+   2.7,
+   0.34,
+   3.2
+  ],
+  "notes": "fixed glass panel with kick rail, header and closure"
+ },
+ "KIT_PSD_Emergency_2400": {
+  "zh": "屏蔽门应急门单元",
+  "cat": "PSD",
+  "dims": [
+   2.4,
+   0.34,
+   3.2
+  ],
+  "notes": "emergency swing door 1.1 m + fixed glass"
+ },
+ "KIT_PSD_EndDoor_2000": {
+  "zh": "屏蔽门端门单元",
+  "cat": "PSD",
+  "dims": [
+   2.0,
+   0.34,
+   3.2
+  ],
+  "notes": "end door for staff access to trackway"
+ },
+ "KIT_PEdge_DoorUnit": {
+  "zh": "半高站台门门框单元",
+  "cat": "PSD",
+  "dims": [
+   2.24,
+   0.2,
+   1.72
+  ],
+  "notes": "old-style half-height platform edge door, opening 2.0 m"
+ },
+ "KIT_PEdge_Leaf": {
+  "zh": "半高站台门门扇",
+  "cat": "PSD",
+  "dims": [
+   1.0,
+   0.06,
+   1.5
+  ],
+  "notes": "slides 0.98 m"
+ },
+ "KIT_PEdge_Fixed_1m": {
+  "zh": "半高站台门固定扇(1 m)",
+  "cat": "PSD",
+  "dims": [
+   1.0,
+   0.1,
+   1.5
+  ],
+  "notes": "scaled in X to fill gaps"
+ },
+ "KIT_Trackway_Ground_Bay9": {
+  "zh": "地面段轨道模块(碎石道床+轨枕+接触网)",
+  "cat": "Track",
+  "dims": [
+   9.0,
+   5.7,
+   7.6
+  ],
+  "notes": "ballasted track, flexible catenary at rail+5.3 m"
+ },
+ "KIT_Canopy_Bay9": {
+  "zh": "地面站雨棚模块",
+  "cat": "Structure",
+  "dims": [
+   9.0,
+   13.8,
+   0.9
+  ],
+  "notes": "steel deck canopy on a central beam line"
+ },
+ "KIT_Canopy_Post": {
+  "zh": "雨棚钢柱",
+  "cat": "Column",
+  "dims": [
+   0.3,
+   0.3,
+   4.36
+  ],
+  "notes": ""
+ },
+ "KIT_Bench_Stainless_4Seat": {
+  "zh": "不锈钢候车长椅(4座)",
+  "cat": "Prop",
+  "dims": [
+   1.9,
+   0.5,
+   0.86
+  ],
+  "notes": "seat height 0.45 m, brushed stainless shells on beam + 2 plate legs"
+ },
+ "KIT_Bin_Stainless": {
+  "zh": "不锈钢垃圾桶",
+  "cat": "Prop",
+  "dims": [
+   0.4,
+   0.4,
+   0.84
+  ],
+  "notes": ""
+ },
+ "SM_SignDir_ToGZEast": {
+  "zh": "吊挂导向牌-往广州东站",
+  "cat": "Signage",
+  "dims": [
+   0.12,
+   2.6,
+   0.4
+  ],
+  "notes": "double-sided light box, bottom at Z=2.42 (>2.2 m clearance)"
+ },
+ "SM_SignDir_ToXilang": {
+  "zh": "吊挂导向牌-往西塱",
+  "cat": "Signage",
+  "dims": [
+   0.12,
+   2.6,
+   0.4
+  ],
+  "notes": "double-sided light box, bottom at Z=2.42 (>2.2 m clearance)"
+ },
+ "SM_SignExit": {
+  "zh": "吊挂出口导向牌",
+  "cat": "Signage",
+  "dims": [
+   0.12,
+   2.6,
+   0.4
+  ],
+  "notes": ""
+ },
+ "SM_PIS_Screen": {
+  "zh": "PIS乘客信息屏(双面)",
+  "cat": "Signage",
+  "dims": [
+   0.1,
+   1.2,
+   0.3
+  ],
+  "notes": ""
+ },
+ "SM_Wall_StationName": {
+  "zh": "轨行区侧墙站名灯箱",
+  "cat": "Signage",
+  "dims": [
+   3.28,
+   0.08,
+   0.88
+  ],
+  "notes": "readable through PSD glass"
+ },
+ "SM_Wall_AdBox_1": {
+  "zh": "轨行区侧墙灯箱广告位1(公益)",
+  "cat": "Signage",
+  "dims": [
+   4.1,
+   0.1,
+   1.6
+  ],
+  "notes": "placeholder PSA poster"
+ },
+ "SM_Wall_AdBox_2": {
+  "zh": "轨行区侧墙灯箱广告位2(公益)",
+  "cat": "Signage",
+  "dims": [
+   4.1,
+   0.1,
+   1.6
+  ],
+  "notes": "placeholder PSA poster"
+ },
+ "SM_Wall_AdBox_3": {
+  "zh": "轨行区侧墙灯箱广告位3(公益)",
+  "cat": "Signage",
+  "dims": [
+   4.1,
+   0.1,
+   1.6
+  ],
+  "notes": "placeholder PSA poster"
+ },
+ "SM_Wall_AdBox_4": {
+  "zh": "轨行区侧墙灯箱广告位4(公益)",
+  "cat": "Signage",
+  "dims": [
+   4.1,
+   0.1,
+   1.6
+  ],
+  "notes": "placeholder PSA poster"
+ },
+ "SM_Wall_AdBox_5": {
+  "zh": "轨行区侧墙灯箱广告位5(公益)",
+  "cat": "Signage",
+  "dims": [
+   4.1,
+   0.1,
+   1.6
+  ],
+  "notes": "placeholder PSA poster"
+ },
+ "SM_PSD_LineMapPoster": {
+  "zh": "屏蔽门固定门线路图",
+  "cat": "Signage",
+  "dims": [
+   0.9,
+   0.012,
+   1.33
+  ],
+  "notes": ""
+ },
+ "SM_Hang_StationName": {
+  "zh": "雨棚下吊挂站名灯箱(双面)",
+  "cat": "Signage",
+  "dims": [
+   0.12,
+   3.26,
+   0.86
+  ],
+  "notes": "bottom at Z=2.52; place with rot_z=pi/2"
+ },
+ "SM_LineMap_Stand": {
+  "zh": "站台落地线路图立牌(双面)",
+  "cat": "Signage",
+  "dims": [
+   1.04,
+   0.48,
+   1.98
+  ],
+  "notes": "faces -Y/+Y"
+ },
+ "SM_Floor_DoorMarkings": {
+  "zh": "候车地面导向标线(先下后上)",
+  "cat": "Signage",
+  "dims": [
+   2.4,
+   1.2,
+   0.0
+  ],
+  "notes": "60 decal quads, z+4 mm"
+ },
+ "SM_Escalator_Up": {
+  "zh": "自动扶梯(上行)",
+  "cat": "Stair",
+  "dims": [
+   14.4,
+   1.6,
+   6.300000000000001
+  ],
+  "notes": "30 deg, rise 5.2 m to concourse, 1.0 m step width"
+ },
+ "SM_Escalator_Down": {
+  "zh": "自动扶梯(下行)",
+  "cat": "Stair",
+  "dims": [
+   14.4,
+   1.6,
+   6.300000000000001
+  ],
+  "notes": "30 deg, rise 5.2 m to concourse, 1.0 m step width"
+ },
+ "SM_Stair_Fixed": {
+  "zh": "楼梯(150/300, 中间休息平台)",
+  "cat": "Stair",
+  "dims": [
+   12.0,
+   1.24,
+   5.25
+  ],
+  "notes": "35 risers"
+ },
+ "SM_Concourse_Slab": {
+  "zh": "站厅层楼板(示意)",
+  "cat": "Structure",
+  "dims": [
+   24,
+   20,
+   4.2
+  ],
+  "notes": "context only, light source through void"
+ },
+ "KIT_Human_A": {
+  "zh": "尺度参照人物A(1.76m)",
+  "cat": "People",
+  "dims": [
+   0.45,
+   0.35,
+   1.76
+  ],
+  "notes": "low-poly scale reference only"
+ },
+ "KIT_Human_B": {
+  "zh": "尺度参照人物B(1.63m)",
+  "cat": "People",
+  "dims": [
+   0.45,
+   0.35,
+   1.63
+  ],
+  "notes": "low-poly scale reference only"
+ },
+ "KIT_Human_C": {
+  "zh": "尺度参照人物C(1.70m)",
+  "cat": "People",
+  "dims": [
+   0.45,
+   0.35,
+   1.7
+  ],
+  "notes": "low-poly scale reference only"
+ },
+ "KIT_Human_D": {
+  "zh": "尺度参照人物D(1.58m)",
+  "cat": "People",
+  "dims": [
+   0.45,
+   0.35,
+   1.58
+  ],
+  "notes": "low-poly scale reference only"
+ },
+ "KIT_Human_E": {
+  "zh": "尺度参照人物E(1.81m)",
+  "cat": "People",
+  "dims": [
+   0.45,
+   0.35,
+   1.81
+  ],
+  "notes": "low-poly scale reference only"
+ },
+ "KIT_Human_F": {
+  "zh": "尺度参照人物F(1.67m)",
+  "cat": "People",
+  "dims": [
+   0.45,
+   0.35,
+   1.67
+  ],
+  "notes": "low-poly scale reference only"
+ }
+}

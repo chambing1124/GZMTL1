@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = await chromium.launch({ executablePath: EDGE, headless: true, args: ['--enable-gpu', '--use-angle=d3d11'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+await page.addInitScript(() => { const s=JSON.parse(localStorage.getItem('gzl1.settings')||'{}'); localStorage.setItem('gzl1.settings', JSON.stringify({...s, quality:'high', headBob:false})); });
+await page.goto('http://localhost:5173/?lang=zh&scene=city&station=DSK&exit=F', { waitUntil:'load' });
+await page.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000});
+await page.waitForTimeout(1200);
+await page.evaluate(() => { const sc=window.gzl1.current.scene; sc.traverse(o=>{ if(o.name==='Pavement_2') o.visible=false; }); window.gzl1.body.char.visible=false; });
+await page.addStyleTag({content:'.hud,.crosshair,.prompt,.paused,.toasts,.minimap,.guide-layer{display:none!important}'});
+await page.evaluate(() => { window.gzl1.current.scene.traverse((o)=>{ if(o.name==='GuideArrows'||o.type==='Sprite') o.visible=false; }); });
+await page.waitForTimeout(800);
+await page.screenshot({ path:'C:/Users/18312/GZL1_Project/.dream-loop/seam_hidden.png' });
+await browser.close();

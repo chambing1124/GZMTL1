@@ -1,0 +1,42 @@
+{
+  "blender": "D:/Blender5.3/blender.exe",
+  "jobs": [
+    {
+      "id": "platform",
+      "script": "scripts/10_build_platform.py",
+      "args": ["--station", "DSK", "--nosave", "--export", "assets/export/raw/SM_platform_underground.glb"],
+      "raw": "SM_platform_underground.glb",
+      "output": "kit/SM_platform_underground.glb",
+      "kind": "station",
+      "collisionSource": "docs/collision_platform.json"
+    },
+    {
+      "id": "xl",
+      "script": "scripts/10_build_platform.py",
+      "args": ["--station", "XL", "--ground", "--nosave", "--export", "assets/export/raw/SM_platform_xl.glb"],
+      "raw": "SM_platform_xl.glb",
+      "output": "kit/SM_platform_xl.glb",
+      "kind": "station",
+      "ground": true,
+      "collisionSource": "docs/collision_platform.json"
+    },
+    {
+      "id": "train",
+      "script": "scripts/11_build_train.py",
+      "args": [],
+      "raw": "SM_Train_L1.glb",
+      "output": "kit/SM_Train_L1.glb",
+      "kind": "train"
+    },
+    {
+      "id": "chen",
+      "script": "scripts/20_chen_hall.py",
+      "args": ["--build"],
+      "inputs": ["chen_hall_user_v0.glb"],
+      "raw": "SM_ChenHall.glb",
+      "output": "kit/SM_ChenHall.glb",
+      "kind": "street",
+      "requireCollision": true
+    }
+  ]
+}

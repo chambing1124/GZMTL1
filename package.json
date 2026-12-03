@@ -1,0 +1,7 @@
+{
+  "name": "gzl1",
+  "private": true,
+  "scripts": {
+    "ci": "npm --prefix server test && npm --prefix pipeline test && node pipeline/validate-station.mjs --all && npm --prefix web run typecheck && npm --prefix web run build"
+  }
+}

@@ -1,0 +1,262 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const rnd = (seed: number) => { let s = seed * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); };
+
+export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number]>, seed = 3, canopyScale = 1) {
+  const r = rnd(seed);
+  const trunkGeo = new THREE.CylinderGeometry(0.13, 0.18, 2.4, 6); trunkGeo.translate(0, 1.2, 0);
+  const crownGeo = new THREE.IcosahedronGeometry(0.95, 1); crownGeo.scale(1, 1.2, 1); crownGeo.translate(0, 3.25, 0);
+  const trunk = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 0.95 }), points.length);
+  const crown = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ color: 0x3f5a35, roughness: 0.9 }), points.length);
+  const m = new THREE.Matrix4();
+  points.forEach(([x, z], i) => {
+    const s = (0.8 + r() * 0.5) * canopyScale;
+    m.compose(new THREE.Vector3(x, 0.02, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * Math.PI), new THREE.Vector3(s, s, s));
+    trunk.setMatrixAt(i, m); crown.setMatrixAt(i, m);
+  });
+  trunk.castShadow = crown.castShadow = true; trunk.receiveShadow = crown.receiveShadow = true;
+  trunk.instanceMatrix.needsUpdate = true; crown.instanceMatrix.needsUpdate = true;
+  scene.add(trunk, crown);
+}
+
+function carGeo(color: number, kind: 'sedan' | 'suv' | 'van' = 'sedan') {
+  const dims = kind === 'van' ? { w: 2.0, bh: 1.0, bl: 4.8, cw: 1.82, ch: 0.72, cl: 3.1, cy: 1.32 } : kind === 'suv' ? { w: 1.9, bh: 0.78, bl: 4.35, cw: 1.68, ch: 0.62, cl: 2.5, cy: 1.18 } : { w: 1.8, bh: 0.55, bl: 4.1, cw: 1.5, ch: 0.52, cl: 2.0, cy: 0.98 };
+  const geos: THREE.BufferGeometry[] = [];
+  const body = new THREE.BoxGeometry(dims.w, dims.bh, dims.bl); body.translate(0, 0.55, 0); geos.push(body);
+  const cabin = new THREE.BoxGeometry(dims.cw, dims.ch, dims.cl); cabin.translate(0, dims.cy, -0.15); geos.push(cabin);
+  const g = mergeGeometries(geos)!;
+  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.55 }));
+  const wheelGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 10); wheelGeo.rotateZ(Math.PI / 2);
+  const wheel = new THREE.InstancedMesh(wheelGeo, new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.85 }), 4);
+  const mat = new THREE.Matrix4(); let k = 0; const wz = dims.bl * 0.31;
+  for (const x of [-dims.w / 2 + 0.1, dims.w / 2 - 0.1]) for (const z of [-wz, wz]) { mat.makeTranslation(x, 0.3, z); wheel.setMatrixAt(k++, mat); }
+  wheel.instanceMatrix.needsUpdate = true;
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(dims.cw + 0.02, dims.ch * 0.72, dims.cl + 0.02), new THREE.MeshStandardMaterial({ color: 0x17252b, roughness: 0.1, metalness: 0.45 })); glass.position.set(0, dims.cy + 0.04, -0.15);
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd58a, emissiveIntensity: 0.9, roughness: 0.3 });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0x5a0f0c, emissive: 0xff2a20, emissiveIntensity: 0.6, roughness: 0.4 });
+  const g2 = new THREE.Group(); g2.add(mesh, wheel, glass);
+  for (const x of [-dims.w * 0.31, dims.w * 0.31]) {
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.06), headMat); head.position.set(x, 0.58, -dims.bl / 2 - 0.01); g2.add(head);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.13, 0.05), tailMat); tail.position.set(x, 0.6, dims.bl / 2 + 0.01); g2.add(tail);
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.08), new THREE.MeshStandardMaterial({ color: 0x222726, roughness: 0.5 })); mirror.position.set(x > 0 ? dims.w / 2 + 0.1 : -dims.w / 2 - 0.1, dims.cy + 0.02, -dims.cl / 2 + 0.15); g2.add(mirror);
+  }
+  const turnLmat = new THREE.MeshStandardMaterial({ color: 0x6b3a06, emissive: 0xff9a1f, emissiveIntensity: 0.08, roughness: 0.4 });
+  const turnRmat = turnLmat.clone();
+  for (const x of [-dims.w * 0.31, dims.w * 0.31]) for (const zz of [-dims.bl / 2 - 0.005, dims.bl / 2 + 0.005]) {
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.04), x < 0 ? turnLmat : turnRmat); lamp.position.set(x, 0.5, zz); g2.add(lamp);
+  }
+  g2.userData.tailMats = [tailMat]; g2.userData.turnL = turnLmat; g2.userData.turnR = turnRmat;
+  if (kind === 'suv') { const rail = new THREE.Mesh(new THREE.BoxGeometry(dims.cw * 0.9, 0.05, 0.06), new THREE.MeshStandardMaterial({ color: 0x34393a, roughness: 0.6 })); rail.position.set(0, dims.cy + dims.ch / 2 + 0.04, 0); g2.add(rail); }
+  g2.traverse((o) => { const mm = o as THREE.Mesh; if (mm.isMesh) { mm.castShadow = true; mm.receiveShadow = true; } });
+  return g2;
+}
+
+export function addParkedCars(scene: THREE.Scene, points: Array<[number, number, number]>) {
+  const colors = [0x8b2f2b, 0x263b4a, 0xd7d3c8, 0x31383b, 0x5d6b4a];
+  points.forEach(([x, z, rot], i) => { const c = carGeo(colors[i % colors.length], (['sedan', 'suv', 'van'] as const)[i % 3]); c.position.set(x, 0.02, z); c.rotation.y = rot; scene.add(c); });
+}
+
+export function addCrosswalk(scene: THREE.Scene, ex: number, ez: number, roadWidth = 14) {
+  const stripes = 7; const geo = new THREE.PlaneGeometry(0.55, roadWidth * 0.86);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xe3dcc8, roughness: 0.85 }), stripes);
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < stripes; i++) { m.makeRotationX(-Math.PI / 2); m.setPosition(ex - 3.75 + i * 1.25, 0.225, ez); mesh.setMatrixAt(i, m); }
+  mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; scene.add(mesh);
+}
+
+export function addManholes(scene: THREE.Scene, ex: number, ez: number) {
+  const geo = new THREE.CylinderGeometry(0.38, 0.38, 0.025, 18);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x2e3232, roughness: 0.5, metalness: 0.55 }), 8);
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < 8; i++) { m.makeTranslation(ex + 8 + i * 12, 0.02, ez + (i % 2 ? 2.6 : -2.4)); mesh.setMatrixAt(i, m); }
+  mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; scene.add(mesh);
+}
+
+export function addLampPosts(scene: THREE.Scene, ex: number, ez: number, count = 10, zOff = 7.2, spacing = 14) {
+  const poleGeo = new THREE.CylinderGeometry(0.07, 0.09, 5.4, 8); poleGeo.translate(0, 2.7, 0);
+  const armGeo = new THREE.BoxGeometry(1.1, 0.07, 0.07); armGeo.translate(0.5, 5.3, 0);
+  const headGeo = new THREE.BoxGeometry(0.8, 0.12, 0.32); headGeo.translate(0.9, 5.22, 0);
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x3e4a4d, roughness: 0.45, metalness: 0.6 });
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xffedc4, emissive: 0xffd28a, emissiveIntensity: 0.8, roughness: 0.4 });
+  for (let i = 0; i < count; i++) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(poleGeo, poleMat), new THREE.Mesh(armGeo, poleMat), new THREE.Mesh(headGeo, headMat));
+    g.position.set(ex + 6 + i * spacing, 0, ez + zOff); g.rotation.y = Math.PI; scene.add(g);
+    const light = new THREE.PointLight(0xffd9a4, 1.2, 9, 2); light.position.set(g.position.x - 0.9, 5.1, g.position.z); scene.add(light);
+  }
+}
+
+/** Distant low-poly district: one body + parapet + window band per building, all instanced. */
+export function addMovingCars(scene: THREE.Scene, ex: number, ez: number, roadWidth: number, count = 11) {
+  const out: Array<{ g: THREE.Group; dir: number; speed: number; min: number; max: number; turn: number; v: number }> = [];
+  const colors = [0x6b7a82, 0xc8c3b4, 0x7b3d36, 0x2f4b5c];
+  for (let i = 0; i < count; i++) {
+    const g = carGeo(colors[i % colors.length], (['sedan', 'suv', 'van'] as const)[i % 3]);
+    const dir = i % 2 ? 1 : -1;
+    g.position.set(ex + 24 + i * 27, 0.02, ez + (dir > 0 ? -1 : 1) * (roadWidth * 0.24));
+    g.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+    scene.add(g); out.push({ g, dir, speed: 3.6 + i * 0.45, min: ex + 8, max: ex + 260, turn: 0, v: 0 });
+  }
+  return out;
+}
+
+export function addFarDistrict(scene: THREE.Scene, ex: number, ez: number, wallColors: number[], seed = 7, style: 'old' | 'mixed' | 'tower' | 'industrial' | 'setback' = 'mixed', heightTier: 'low' | 'mid' | 'high' = 'mid') {
+  const r = rnd(seed);
+  const patterns: Record<string, number[]> = { old: [2, 0, 2, 2, 0, 2, 6], mixed: [0, 1, 2, 3, 4, 5, 6], tower: [3, 3, 3, 3, 5, 3, 4], industrial: [4, 0, 4, 6, 4, 0, 1], setback: [1, 1, 5, 1, 1, 2, 0] };
+  const pattern = patterns[style];
+  const bodies: Array<{ x: number; z: number; w: number; h: number; d: number; c: number; kind: number }> = [];
+  for (let i = 0; i < 18; i++) for (const side of [-1, 1]) {
+    const span = heightTier === 'high' ? 24 : heightTier === 'low' ? 13 : 18;
+    const w = 12 + r() * 8, h = (style === 'tower' ? 16 : style === 'old' ? 8 : 10) + r() * span, d = 10 + r() * 6;
+    bodies.push({ x: ex + 72 + i * 26 + (r() - 0.5) * 6, z: ez + side * (22 + (i % 3) * 6), w, h, d, c: wallColors[i % wallColors.length], kind: pattern[i % pattern.length] });
+  }
+  const tiered = bodies.filter((_, i) => i % 5 === 1);
+  const pitched = bodies.filter((_, i) => i % 5 === 2);
+  const towered = bodies.filter((_, i) => i % 7 === 3);
+  const tanked = bodies.filter((_, i) => i % 7 === 4);
+  const twinned = bodies.filter((_, i) => i % 7 === 5);
+  const crowned = bodies.filter((_, i) => i % 7 === 6);
+  const n = bodies.length;
+  const bodyGeo = new THREE.BoxGeometry(1, 1, 1); bodyGeo.translate(0, 0.5, 0);
+  const body = new THREE.InstancedMesh(bodyGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86 }), n);
+  const parapetGeo = new THREE.BoxGeometry(1, 1, 1);
+  const parapet = new THREE.InstancedMesh(parapetGeo, new THREE.MeshStandardMaterial({ color: 0x5d554b, roughness: 0.8 }), n);
+  const bandGeo = new THREE.BoxGeometry(1, 1, 1);
+  const band = new THREE.InstancedMesh(bandGeo, new THREE.MeshStandardMaterial({ color: 0x243238, roughness: 0.5, metalness: 0.2 }), n * 2);
+  const m = new THREE.Matrix4(); const c = new THREE.Color(); let b = 0;
+  bodies.forEach((o, i) => {
+    m.compose(new THREE.Vector3(o.x, 0, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w, o.h, o.d)); body.setMatrixAt(i, m); body.setColorAt(i, c.setHex(o.c));
+    m.compose(new THREE.Vector3(o.x, o.h + 0.25, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w + 0.5, 0.45, o.d + 0.5)); parapet.setMatrixAt(i, m);
+    for (let k = 0; k < 2; k++) {
+      m.compose(new THREE.Vector3(o.x, o.h * (0.38 + k * 0.24), o.z), new THREE.Quaternion(), new THREE.Vector3(o.w + 0.04, 1.1, o.d + 0.04));
+      band.setMatrixAt(b++, m);
+    }
+  });
+  const tier = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86 }), Math.max(1, tiered.length));
+  tiered.forEach((o, i) => { m.compose(new THREE.Vector3(o.x, o.h, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w * 0.72, o.h * 0.22, o.d * 0.72)); tier.setMatrixAt(i, m); tier.setColorAt(i, c.setHex(o.c)); });
+  tier.instanceMatrix.needsUpdate = true; if (tier.instanceColor) tier.instanceColor.needsUpdate = true; tier.castShadow = true;
+  const roofs = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 4), new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.8 }), Math.max(1, pitched.length));
+  pitched.forEach((o, i) => { m.compose(new THREE.Vector3(o.x, o.h + 1.45, o.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 4), new THREE.Vector3(o.w * 0.7, 2.9, o.d * 0.7)); roofs.setMatrixAt(i, m); });
+  roofs.instanceMatrix.needsUpdate = true; roofs.castShadow = true;
+  if (tiered.length) scene.add(tier); if (pitched.length) scene.add(roofs);
+  const tower = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.84 }), Math.max(1, towered.length));
+  towered.forEach((o, i) => { m.compose(new THREE.Vector3(o.x, o.h, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w * 0.3, 3.6, o.d * 0.32)); tower.setMatrixAt(i, m); tower.setColorAt(i, c.setHex(o.c)); });
+  tower.instanceMatrix.needsUpdate = true; if (tower.instanceColor) tower.instanceColor.needsUpdate = true; tower.castShadow = true;
+  const tank = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.9, 0.9, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0x5c554a, roughness: 0.7, metalness: 0.35 }), Math.max(1, tanked.length));
+  tanked.forEach((o, i) => { m.compose(new THREE.Vector3(o.x + 1.5, o.h + 1.0, o.z - 1.2), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)); tank.setMatrixAt(i, m); });
+  tank.instanceMatrix.needsUpdate = true; tank.castShadow = true;
+  const twin = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), Math.max(1, twinned.length));
+  twinned.forEach((o, i) => { m.compose(new THREE.Vector3(o.x, o.h, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w * 0.62, 2.2, o.d * 0.62)); twin.setMatrixAt(i, m); twin.setColorAt(i, c.setHex(o.c)); });
+  twin.instanceMatrix.needsUpdate = true; if (twin.instanceColor) twin.instanceColor.needsUpdate = true; twin.castShadow = true;
+  const crown = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x5a5046, roughness: 0.75 }), Math.max(1, crowned.length));
+  crowned.forEach((o, i) => { m.compose(new THREE.Vector3(o.x, o.h + 0.55, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w * 1.14, 1.1, o.d * 1.14)); crown.setMatrixAt(i, m); });
+  crown.instanceMatrix.needsUpdate = true; crown.castShadow = true;
+  if (twinned.length) scene.add(twin); if (crowned.length) scene.add(crown);
+  if (towered.length) scene.add(tower); if (tanked.length) scene.add(tank);
+  body.instanceMatrix.needsUpdate = true; parapet.instanceMatrix.needsUpdate = true; band.instanceMatrix.needsUpdate = true;
+  if (body.instanceColor) body.instanceColor.needsUpdate = true;
+  body.castShadow = body.receiveShadow = true; parapet.castShadow = true;
+  scene.add(body, parapet); // dark facade bands read as floating squares at distance; skip them
+}
+export function addTrafficLights(scene: THREE.Scene, ex: number, ez: number, roadWidth: number) {
+  const red = new THREE.MeshStandardMaterial({ color: 0x3a0c0a, emissive: 0xff3b2f, emissiveIntensity: 0.15 });
+  const green = new THREE.MeshStandardMaterial({ color: 0x0b2a16, emissive: 0x4dff8a, emissiveIntensity: 0.15 });
+  for (const side of [-1, 1]) {
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x3d4748, roughness: 0.5, metalness: 0.5 })); pole.position.y = 2.1; g.add(pole);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.85, 0.25), new THREE.MeshStandardMaterial({ color: 0x1e2626, roughness: 0.6 })); box.position.set(0, 4.0, 0); g.add(box);
+    const r = new THREE.Mesh(new THREE.CircleGeometry(0.10, 12), red); r.position.set(0.19, 4.22, 0); r.rotation.y = Math.PI / 2; g.add(r);
+    const l = new THREE.Mesh(new THREE.CircleGeometry(0.10, 12), green); l.position.set(0.19, 3.82, 0); l.rotation.y = Math.PI / 2; g.add(l);
+    g.position.set(ex, 0, ez + side * (roadWidth / 2 + 1.4)); scene.add(g);
+  }
+  return { red, green };
+}
+
+/**
+ * 街道陈设：这是"真实感"最便宜的一档——防撞柱、长椅、垃圾桶、公交站亭、盲道、路名牌。
+ * 重复件一律用 InstancedMesh，整条街只多 5~6 个 drawcall。
+ */
+export function addStreetDressing(scene: THREE.Scene, ex: number, ez: number, roadWidth = 14, walk = 2.2) {
+  const curbZ = roadWidth / 2;
+  const walkZ = curbZ + walk / 2;
+  const steel = new THREE.MeshStandardMaterial({ color: 0x8d9496, roughness: 0.42, metalness: 0.65 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2b3033, roughness: 0.7 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.85 });
+  const leaf = new THREE.MeshStandardMaterial({ color: 0x3f7a3a, roughness: 0.9 });
+  const yellow = new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: 0.85 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 0.8 });
+
+  // 1) 防撞柱：沿两侧路缘每 4m 一根
+  const n = 40;
+  const bollard = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.11, 0.78, 6), steel, n * 2);
+  const m4 = new THREE.Matrix4();
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const x = ex + 4 + i * 4;
+    for (const side of [-1, 1]) {
+      m4.makeTranslation(x, 0.57, ez + side * (curbZ + 0.35));
+      bollard.setMatrixAt(k++, m4);
+    }
+  }
+  bollard.instanceMatrix.needsUpdate = true;
+  bollard.castShadow = true; scene.add(bollard);
+
+  // 2) 长椅：路缘内侧，4 张
+  for (let i = 0; i < 4; i++) {
+    const x = ex + 26 + i * 34, z = ez + (walkZ - 0.15);
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 0.52), wood)).position.set(0, 0.45, 0);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.5, 0.08), wood); back.position.set(0, 0.72, -0.22); g.add(back);
+    for (const dx of [-0.78, 0.78]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.46), dark); leg.position.set(dx, 0.23, 0); g.add(leg);
+    }
+    g.position.set(x, 0.3, z); g.rotation.y = Math.PI; scene.add(g);
+  }
+
+  // 3) 垃圾桶：2 个，靠柱子位置
+  for (const x of [ex + 40, ex + 96]) {
+    const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.8, 10), dark);
+    bin.position.set(x, 0.6, ez - (walkZ - 0.1)); bin.castShadow = true; scene.add(bin);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 10), steel);
+    lid.position.set(x, 1.02, ez - (walkZ - 0.1)); scene.add(lid);
+  }
+
+  // 4) 公交站亭：离路口 40m，简化成雨棚 + 站牌 + 长凳
+  {
+    const bx = ex + 56, bz = ez - (walkZ + 0.1);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.12, 1.5), steel);
+    roof.position.set(bx, 2.55, bz); roof.castShadow = true; scene.add(roof);
+    for (const dx of [-2.3, 2.3]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.5, 0.09), steel);
+      post.position.set(bx + dx, 1.25, bz); scene.add(post);
+    }
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(5.0, 1.6, 0.05), new THREE.MeshPhysicalMaterial({ color: 0xcfe4e8, roughness: 0.1, transparent: true, opacity: 0.25 }));
+    glass.position.set(bx, 1.55, bz - 0.7); scene.add(glass);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 0.4), wood); seat.position.set(bx, 0.55, bz - 0.5); scene.add(seat);
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.08), new THREE.MeshStandardMaterial({ color: 0x2f5f86, roughness: 0.6 }));
+    sign.position.set(bx + 2.9, 2.6, bz); scene.add(sign);
+  }
+
+  // 5) 盲道：路口两侧的黄色条带
+  for (const cx of [ex + 14, ex + 78, ex + 146]) {
+    for (const side of [-1, 1]) {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, walk), yellow);
+      t.position.set(cx + 1.1, 0.335, ez + side * walkZ); t.receiveShadow = true; scene.add(t);
+    }
+  }
+
+  // 6) 路名牌：路口处一块蓝底白字
+  for (const [cx, label] of [[ex + 14, '中山七路'], [ex + 78, '光孝路']] as Array<[number, string]>) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const g2 = c.getContext('2d')!;
+    g2.fillStyle = '#1f4f9c'; g2.fillRect(0, 0, 256, 64);
+    g2.fillStyle = '#ffffff'; g2.font = '600 30px system-ui,sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    g2.fillText(label, 128, 34);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.24), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, side: THREE.DoubleSide }));
+    plate.position.set(cx - 2.2, 2.28, ez - (walkZ - 0.2)); scene.add(plate);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.3, 6), steel);
+    post.position.set(cx - 2.2, 1.15, ez - (walkZ - 0.2)); scene.add(post);
+  }
+}

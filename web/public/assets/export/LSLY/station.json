@@ -1,0 +1,131 @@
+{
+  "key": "LSLY",
+  "name": {
+    "zh": "烈士陵园",
+    "en": "Martyrs' Park"
+  },
+  "level": "underground",
+  "platformType": "island",
+  "transfers": [],
+  "intro": {
+    "zh": "中山路旁的广州起义烈士陵园，木棉与松柏间的城市记忆。",
+    "en": "Guangzhou Uprising Martyrs' Park on Zhongshan Road, a place of remembrance among kapok and pine."
+  },
+  "story": {
+    "title": {
+      "zh": "1927年的冬天",
+      "en": "Winter, 1927"
+    },
+    "body": {
+      "zh": "1927年12月11日，广州起义爆发。为纪念起义中牺牲的人们，1957年这里建成了广州起义烈士陵园。从D口出站，可前往陵园正门。",
+      "en": "On 11 December 1927 the Guangzhou Uprising broke out. The Martyrs' Park was completed here in 1957 in memory of those who died. Exit D leads to the park's main gate."
+    }
+  },
+  "tile": "LSLY",
+  "exits": [
+    {
+      "ref": "A",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山三路、较场东路、广东省人民体育场、英雄广场、中华广场",
+        "en": "Zhongshan 3ʳᵈ Road / Jiaochang East Road / People’s Stadium of Guangdong Province / Hero Square / China Plaza"
+      },
+      "scene": false,
+      "osm": [
+        -75.17,
+        -41.39
+      ]
+    },
+    {
+      "ref": "B",
+      "status": "closed",
+      "leadsTo": {
+        "zh": "暂时封闭",
+        "en": "Closed Temporarily"
+      },
+      "scene": false,
+      "osm": null
+    },
+    {
+      "ref": "C",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山三路、中山二路、东川路、广州起义烈士陵园(东门)(全国爱国主义教育示范基地)、中山大学附属第一医院、广东省人民医院 、广州市第十六中学、中山大学北校区",
+        "en": "Zhongshan 3ʳᵈ Road / Zhongshan 2ⁿᵈ Road / Dongchuan Road / Guangzhou Insurrectional Martyrs Cemetery Park(East Gate)(National Patriotic Education Demonstration Base) / The First Affiliated Hospital of Sun Yat-sen University / Guangdong Provincial People's Hospital / Guangzhou No.16 Middle School / Sun Yat-sen University Guangzhou North Campus"
+      },
+      "scene": true,
+      "osm": [
+        111.65,
+        -2.02
+      ],
+      "spawn": {
+        "x": 120.0,
+        "y": 4.0,
+        "heading": 5
+      }
+    },
+    {
+      "ref": "D",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山三路、陵园西路、东平大马路、广州起义烈士陵园(正门)(全国爱国主义教育示范基地)、广州近代史博物馆 (广东省爱国主义教育基地)、广东革命历史博物馆、中山大学附属口腔医院",
+        "en": "Zhongshan 3ʳᵈ Road / Lingyuan West Road / Dongping Dama Road / Guangzhou Insurrectional Martyrs Cemetery Park(Main Entrance)(National Patriotic Education Demonstration Base) / Guangzhou Modern History Museum (Guangdong Patriotic Education Base) / Guangdong Museum of Revolutionary History / Hospital of Stomatology,Sun Yat-sen University"
+      },
+      "scene": true,
+      "osm": [
+        -63.2,
+        47.86
+      ],
+      "spawn": {
+        "x": -63.0,
+        "y": 56.0,
+        "heading": 60
+      }
+    }
+  ],
+  "infoPoints": [
+    {
+      "id": "LSLY-I1",
+      "title": {
+        "zh": "广州起义烈士陵园",
+        "en": "Guangzhou Uprising Martyrs' Park"
+      },
+      "era": "1927",
+      "body": {
+        "zh": "陵园为纪念1927年12月广州起义中牺牲的烈士而建，1957年建成。园内有起义纪念碑、烈士墓和广东革命历史博物馆，是全国爱国主义教育示范基地。",
+        "en": "The park commemorates those who died in the Guangzhou Uprising of December 1927 and was completed in 1957. It holds the uprising monument, the martyrs' tomb and the Guangdong Museum of Revolutionary History, and is a national patriotic education site."
+      },
+      "x": -63.0,
+      "y": 75.0,
+      "anchor": {
+        "zh": "陵园正门",
+        "en": "Main gate"
+      }
+    }
+  ],
+  "checkinSpots": [
+    {
+      "id": "LSLY-CK1",
+      "name": {
+        "zh": "烈士陵园 · 正门",
+        "en": "Martyrs' Park · main gate"
+      },
+      "x": -55.0,
+      "y": 70.0,
+      "radius": 14,
+      "stamp": {
+        "motif": {
+          "zh": "纪念碑与木棉",
+          "en": "Monument and kapok blossom"
+        },
+        "colour": "#B5473A"
+      }
+    }
+  ],
+  "landmarks": [],
+  "shops": [],
+  "sources": [
+    "https://cs.gzmtr.com/",
+    "https://www.openstreetmap.org"
+  ]
+}

@@ -1,0 +1,1600 @@
+{
+  "disclosure": {
+    "zh": "本区域含商品推广链接；当前为示例商品与演示订单，不会真实扣款。",
+    "en": "This area contains sponsored product links. Items and orders are demos for now; nothing is charged."
+  },
+  "currencyRates": {
+    "CNY": 1,
+    "USD": 0.14,
+    "EUR": 0.13,
+    "HKD": 1.09
+  },
+  "products": [
+    {
+      "id": "DSK-P1",
+      "shopId": "DSK-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "东山洋楼明信片（8张）",
+        "en": "Dongshan villa postcards (set of 8)"
+      },
+      "desc": {
+        "zh": "手绘东山红砖洋楼与街景。示例商品，待商家提供。",
+        "en": "Hand-drawn Dongshan villas and street scenes. Demo item."
+      },
+      "price": {
+        "amount": 48,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "postcard"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-P2",
+      "shopId": "DSK-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "1号线线路图帆布袋",
+        "en": "Line 1 route-map tote"
+      },
+      "desc": {
+        "zh": "印有1号线黄色线路图的帆布袋。示例商品。",
+        "en": "Canvas tote printed with the yellow Line 1 route map. Demo item."
+      },
+      "price": {
+        "amount": 79,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tote"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-P3",
+      "shopId": "DSK-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩茶杯",
+        "en": "Canton porcelain teacup"
+      },
+      "desc": {
+        "zh": "广彩工艺小茶杯。示例商品。",
+        "en": "Small teacup in Canton famille-rose style. Demo item."
+      },
+      "price": {
+        "amount": 168,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-P4",
+      "shopId": "DSK-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "凤凰单丛茶（小罐）",
+        "en": "Phoenix dancong tea (small tin)"
+      },
+      "desc": {
+        "zh": "潮州乌龙茶。示例商品。",
+        "en": "Oolong from Chaozhou. Demo item."
+      },
+      "price": {
+        "amount": 98,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-D1",
+      "shopId": "DSK-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "虾饺",
+        "en": "Har gow (shrimp dumplings)"
+      },
+      "desc": {
+        "zh": "晶莹虾饺，一笼四只。演示菜单。",
+        "en": "Four translucent shrimp dumplings. Demo menu."
+      },
+      "price": {
+        "amount": 32,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-D2",
+      "shopId": "DSK-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "叉烧包",
+        "en": "Char siu bao"
+      },
+      "desc": {
+        "zh": "蜜汁叉烧馅，一笼三个。演示菜单。",
+        "en": "Three buns with honey-glazed barbecued pork. Demo menu."
+      },
+      "price": {
+        "amount": 22,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-D3",
+      "shopId": "DSK-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "干炒牛河",
+        "en": "Beef chow fun"
+      },
+      "desc": {
+        "zh": "镬气十足的炒河粉。演示菜单。",
+        "en": "Wok-fried rice noodles with beef. Demo menu."
+      },
+      "price": {
+        "amount": 38,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-D4",
+      "shopId": "DSK-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "双皮奶",
+        "en": "Double-skin milk pudding"
+      },
+      "desc": {
+        "zh": "顺德甜品。演示菜单。",
+        "en": "Shunde-style milk pudding. Demo menu."
+      },
+      "price": {
+        "amount": 18,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-D5",
+      "shopId": "DSK-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "一盅两件（茶位）",
+        "en": "Tea for one"
+      },
+      "desc": {
+        "zh": "一壶茶，按位计。演示菜单。",
+        "en": "A pot of tea, per person. Demo menu."
+      },
+      "price": {
+        "amount": 8,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-D6",
+      "shopId": "DSK-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "白切鸡",
+        "en": "Poached chicken"
+      },
+      "desc": {
+        "zh": "皮爽肉滑，配姜葱蓉。演示菜单。",
+        "en": "Silky poached chicken with ginger-scallion dip. Demo menu."
+      },
+      "price": {
+        "amount": 68,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-D7",
+      "shopId": "DSK-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "深井烧鹅",
+        "en": "Roast goose"
+      },
+      "desc": {
+        "zh": "皮脆汁香，趁热食。演示菜单。",
+        "en": "Crisp-skinned roast goose, best while hot. Demo menu."
+      },
+      "price": {
+        "amount": 58,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-D8",
+      "shopId": "DSK-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "老火例汤",
+        "en": "Slow-cooked soup"
+      },
+      "desc": {
+        "zh": "每日例汤，清润去火。演示菜单。",
+        "en": "The soup of the day, slow-simmered. Demo menu."
+      },
+      "price": {
+        "amount": 28,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-P1",
+      "shopId": "CJC-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "广绣书签",
+        "en": "Canton embroidery bookmark"
+      },
+      "desc": {
+        "zh": "广绣花鸟书签。示例商品。",
+        "en": "Bookmark in Canton embroidery. Demo item."
+      },
+      "price": {
+        "amount": 58,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "book"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-P2",
+      "shopId": "CJC-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "陈家祠屋脊陶塑冰箱贴",
+        "en": "Chen Clan ridge-figure magnet"
+      },
+      "desc": {
+        "zh": "以屋脊陶塑为灵感的冰箱贴。示例商品。",
+        "en": "Magnet inspired by the ridge ceramics. Demo item."
+      },
+      "price": {
+        "amount": 35,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "print"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-P3",
+      "shopId": "CJC-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩小碟",
+        "en": "Canton porcelain dish"
+      },
+      "desc": {
+        "zh": "广彩工艺小碟。示例商品。",
+        "en": "Small dish in Canton famille-rose style. Demo item."
+      },
+      "price": {
+        "amount": 128,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XL-P1",
+      "shopId": "XL-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "花地明信片（6张）",
+        "en": "Huadi postcards (set of 6)"
+      },
+      "desc": {
+        "zh": "芳村花地与地面段列车。示例商品。",
+        "en": "Fangcun nurseries and the open-air line. Demo item."
+      },
+      "price": {
+        "amount": 36,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "postcard"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XL-P2",
+      "shopId": "XL-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "花卉香囊",
+        "en": "Flower sachet"
+      },
+      "desc": {
+        "zh": "以花地花卉为灵感的香囊。示例商品。",
+        "en": "Sachet inspired by Huadi's flower fields. Demo item."
+      },
+      "price": {
+        "amount": 45,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "print"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XL-P3",
+      "shopId": "XL-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "1号线帆布袋",
+        "en": "Line 1 tote"
+      },
+      "desc": {
+        "zh": "黄色线路图帆布袋。示例商品。",
+        "en": "Canvas tote with the yellow line map. Demo item."
+      },
+      "price": {
+        "amount": 79,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tote"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XL-D1",
+      "shopId": "XL-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "艇仔粥",
+        "en": "Sampan congee"
+      },
+      "desc": {
+        "zh": "鱼片、花生、油条，一碗西关粥。演示菜单。",
+        "en": "Fish, peanuts and fried dough in congee. Demo menu."
+      },
+      "price": {
+        "amount": 28,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XL-D2",
+      "shopId": "XL-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "布拉肠粉",
+        "en": "Rice noodle roll"
+      },
+      "desc": {
+        "zh": "鲜虾或牛肉肠粉。演示菜单。",
+        "en": "Silky rice roll with prawn or beef. Demo menu."
+      },
+      "price": {
+        "amount": 22,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XL-D3",
+      "shopId": "XL-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "白切鸡",
+        "en": "Poached chicken"
+      },
+      "desc": {
+        "zh": "皮爽肉滑，配姜葱蓉。演示菜单。",
+        "en": "Silky poached chicken with ginger-scallion dip. Demo menu."
+      },
+      "price": {
+        "amount": 68,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XL-D4",
+      "shopId": "XL-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "深井烧鹅",
+        "en": "Roast goose"
+      },
+      "desc": {
+        "zh": "皮脆汁香。演示菜单。",
+        "en": "Crisp-skinned roast goose. Demo menu."
+      },
+      "price": {
+        "amount": 58,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XL-D5",
+      "shopId": "XL-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "茶位",
+        "en": "Tea for one"
+      },
+      "desc": {
+        "zh": "一壶茶，按位计。演示菜单。",
+        "en": "A pot of tea, per person. Demo menu."
+      },
+      "price": {
+        "amount": 8,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-D1",
+      "shopId": "CJC-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "虾饺",
+        "en": "Har gow"
+      },
+      "desc": {
+        "zh": "一笼四只。演示菜单。",
+        "en": "Four shrimp dumplings. Demo menu."
+      },
+      "price": {
+        "amount": 32,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-D2",
+      "shopId": "CJC-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "干蒸烧卖",
+        "en": "Siu mai"
+      },
+      "desc": {
+        "zh": "猪肉虾仁烧卖。演示菜单。",
+        "en": "Pork and prawn siu mai. Demo menu."
+      },
+      "price": {
+        "amount": 26,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-D3",
+      "shopId": "CJC-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "叉烧包",
+        "en": "Char siu bao"
+      },
+      "desc": {
+        "zh": "一笼三个。演示菜单。",
+        "en": "Three barbecue pork buns. Demo menu."
+      },
+      "price": {
+        "amount": 22,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-D4",
+      "shopId": "CJC-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "白切鸡",
+        "en": "Poached chicken"
+      },
+      "desc": {
+        "zh": "皮爽肉滑。演示菜单。",
+        "en": "Silky poached chicken. Demo menu."
+      },
+      "price": {
+        "amount": 68,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-D5",
+      "shopId": "CJC-S2",
+      "kind": "dish",
+      "name": {
+        "zh": "茶位",
+        "en": "Tea for one"
+      },
+      "desc": {
+        "zh": "一壶茶，按位计。演示菜单。",
+        "en": "A pot of tea, per person. Demo menu."
+      },
+      "price": {
+        "amount": 8,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-P1",
+      "shopId": "XMK-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "趟栊门模型",
+        "en": "Tanglong door model"
+      },
+      "desc": {
+        "zh": "西关大屋趟栊门小模型。示例商品。",
+        "en": "Miniature sliding-bar door of a Xiguan house. Demo item."
+      },
+      "price": {
+        "amount": 88,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "book"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-P2",
+      "shopId": "XMK-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "满洲窗书签",
+        "en": "Manchurian-window bookmark"
+      },
+      "desc": {
+        "zh": "彩色玻璃窗书签。示例商品。",
+        "en": "Bookmark in coloured-glass window style. Demo item."
+      },
+      "price": {
+        "amount": 32,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "book"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-P3",
+      "shopId": "XMK-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩茶杯",
+        "en": "Canton porcelain cup"
+      },
+      "desc": {
+        "zh": "广彩小茶杯。示例商品。",
+        "en": "Small Canton porcelain cup. Demo item."
+      },
+      "price": {
+        "amount": 168,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-P4",
+      "shopId": "XMK-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "菩提叶书签",
+        "en": "Bodhi-leaf bookmark"
+      },
+      "desc": {
+        "zh": "光孝寺菩提树意象书签。示例商品。",
+        "en": "Bookmark inspired by the temple bodhi tree. Demo item."
+      },
+      "price": {
+        "amount": 28,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "book"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-P5",
+      "shopId": "XMK-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "光孝寺香囊",
+        "en": "Guangxiao sachet"
+      },
+      "desc": {
+        "zh": "檀香与艾草香囊。示例商品。",
+        "en": "Sandalwood and mugwort sachet. Demo item."
+      },
+      "price": {
+        "amount": 45,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "print"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-P6",
+      "shopId": "XMK-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "六祖偈语笔记本",
+        "en": "Huineng notebook"
+      },
+      "desc": {
+        "zh": "菩提本无树，明镜亦非台。示例商品。",
+        "en": "A notebook with Huineng's verse. Demo item."
+      },
+      "price": {
+        "amount": 38,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "book"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-D1",
+      "shopId": "XMK-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "罗汉斋",
+        "en": "Buddha's delight"
+      },
+      "desc": {
+        "zh": "时蔬素斋。演示菜单。",
+        "en": "Mixed vegetables, temple style. Demo menu."
+      },
+      "price": {
+        "amount": 38,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-D2",
+      "shopId": "XMK-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "素叉烧",
+        "en": "Vegetarian char siu"
+      },
+      "desc": {
+        "zh": "豆制品素叉烧。演示菜单。",
+        "en": "Bean-curd char siu. Demo menu."
+      },
+      "price": {
+        "amount": 32,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-D3",
+      "shopId": "XMK-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "斋肠粉",
+        "en": "Vegetarian rice roll"
+      },
+      "desc": {
+        "zh": "香菇青菜肠粉。演示菜单。",
+        "en": "Rice roll with mushroom and greens. Demo menu."
+      },
+      "price": {
+        "amount": 22,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-D4",
+      "shopId": "XMK-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "老火例汤",
+        "en": "Slow-cooked soup"
+      },
+      "desc": {
+        "zh": "每日例汤。演示菜单。",
+        "en": "Soup of the day. Demo menu."
+      },
+      "price": {
+        "amount": 28,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-D5",
+      "shopId": "XMK-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "茶位",
+        "en": "Tea for one"
+      },
+      "desc": {
+        "zh": "一壶茶。演示菜单。",
+        "en": "A pot of tea. Demo menu."
+      },
+      "price": {
+        "amount": 8,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-P1",
+      "shopId": "LSLY-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "红花徽章",
+        "en": "Red flower badge"
+      },
+      "desc": {
+        "zh": "木棉与纪念碑。示例商品。",
+        "en": "Kapok and the memorial. Demo item."
+      },
+      "price": {
+        "amount": 25,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "print"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-P2",
+      "shopId": "LSLY-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "木棉书签",
+        "en": "Kapok bookmark"
+      },
+      "desc": {
+        "zh": "木棉花金属书签。示例商品。",
+        "en": "Metal bookmark with kapok blossom. Demo item."
+      },
+      "price": {
+        "amount": 36,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "book"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-P3",
+      "shopId": "LSLY-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "广州起义笔记本",
+        "en": "Uprising notebook"
+      },
+      "desc": {
+        "zh": "红色封面笔记本。示例商品。",
+        "en": "Notebook with a red cover. Demo item."
+      },
+      "price": {
+        "amount": 48,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "book"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-D1",
+      "shopId": "LSLY-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "干炒牛河",
+        "en": "Beef chow fun"
+      },
+      "desc": {
+        "zh": "镬气炒河粉。演示菜单。",
+        "en": "Wok-fried rice noodles. Demo menu."
+      },
+      "price": {
+        "amount": 38,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-D2",
+      "shopId": "LSLY-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "菠萝油",
+        "en": "Pineapple bun with butter"
+      },
+      "desc": {
+        "zh": "冰火菠萝油。演示菜单。",
+        "en": "Warm bun with cold butter. Demo menu."
+      },
+      "price": {
+        "amount": 18,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-D3",
+      "shopId": "LSLY-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "丝袜奶茶",
+        "en": "Silk-stocking milk tea"
+      },
+      "desc": {
+        "zh": "港式奶茶。演示菜单。",
+        "en": "Hong Kong-style milk tea. Demo menu."
+      },
+      "price": {
+        "amount": 16,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-D4",
+      "shopId": "LSLY-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "白切鸡",
+        "en": "Poached chicken"
+      },
+      "desc": {
+        "zh": "皮爽肉滑。演示菜单。",
+        "en": "Silky poached chicken. Demo menu."
+      },
+      "price": {
+        "amount": 68,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-D5",
+      "shopId": "LSLY-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "茶位",
+        "en": "Tea for one"
+      },
+      "desc": {
+        "zh": "一壶茶。演示菜单。",
+        "en": "A pot of tea. Demo menu."
+      },
+      "price": {
+        "amount": 8,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P1",
+      "shopId": "TYXL-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "天河天际线明信片",
+        "en": "Tianhe skyline postcards"
+      },
+      "desc": {
+        "zh": "珠江新城天际线。示例商品。",
+        "en": "The Zhujiang New Town skyline. Demo item."
+      },
+      "price": {
+        "amount": 42,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "postcard"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P2",
+      "shopId": "TYXL-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "广州塔模型",
+        "en": "Canton Tower model"
+      },
+      "desc": {
+        "zh": "小比例广州塔。示例商品。",
+        "en": "Small Canton Tower model. Demo item."
+      },
+      "price": {
+        "amount": 128,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "book"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P3",
+      "shopId": "TYXL-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "地铁徽章",
+        "en": "Metro badge"
+      },
+      "desc": {
+        "zh": "1号线列车徽章。示例商品。",
+        "en": "Line 1 train badge. Demo item."
+      },
+      "price": {
+        "amount": 28,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "print"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P4",
+      "shopId": "TYXL-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "天环穹顶明信片",
+        "en": "Parc Central dome postcard"
+      },
+      "desc": {
+        "zh": "天环广场穹顶与中庭。示例商品。",
+        "en": "The Parc Central dome and atrium. Demo item."
+      },
+      "price": {
+        "amount": 38,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "postcard"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P5",
+      "shopId": "TYXL-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "天环帆布袋",
+        "en": "Parc Central tote"
+      },
+      "desc": {
+        "zh": "商场联名帆布袋。示例商品。",
+        "en": "Mall tote bag. Demo item."
+      },
+      "price": {
+        "amount": 69,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tote"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P6",
+      "shopId": "TYXL-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "城市香薰",
+        "en": "City diffuser"
+      },
+      "desc": {
+        "zh": "天河商圈的木质香薰。示例商品。",
+        "en": "Woody diffuser inspired by Tianhe. Demo item."
+      },
+      "price": {
+        "amount": 158,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "print"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P7",
+      "shopId": "TYXL-S4",
+      "kind": "goods",
+      "name": {
+        "zh": "天河城明信片",
+        "en": "Teemall postcards"
+      },
+      "desc": {
+        "zh": "天河城与天河路。示例商品。",
+        "en": "Teemall and Tianhe Road. Demo item."
+      },
+      "price": {
+        "amount": 36,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "postcard"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P8",
+      "shopId": "TYXL-S4",
+      "kind": "goods",
+      "name": {
+        "zh": "广州塔冰箱贴",
+        "en": "Canton Tower magnet"
+      },
+      "desc": {
+        "zh": "广州塔剪影冰箱贴。示例商品。",
+        "en": "Canton Tower silhouette magnet. Demo item."
+      },
+      "price": {
+        "amount": 32,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "print"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-P9",
+      "shopId": "TYXL-S4",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩茶杯礼盒",
+        "en": "Canton cup gift set"
+      },
+      "desc": {
+        "zh": "两只广彩小杯。示例商品。",
+        "en": "Two Canton porcelain cups. Demo item."
+      },
+      "price": {
+        "amount": 198,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-D1",
+      "shopId": "TYXL-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "虾饺",
+        "en": "Har gow"
+      },
+      "desc": {
+        "zh": "一笼四只。演示菜单。",
+        "en": "Four shrimp dumplings. Demo menu."
+      },
+      "price": {
+        "amount": 32,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-D2",
+      "shopId": "TYXL-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "深井烧鹅",
+        "en": "Roast goose"
+      },
+      "desc": {
+        "zh": "皮脆汁香。演示菜单。",
+        "en": "Crisp-skinned roast goose. Demo menu."
+      },
+      "price": {
+        "amount": 58,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-D3",
+      "shopId": "TYXL-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "白切鸡",
+        "en": "Poached chicken"
+      },
+      "desc": {
+        "zh": "皮爽肉滑。演示菜单。",
+        "en": "Silky poached chicken. Demo menu."
+      },
+      "price": {
+        "amount": 68,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-D4",
+      "shopId": "TYXL-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "双皮奶",
+        "en": "Double-skin milk pudding"
+      },
+      "desc": {
+        "zh": "顺德甜品。演示菜单。",
+        "en": "Shunde milk pudding. Demo menu."
+      },
+      "price": {
+        "amount": 18,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "food"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-D5",
+      "shopId": "TYXL-S1",
+      "kind": "dish",
+      "name": {
+        "zh": "茶位",
+        "en": "Tea for one"
+      },
+      "desc": {
+        "zh": "一壶茶。演示菜单。",
+        "en": "A pot of tea. Demo menu."
+      },
+      "price": {
+        "amount": 8,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "tea"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    }
+  ]
+}

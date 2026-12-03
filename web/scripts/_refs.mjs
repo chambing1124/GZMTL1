@@ -1,0 +1,5 @@
+import { chromium } from 'playwright-core';import { writeFileSync } from 'node:fs';
+const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';const b=await chromium.launch({executablePath:EDGE,headless:true});
+const qs={"CJC":"陈氏书院 广州","XMK":"广州 光孝寺","LSLY":"广州烈士陵园 纪念堂","DSK":"广州 东山口 洋楼","TYXL":"广州 天环广场","XL":"广州 广钢遗址"};
+for(const [k,q] of Object.entries(qs)){const p=await b.newPage({viewport:{width:1000,height:700}});await p.goto('https://cn.bing.com/images/search?q='+encodeURIComponent(q),{waitUntil:'domcontentloaded',timeout:60000});await p.waitForTimeout(1200);const arr=await p.evaluate(()=>[...document.querySelectorAll('a.iusc')].slice(0,6).map(a=>{try{return JSON.parse(a.getAttribute('m')).murl}catch{return null}}).filter(Boolean));console.log(k,arr[0]);if(arr[0]){try{const r=await fetch(arr[0]);const ab=await r.arrayBuffer();writeFileSync('C:/Users/18312/GZL1_Project/.dream-loop/ref_'+k+'.jpg',Buffer.from(ab));console.log('saved',ab.byteLength);}catch(e){console.log('dlfail',e.message)}}await p.close();}
+await b.close();

@@ -1,0 +1,6 @@
+import { chromium } from 'playwright-core';
+const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const b=await chromium.launch({executablePath:EDGE,headless:true,args:['--enable-gpu','--use-angle=d3d11']});const p=await b.newPage({viewport:{width:900,height:600}});
+await p.goto('http://localhost:5173/?lang=zh&scene=stationworld&station=XL',{waitUntil:'load',timeout:60000});await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000});
+const d=await p.evaluate(()=>{const w=window.gzl1.current;const out=[];const box=new THREE.Box3();const v=new THREE.Vector3();w.scene.traverse(o=>{const m=o;if(!m.isMesh)return;box.setFromObject(m);if(box.isEmpty())return;const cx=(box.min.x+box.max.x)/2,cz=(box.min.z+box.max.z)/2,cy=(box.min.y+box.max.y)/2;if(cx>82&&cx<110&&cz>66&&cz<90&&cy>-2&&cy<12&&box.max.x-box.min.x>2){out.push({name:m.name,mat:Array.isArray(m.material)?m.material.map(x=>x.name):m.material?.name,color:Array.isArray(m.material)?null:m.material?.color?.getHex?.(),c:[+cx.toFixed(1),+cy.toFixed(1),+cz.toFixed(1)],s:[+(box.max.x-box.min.x).toFixed(1),+(box.max.y-box.min.y).toFixed(1),+(box.max.z-box.min.z).toFixed(1)]});}});return out.slice(0,40);});
+console.log(JSON.stringify(d));await b.close();

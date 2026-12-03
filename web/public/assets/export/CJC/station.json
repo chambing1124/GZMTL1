@@ -1,0 +1,272 @@
+{
+  "key": "CJC",
+  "name": {
+    "zh": "陈家祠",
+    "en": "Chen Clan Academy"
+  },
+  "level": "underground",
+  "platformType": "island",
+  "transfers": [
+    "8"
+  ],
+  "intro": {
+    "zh": "西关的门户。出站即是陈氏书院，岭南工艺的殿堂。可换乘8号线。",
+    "en": "Gateway to Xiguan, steps from the Chen Clan Academy, a hall of Lingnan crafts. Interchange with Line 8."
+  },
+  "story": {
+    "title": {
+      "zh": "七十二县的书院",
+      "en": "An academy of 72 counties"
+    },
+    "body": {
+      "zh": "陈家祠由广东七十二县的陈姓宗亲合资兴建，1888年开始筹建，1893年落成（一说1894年），既是合族祠，也是族中子弟赴省城应考时落脚的书院。",
+      "en": "The Chen Clan Academy was funded by Chen families from 72 counties of Guangdong. Planning began in 1888 and the hall was completed in 1893 (some sources say 1894): an ancestral hall and a lodging for young clansmen sitting the examinations in the provincial capital."
+    }
+  },
+  "tile": "CJC",
+  "exits": [
+    {
+      "ref": "A",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山七路、土兴巷、桔泓酒店",
+        "en": "Zhongshan 7ᵗʰ Road / Tuxing Lane / Juhong Hotel"
+      },
+      "scene": false,
+      "osm": [
+        -93.13,
+        -65.57
+      ]
+    },
+    {
+      "ref": "B",
+      "status": "open",
+      "leadsTo": {
+        "zh": "康王中路、中山七路",
+        "en": "Kangwang Middle Road / Zhongshan 7ᵗʰ Road"
+      },
+      "scene": false,
+      "osm": [
+        46.93,
+        -60.5
+      ]
+    },
+    {
+      "ref": "C",
+      "status": "open",
+      "leadsTo": {
+        "zh": "康王北路、中山七路",
+        "en": "Kangwang North Road / Zhongshan 7ᵗʰ Road"
+      },
+      "scene": false,
+      "osm": [
+        34.18,
+        -17.95
+      ]
+    },
+    {
+      "ref": "D",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山七路、荔湾路、广州市荔湾中心医院荔枝湾院区、广东民间工艺博物馆（陈家祠）",
+        "en": "Zhongshan 7ᵗʰ Road / Liwan Road / Guangzhou Liwan Central Hospital Lizhiwan Courtyard Area / Guangdong Folk Arts Museum (Chen Clan Ancestral Hall)"
+      },
+      "scene": true,
+      "osm": [
+        -94.28,
+        -17.94
+      ],
+      "spawn": {
+        "x": -96.0,
+        "y": -12.0,
+        "heading": 340
+      }
+    },
+    {
+      "ref": "E",
+      "status": "open",
+      "leadsTo": {
+        "zh": "中山七路 、广东民间工艺博物馆（陈家祠）",
+        "en": "Zhongshan 7ᵗʰ Road / Guangdong Folk Arts Museum (Chen Clan Ancestral Hall)"
+      },
+      "scene": true,
+      "osm": [
+        -48.23,
+        30.74
+      ],
+      "spawn": {
+        "x": -52.0,
+        "y": 36.0,
+        "heading": 310
+      }
+    },
+    {
+      "ref": "F",
+      "status": "open",
+      "leadsTo": {
+        "zh": "康王北路 、广州市人民来访接待厅 、广州市第四中学",
+        "en": "Kangwang North Road / Guangzhou Municipal Reception Center for Public Complaints and Proposals / Guangzhou NO.4 Middle School"
+      },
+      "scene": false,
+      "osm": [
+        34.35,
+        131.38
+      ]
+    },
+    {
+      "ref": "G",
+      "status": "open",
+      "leadsTo": {
+        "zh": "康王北路 ",
+        "en": "Kangwang North Road"
+      },
+      "scene": false,
+      "osm": [
+        39.66,
+        80.9
+      ]
+    }
+  ],
+  "infoPoints": [
+    {
+      "id": "CJC-I1",
+      "title": {
+        "zh": "陈氏书院",
+        "en": "Chen Clan Academy"
+      },
+      "era": "1888-1893",
+      "body": {
+        "zh": "陈家祠又称陈氏书院，位于中山七路。它由广东七十二县陈姓宗亲合资兴建，清光绪十四年（1888年）开始筹建，光绪十九年（1893年）落成（一说1894年）。1988年被列为全国重点文物保护单位。",
+        "en": "Also called the Chen Clan Academy, the hall on Zhongshan 7th Road was funded by Chen families from 72 counties. Planning began in 1888 and it was completed in 1893 (some sources say 1894). It was listed as a Major National Heritage Site in 1988."
+      },
+      "x": -128.0,
+      "y": 58.0,
+      "anchor": {
+        "zh": "头门",
+        "en": "Main gate"
+      }
+    },
+    {
+      "id": "CJC-I2",
+      "title": {
+        "zh": "屋脊上的城市",
+        "en": "A city on the roof ridges"
+      },
+      "era": "",
+      "body": {
+        "zh": "陈家祠以“三雕两塑一铸一画”闻名：木雕、石雕、砖雕，灰塑、陶塑，铜铁铸和彩绘。屋脊上的陶塑人物、楼阁和花果多达数百个，讲述着戏曲和民间故事。",
+        "en": "The academy is famed for its 'three carvings, two sculptures, one casting and one painting': wood, stone and brick carving, lime-plaster and ceramic sculpture, cast bronze and iron, and painting. Hundreds of ceramic figures, pavilions and fruits crowd the ridges, acting out operas and folk tales."
+      },
+      "x": -100.0,
+      "y": 70.0,
+      "anchor": {
+        "zh": "屋脊陶塑",
+        "en": "Ridge ceramics"
+      }
+    },
+    {
+      "id": "CJC-I3",
+      "title": {
+        "zh": "广东民间工艺博物馆",
+        "en": "Guangdong Folk Arts Museum"
+      },
+      "era": "1959",
+      "body": {
+        "zh": "1959年，这里辟为广东民间工艺馆（1994年更名为广东民间工艺博物馆），收藏和展示广彩、广绣、牙雕、木雕等岭南工艺。",
+        "en": "In 1959 the hall became the Guangdong Folk Arts Hall, renamed the Guangdong Folk Arts Museum in 1994. It collects and shows Canton porcelain, Canton embroidery, ivory and wood carving and other Lingnan crafts."
+      },
+      "x": -150.0,
+      "y": 60.0,
+      "anchor": {
+        "zh": "博物馆",
+        "en": "Museum"
+      }
+    },
+    {
+      "id": "CJC-I4",
+      "title": {
+        "zh": "西关",
+        "en": "Xiguan"
+      },
+      "era": "",
+      "body": {
+        "zh": "陈家祠一带属于西关，是广州老城西门外的商业与居住区。西关大屋、趟栊门、满洲窗和骑楼街，是西关人家的典型风貌。",
+        "en": "This is Xiguan, the merchant and residential quarter outside the old city's west gate. Grand Xiguan houses, sliding-bar 'tanglong' doors, coloured-glass 'Manchurian' windows and arcade streets mark its character."
+      },
+      "x": -40.0,
+      "y": 0.0,
+      "anchor": {
+        "zh": "陈家祠广场",
+        "en": "Academy square"
+      }
+    }
+  ],
+  "checkinSpots": [
+    {
+      "id": "CJC-CK1",
+      "name": {
+        "zh": "陈家祠 · 头门",
+        "en": "Chen Clan Academy · main gate"
+      },
+      "x": -128.0,
+      "y": 52.0,
+      "radius": 14,
+      "stamp": {
+        "motif": {
+          "zh": "书院屋脊",
+          "en": "The academy's roof ridge"
+        },
+        "colour": "#B5473A"
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "CJC-L1",
+      "name": {
+        "zh": "陈家祠",
+        "en": "Chen Clan Academy"
+      },
+      "x": -128.5,
+      "y": 116.3,
+      "heading": 189,
+      "replaceRadius": 45,
+      "built": "1888-1893",
+      "kind": "chen_hall",
+      "visual": "/assets/export/kit/SM_ChenHall.glb"
+    }
+  ],
+  "shops": [
+    {
+      "id": "CJC-S1",
+      "name": {
+        "zh": "广彩广绣坊（示例店铺）",
+        "en": "Canton Porcelain & Embroidery (demo shop)"
+      },
+      "category": {
+        "zh": "岭南工艺",
+        "en": "Lingnan crafts"
+      },
+      "x": -10.0,
+      "y": -64.18,
+      "heading": 0.1,
+      "facade": "lingnan",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1320786544",
+      "products": [
+        "CJC-P1",
+        "CJC-P2",
+        "CJC-P3"
+      ]
+    }
+  ],
+  "sources": [
+    "https://cs.gzmtr.com/",
+    "https://www.openstreetmap.org",
+    "https://en.wikipedia.org/wiki/Chen_Clan_Ancestral_Hall"
+  ]
+}

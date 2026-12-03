@@ -1,0 +1,325 @@
+{
+  "inputBytes": 3395124,
+  "outputBytes": 822408,
+  "textureCodec": "webp",
+  "fallback": true,
+  "before": {
+    "triangles": 36732,
+    "drawCalls": 1421,
+    "batches": 0,
+    "instances": 0,
+    "nodes": 429,
+    "meshes": 36,
+    "materials": 44,
+    "textures": [
+      {
+        "name": "T_Floor_Granite600",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_Granite600_Rough",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_Tactile_warn",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_Tactile_guide",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Concrete_Light",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_PSD_DoorSticker",
+        "size": [
+          1024,
+          256
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Direction_XL_AR",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Direction_XL_AL",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Direction_XL_BL",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Direction_XL_BR",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Exit_XL",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_LineMap_Poster_XL",
+        "size": [
+          1024,
+          1536
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_StationName_XL",
+        "size": [
+          2048,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_PIS_XL",
+        "size": [
+          1024,
+          256
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Ceiling_AluStrip",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Escalator_Step",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_DoorMarking",
+        "size": [
+          1024,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Concrete_Trackbed",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      }
+    ],
+    "extensions": [
+      "KHR_materials_emissive_strength",
+      "KHR_materials_transmission"
+    ]
+  },
+  "triangles": 36732,
+  "drawCalls": 762,
+  "batches": 17,
+  "instances": 212,
+  "nodes": 234,
+  "meshes": 36,
+  "materials": 44,
+  "textures": [
+    {
+      "name": "T_Floor_Granite600",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_Granite600_Rough",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_Tactile_warn",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_Tactile_guide",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Concrete_Light",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_PSD_DoorSticker",
+      "size": [
+        1024,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Direction_XL_AR",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Direction_XL_AL",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Direction_XL_BL",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Direction_XL_BR",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Exit_XL",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_LineMap_Poster_XL",
+      "size": [
+        1024,
+        2048
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_StationName_XL",
+      "size": [
+        2048,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_PIS_XL",
+      "size": [
+        1024,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Ceiling_AluStrip",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Escalator_Step",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_DoorMarking",
+      "size": [
+        1024,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Concrete_Trackbed",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    }
+  ],
+  "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_transmission"
+  ]
+}

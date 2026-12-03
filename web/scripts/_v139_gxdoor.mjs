@@ -1,0 +1,24 @@
+
+import { chromium } from 'playwright-core';
+const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const b=await chromium.launch({executablePath:EDGE,headless:true,args:['--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:1280,height:720}});
+const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,120)));
+await p.goto('http://127.0.0.1:5178/?lang=zh&scene=stationworld&station=XMK&start=street',{waitUntil:'load',timeout:120000});
+await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:180000});
+await p.waitForTimeout(3200);
+await p.evaluate(()=>{document.querySelector('.paused')?.classList.remove('visible'); window.gzl1.engine.start();});
+await p.waitForTimeout(600);
+const ic = await p.evaluate(()=>window.gzl1.current.gxInnerAt ?? null);
+await p.evaluate(({ic})=>{ window.gzl1.player.teleport(ic[0], ic[2] + 12, 0, 0.02); },{ic});
+await p.waitForTimeout(1800);
+const f1 = await p.evaluate(()=>window.gzl1.interactor.focused?.id ?? null);
+await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/GX_DOOR1.png'});
+await p.evaluate(()=>window.gzl1.interactor.activate());
+await p.waitForTimeout(1500);
+await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/GX_DOOR2.png'});
+await p.evaluate(({ic})=>{ window.gzl1.player.teleport(ic[0], ic[2] + 6, 0, 0.02); },{ic});
+await p.waitForTimeout(1200);
+await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/GX_DOOR3.png'});
+console.log(JSON.stringify({f1, errs: errs.slice(0,3)}));
+await b.close();

@@ -1,0 +1,6 @@
+import { chromium } from 'playwright-core';
+const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const b=await chromium.launch({executablePath:EDGE,headless:true,args:['--enable-gpu','--use-angle=d3d11']});const p=await b.newPage({viewport:{width:1200,height:700}});
+await p.goto('http://localhost:5173/?lang=zh&scene=platform&station=XL',{waitUntil:'load',timeout:60000});await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000});
+const d=await p.evaluate(async()=>{const T=await import('/@fs/C:/Users/18312/GZL1_Project/web/node_modules/three/build/three.module.js');const pl=window.gzl1.player;pl.position.set(0.9,3.3,1.45);pl.yaw=-Math.PI/2;pl.pitch=0;window.gzl1.engine.start();await new Promise(r=>setTimeout(r,200));const cam=window.gzl1.engine.camera;const rc=new T.Raycaster();const out=[];for(const [x,y] of [[600,120],[600,200],[600,260],[600,340]]){rc.setFromCamera(new T.Vector2(x/1200*2-1,-(y/700)*2+1),cam);const hits=rc.intersectObjects(window.gzl1.current.scene.children,true).slice(0,3);out.push({pt:[x,y],hits:hits.map(h=>({n:h.object.name,c:h.object.material?.color?.getHex?.(),y:+h.point.y.toFixed(2),x:+h.point.x.toFixed(2),z:+h.point.z.toFixed(2),dist:+h.distance.toFixed(1)}))});}return out;});
+console.log(JSON.stringify(d));await b.close();

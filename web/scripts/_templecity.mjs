@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = await chromium.launch({ executablePath: EDGE, headless: true, args: ['--enable-gpu', '--use-angle=d3d11'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const errs=[]; page.on('pageerror', e=>errs.push(e.message));
+await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('gzl1.settings')||'{}'); localStorage.setItem('gzl1.settings', JSON.stringify({...s, quality:'high', headBob:false})); });
+await page.goto('http://localhost:5173/?lang=zh&scene=city&station=XMK&exit=C', { waitUntil:'load' });
+await page.waitForFunction(() => window.__gzl1Ready === true, null, { timeout: 120000 });
+await page.waitForTimeout(1500);
+console.log('goals', JSON.stringify(await page.evaluate(() => window.gzl1.current.guide.goals.map(g=>g.id))));
+await page.evaluate(() => window.gzl1.current.guide.select('checkin-XMK-CK2'));
+await page.evaluate(() => window.gzl1.player.teleport(37.5, 30.9, -Math.PI/2, -0.02));
+await page.waitForTimeout(1200);
+await page.screenshot({ path: 'C:/Users/18312/GZL1_Project/.tmp/temple_city.png' });
+console.log(JSON.stringify(await page.evaluate(() => ({ f: window.gzl1.interactor.focused?.id, text: document.querySelector('.guide-text')?.textContent, dist: document.querySelector('.guide-dist')?.textContent }))));
+console.log('errors', errs.slice(0,3));
+await browser.close();

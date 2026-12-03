@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>广钢遗址 · 步行参观</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#aab4bc;font-family:"Noto Sans SC",system-ui,sans-serif;color:#f4efe6}
+canvas{display:block}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#111a1f;z-index:20;font-size:15px;letter-spacing:.15em}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#0c1519cc,#0c1519ee);z-index:15;cursor:pointer}
+#start h1{font-size:clamp(26px,5vw,58px);letter-spacing:.18em;margin:0 0 12px;font-weight:500}
+#start p{opacity:.7;font-size:13px;letter-spacing:.08em;margin:6px 0}
+#start .go{margin-top:26px;border:1px solid #d9b46a;padding:11px 34px;font-size:14px;letter-spacing:.2em;color:#f3ddb0}
+#hud{position:fixed;left:18px;top:16px;z-index:5;font-size:12px;letter-spacing:.08em;text-shadow:0 1px 3px #0008}
+#hud b{font-weight:600;color:#f0cf8d}
+#hint{position:fixed;left:50%;bottom:42px;transform:translateX(-50%);z-index:5;background:#0e161acc;border:1px solid #ffffff22;padding:9px 16px;font-size:13px;letter-spacing:.05em;display:none}
+#panel{position:fixed;right:22px;bottom:42px;z-index:5;max-width:330px;background:#0e161aee;border-left:2px solid #d9b46a;padding:16px 18px;display:none}
+#panel h2{font-size:17px;margin:0 0 8px;font-weight:500}
+#panel p{font-size:12.5px;line-height:1.7;margin:0;color:#d7d1c5}
+#cross{position:fixed;left:50%;top:50%;width:5px;height:5px;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+#exit{position:fixed;right:18px;top:16px;z-index:6;font-size:12px;color:#fff9;text-decoration:none;border-bottom:1px solid #fff4;padding-bottom:2px}
+</style></head>
+<body>
+<div id="hud"><b>广钢遗址</b> · 步行参观<br><span style="opacity:.65">WASD 移动 · Shift 奔跑 · E 查看</span></div>
+<a id="exit" href="/">返回城市</a>
+<div id="cross"></div>
+<div id="hint"></div>
+<div id="panel"><h2></h2><p></p></div>
+<div id="start"><h1>广 钢 遗 址</h1><p>高炉 · 热风炉 · 铁路栈桥 · 无顶厂房</p><p>从南侧垮塌口进入厂房参观</p><div class="go">点击进入</div></div>
+<div id="loading">正在装载 139,000 面地标…</div>
+<script type="module" src="/src/steelWorld.ts"></script>
+</body></html>

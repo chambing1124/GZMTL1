@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = await chromium.launch({ executablePath: EDGE, headless: true, args: ['--enable-gpu', '--use-angle=d3d11'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('gzl1.settings')||'{}'); localStorage.setItem('gzl1.settings', JSON.stringify({...s, quality:'high', headBob:false})); });
+await page.goto('http://localhost:5173/?lang=zh&scene=city&station=TYXL&exit=B', { waitUntil: 'load' });
+await page.waitForFunction(() => window.__gzl1Ready === true, null, { timeout: 90000 });
+await page.waitForTimeout(1200);
+await page.evaluate(() => window.gzl1.current.guide.select('shop-TYXL-S3'));
+await page.evaluate(() => window.gzl1.player.teleport(116, 33, Math.PI, -0.02));
+await page.waitForTimeout(1400);
+await page.screenshot({ path: 'C:/Users/18312/GZL1_Project/.tmp/tyxl_mall_front2.png' });
+console.log(JSON.stringify(await page.evaluate(() => ({ p:{x:window.gzl1.player.position.x,z:window.gzl1.player.position.z}, text:document.querySelector('.guide-text')?.textContent, dist:document.querySelector('.guide-dist')?.textContent }))));
+await browser.close();

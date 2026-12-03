@@ -1,0 +1,23 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+const hud=document.getElementById('hud')!;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xaeb8c0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445544,2.2));
+const sun=new THREE.DirectionalLight(0xfff2dd,3); sun.position.set(60,90,40); scene.add(sun);
+const cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.1,500);
+const loader=new GLTFLoader();
+loader.load('/assets/export/landmarks/Steel.glb',(gltf)=>{
+  const root=gltf.scene; scene.add(root);
+  const bb=new THREE.Box3().setFromObject(root); const size=bb.getSize(new THREE.Vector3()); const c=bb.getCenter(new THREE.Vector3());
+  let meshes=0, tris=0; root.traverse(o=>{const m=o as THREE.Mesh; if(m.isMesh){meshes++; const g=m.geometry; tris+=(g.index?g.index.count:g.attributes.position.count)/3;}});
+  const maxDim=Math.max(size.x,size.y,size.z); const dist=maxDim*1.3;
+  cam.position.set(c.x+dist*.75,c.y+dist*.55,c.z+dist*.85); cam.lookAt(c); cam.far=maxDim*10; cam.updateProjectionMatrix();
+  hud.textContent='meshes '+meshes+'  tris '+Math.round(tris)+'\nsize '+size.x.toFixed(1)+' x '+size.y.toFixed(1)+' x '+size.z.toFixed(1)+'\nextensions '+(gltf.parser.json.extensionsUsed||[]).join(', ');
+  console.log('STEEL TEST', {meshes,tris,size:size.toArray(),extensions:gltf.parser.json.extensionsUsed});
+},undefined,(err)=>{hud.textContent='ERROR '+err; console.error(err);});
+function tick(){renderer.render(scene,cam);requestAnimationFrame(tick)} tick();
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

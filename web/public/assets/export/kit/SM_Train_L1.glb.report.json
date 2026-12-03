@@ -1,0 +1,51 @@
+{
+  "inputBytes": 410604,
+  "outputBytes": 254060,
+  "textureCodec": "webp",
+  "fallback": true,
+  "before": {
+    "triangles": 11772,
+    "drawCalls": 518,
+    "batches": 0,
+    "instances": 0,
+    "nodes": 177,
+    "meshes": 11,
+    "materials": 22,
+    "textures": [
+      {
+        "name": "T_PSD_Header_DSK_A",
+        "size": [
+          2048,
+          256
+        ],
+        "mimeType": "image/png"
+      }
+    ],
+    "extensions": [
+      "KHR_materials_emissive_strength"
+    ]
+  },
+  "triangles": 11772,
+  "drawCalls": 250,
+  "batches": 6,
+  "instances": 112,
+  "nodes": 71,
+  "meshes": 10,
+  "materials": 22,
+  "textures": [
+    {
+      "name": "T_PSD_Header_DSK_A",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    }
+  ],
+  "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_materials_emissive_strength"
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "id": "L1",
+  "name": {
+    "zh": "广州地铁1号线",
+    "en": "Guangzhou Metro Line 1"
+  },
+  "colour": "#F3D03E",
+  "opened": "1997-06-28",
+  "stations": [
+    {
+      "key": "XL",
+      "name": {
+        "zh": "西塱",
+        "en": "Xilang"
+      },
+      "order": 0,
+      "explorable": false,
+      "level": "ground",
+      "transfers": [],
+      "xy": [
+        -3297.08,
+        -6589.15
+      ]
+    },
+    {
+      "key": "KK",
+      "name": {
+        "zh": "坑口",
+        "en": "Kengkou"
+      },
+      "order": 1,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -3249.14,
+        -5140.71
+      ]
+    },
+    {
+      "key": "HDW",
+      "name": {
+        "zh": "花地湾",
+        "en": "Huadiwan"
+      },
+      "order": 2,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -3090.28,
+        -4244.22
+      ]
+    },
+    {
+      "key": "FC",
+      "name": {
+        "zh": "芳村",
+        "en": "Fangcun"
+      },
+      "order": 3,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -2895.77,
+        -2970.65
+      ]
+    },
+    {
+      "key": "HS",
+      "name": {
+        "zh": "黄沙",
+        "en": "Huangsha"
+      },
+      "order": 4,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -2446.02,
+        -1790.87
+      ]
+    },
+    {
+      "key": "CSL",
+      "name": {
+        "zh": "长寿路",
+        "en": "Changshou Lu"
+      },
+      "order": 5,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -2268.52,
+        -780.98
+      ]
+    },
+    {
+      "key": "CJC",
+      "name": {
+        "zh": "陈家祠",
+        "en": "Chen Clan Academy"
+      },
+      "order": 6,
+      "explorable": true,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -1788.86,
+        71.65
+      ]
+    },
+    {
+      "key": "XMK",
+      "name": {
+        "zh": "西门口",
+        "en": "Ximenkou"
+      },
+      "order": 7,
+      "explorable": true,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        -870.51,
+        -15.5
+      ]
+    },
+    {
+      "key": "GYQ",
+      "name": {
+        "zh": "公园前",
+        "en": "Gongyuanqian"
+      },
+      "order": 8,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        0,
+        0
+      ]
+    },
+    {
+      "key": "NJS",
+      "name": {
+        "zh": "农讲所",
+        "en": "Peasant Movement Institute"
+      },
+      "order": 9,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        1163.14,
+        121.16
+      ]
+    },
+    {
+      "key": "LSLY",
+      "name": {
+        "zh": "烈士陵园",
+        "en": "Martyrs' Park"
+      },
+      "order": 10,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        2177.36,
+        135.89
+      ]
+    },
+    {
+      "key": "DSK",
+      "name": {
+        "zh": "东山口",
+        "en": "Dongshankou"
+      },
+      "order": 11,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        3207.45,
+        -178.74
+      ]
+    },
+    {
+      "key": "YJ",
+      "name": {
+        "zh": "杨箕",
+        "en": "Yangji"
+      },
+      "order": 12,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        4482.14,
+        219.83
+      ]
+    },
+    {
+      "key": "TYXL",
+      "name": {
+        "zh": "体育西路",
+        "en": "Tiyu Xilu"
+      },
+      "order": 13,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        5867.55,
+        633.24
+      ]
+    },
+    {
+      "key": "TYZX",
+      "name": {
+        "zh": "体育中心",
+        "en": "Tianhe Sports Center"
+      },
+      "order": 14,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        6555.85,
+        1033.92
+      ]
+    },
+    {
+      "key": "GZDZ",
+      "name": {
+        "zh": "广州东站",
+        "en": "Guangzhou East Railway Station"
+      },
+      "order": 15,
+      "explorable": false,
+      "level": "underground",
+      "transfers": [],
+      "xy": [
+        6165.71,
+        2840.52
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": "XL",
+      "to": "KK",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "portal"
+    },
+    {
+      "from": "KK",
+      "to": "HDW",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "HDW",
+      "to": "FC",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "FC",
+      "to": "HS",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "HS",
+      "to": "CSL",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "CSL",
+      "to": "CJC",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "CJC",
+      "to": "XMK",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "XMK",
+      "to": "GYQ",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "GYQ",
+      "to": "NJS",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "NJS",
+      "to": "LSLY",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "LSLY",
+      "to": "DSK",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "DSK",
+      "to": "YJ",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "YJ",
+      "to": "TYXL",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "TYXL",
+      "to": "TYZX",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    },
+    {
+      "from": "TYZX",
+      "to": "GZDZ",
+      "km": 1.5,
+      "runSec": 120,
+      "surface": "tunnel"
+    }
+  ],
+  "memories": [
+    {
+      "id": "M01",
+      "year": "1997",
+      "title": {
+        "zh": "通车",
+        "en": "Opening"
+      },
+      "body": {
+        "zh": "首段通车。",
+        "en": "The first section opened."
+      },
+      "segment": "XL-KK"
+    }
+  ]
+}

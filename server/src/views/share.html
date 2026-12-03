@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{title}}</title>
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:image" content="{{image}}" />
+    <meta property="og:url" content="{{url}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      body {
+        margin: 0;
+        background: #eeeae1;
+        color: #292d30;
+        font: 1rem system-ui;
+      }
+      main {
+        max-width: 44rem;
+        margin: 5vh auto;
+        padding: 1.5rem;
+      }
+      img {
+        width: 100%;
+        border-radius: 0.5rem;
+      }
+      h1 {
+        font:
+          2rem Georgia,
+          serif;
+      }
+      p {
+        line-height: 1.6;
+      }
+      code {
+        font-size: 1.1rem;
+      }
+      a {
+        display: inline-block;
+        margin-top: 1rem;
+        padding: 0.8rem 1.1rem;
+        background: #f3d03e;
+        color: inherit;
+        border-radius: 0.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="{{image}}" alt="{{station}}" />
+      <h1>{{title}}</h1>
+      <p>{{description}}</p>
+      <code>{{serial}}</code><br /><a href="{{explore}}">{{button}}</a>
+    </main>
+  </body>
+</html>

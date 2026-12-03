@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const b=await chromium.launch({executablePath:EDGE,headless:true,args:['--enable-gpu','--use-angle=d3d11']});
+const p=await b.newPage({viewport:{width:1200,height:700}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:5173/?lang=zh&scene=world&station=CJC',{waitUntil:'load',timeout:60000});
+await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000}); await p.waitForTimeout(800);
+await p.mouse.click(600,350); await p.waitForTimeout(400);
+await p.keyboard.down('w'); await p.waitForTimeout(9000); await p.keyboard.up('w');
+const state=await p.evaluate(()=>({p:window.gzl1.player.position.toArray().map(v=>+v.toFixed(2)), paused:document.querySelector('.paused')?getComputedStyle(document.querySelector('.paused')).display:null}));
+await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/world_walk.png'});
+console.log(JSON.stringify({state,errs:errs.slice(0,2)}));
+await b.close();

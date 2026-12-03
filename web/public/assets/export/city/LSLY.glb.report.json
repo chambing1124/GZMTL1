@@ -1,0 +1,178 @@
+{
+  "inputBytes": 13855924,
+  "outputBytes": 5609752,
+  "textureCodec": "webp",
+  "fallback": false,
+  "before": {
+    "triangles": 500797,
+    "drawCalls": 336,
+    "batches": 78,
+    "instances": 820,
+    "nodes": 165,
+    "meshes": 38,
+    "materials": 32,
+    "textures": [
+      {
+        "name": "T_Fac_ResTile",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Roof_Flat",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Fac_Commercial",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_City_EntranceName_LSLY",
+        "size": [
+          1024,
+          256
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Fac_Glass",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Ground_Grass",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Road_Asphalt",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Ground_Plaza",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Leaf_Card",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      }
+    ],
+    "extensions": [
+      "EXT_mesh_gpu_instancing"
+    ]
+  },
+  "triangles": 500797,
+  "drawCalls": 336,
+  "batches": 78,
+  "instances": 820,
+  "nodes": 165,
+  "meshes": 38,
+  "materials": 32,
+  "textures": [
+    {
+      "name": "T_Fac_ResTile",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Roof_Flat",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Fac_Commercial",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_City_EntranceName_LSLY",
+      "size": [
+        1024,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Fac_Glass",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Ground_Grass",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Road_Asphalt",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Ground_Plaza",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Leaf_Card",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    }
+  ],
+  "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+  ]
+}

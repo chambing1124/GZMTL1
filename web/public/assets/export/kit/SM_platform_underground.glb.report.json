@@ -1,0 +1,469 @@
+{
+  "inputBytes": 4241808,
+  "outputBytes": 1076544,
+  "textureCodec": "webp",
+  "fallback": true,
+  "before": {
+    "triangles": 59568,
+    "drawCalls": 2057,
+    "batches": 0,
+    "instances": 0,
+    "nodes": 480,
+    "meshes": 47,
+    "materials": 54,
+    "textures": [
+      {
+        "name": "T_Ceiling_AluStrip",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_Granite600",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_Granite600_Rough",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_Tactile_warn",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_Tactile_guide",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Concrete_Light",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_PSD_Header_DSK_B",
+        "size": [
+          2048,
+          256
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_PSD_DoorSticker",
+        "size": [
+          1024,
+          256
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_PSD_EmergencySticker",
+        "size": [
+          512,
+          256
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_PSD_Header_DSK_A",
+        "size": [
+          2048,
+          256
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Direction_DSK_AR",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Direction_DSK_AL",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Direction_DSK_BL",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Direction_DSK_BR",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_Exit_DSK",
+        "size": [
+          2048,
+          320
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Ad_PSA_1",
+        "size": [
+          2048,
+          768
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Ad_PSA_2",
+        "size": [
+          2048,
+          768
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Ad_PSA_3",
+        "size": [
+          2048,
+          768
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Ad_PSA_4",
+        "size": [
+          2048,
+          768
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Ad_PSA_5",
+        "size": [
+          2048,
+          768
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_LineMap_Poster_DSK",
+        "size": [
+          1024,
+          1536
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Sign_StationName_DSK",
+        "size": [
+          2048,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_PIS_DSK",
+        "size": [
+          1024,
+          256
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Wall_EnamelPanel",
+        "size": [
+          1024,
+          683
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Escalator_Step",
+        "size": [
+          512,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Floor_DoorMarking",
+        "size": [
+          1024,
+          512
+        ],
+        "mimeType": "image/png"
+      },
+      {
+        "name": "T_Concrete_Trackbed",
+        "size": [
+          1024,
+          1024
+        ],
+        "mimeType": "image/png"
+      }
+    ],
+    "extensions": [
+      "KHR_materials_emissive_strength",
+      "KHR_materials_transmission"
+    ]
+  },
+  "triangles": 59568,
+  "drawCalls": 863,
+  "batches": 26,
+  "instances": 262,
+  "nodes": 244,
+  "meshes": 47,
+  "materials": 54,
+  "textures": [
+    {
+      "name": "T_Ceiling_AluStrip",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_Granite600",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_Granite600_Rough",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_Tactile_warn",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_Tactile_guide",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Concrete_Light",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_PSD_Header_DSK_B",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_PSD_DoorSticker",
+      "size": [
+        1024,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_PSD_EmergencySticker",
+      "size": [
+        512,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_PSD_Header_DSK_A",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Direction_DSK_AR",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Direction_DSK_AL",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Direction_DSK_BL",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Direction_DSK_BR",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_Exit_DSK",
+      "size": [
+        2048,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Ad_PSA_1",
+      "size": [
+        2048,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Ad_PSA_2",
+      "size": [
+        2048,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Ad_PSA_3",
+      "size": [
+        2048,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Ad_PSA_4",
+      "size": [
+        2048,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Ad_PSA_5",
+      "size": [
+        2048,
+        1024
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_LineMap_Poster_DSK",
+      "size": [
+        1024,
+        2048
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Sign_StationName_DSK",
+      "size": [
+        2048,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_PIS_DSK",
+      "size": [
+        1024,
+        256
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Wall_EnamelPanel",
+      "size": [
+        1024,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Escalator_Step",
+      "size": [
+        512,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Floor_DoorMarking",
+      "size": [
+        1024,
+        512
+      ],
+      "mimeType": "image/webp"
+    },
+    {
+      "name": "T_Concrete_Trackbed",
+      "size": [
+        1024,
+        1024
+      ],
+      "mimeType": "image/webp"
+    }
+  ],
+  "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_transmission"
+  ]
+}
