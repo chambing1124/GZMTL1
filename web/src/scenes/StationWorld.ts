@@ -1144,11 +1144,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.collision.addSegment(tx - 10, tz + 1.05, tx + 10, tz + 1.05);
     this.collision.addSegment(tx - 10, tz - 1.5, tx - 10, tz + 1.05);
     this.collision.addSegment(tx + 10, tz - 1.5, tx + 10, tz + 1.05);
-    this.collision.addSegment(o.x - 145, o.z - 10.2, o.x, o.z - 10.2);
-    this.collision.addSegment(o.x - 145, o.z + 10.2, o.x, o.z + 10.2);
+    // 南北两侧各留 16m 缺口（通往地标），x=o.x 的横墙不再封死
+    this.collision.addSegment(o.x - 145, o.z - 10.2, o.x - 8, o.z - 10.2);
+    this.collision.addSegment(o.x + 8, o.z - 10.2, o.x + 26, o.z - 10.2);
+    this.collision.addSegment(o.x - 145, o.z + 10.2, o.x - 8, o.z + 10.2);
+    this.collision.addSegment(o.x + 8, o.z + 10.2, o.x + 26, o.z + 10.2);
     this.collision.addSegment(o.x - 145, o.z - 10.2, o.x - 145, o.z + 10.2);
-    this.collision.addSegment(o.x, o.z - 10.2, o.x, o.z - 2.3);
-    this.collision.addSegment(o.x, o.z + 2.3, o.x, o.z + 10.2);
     // a couple of people on the platform
     for (let i = 0; i < 6; i++) {
       const q = new Character(outfitFor(i % 2 ? 'passenger' : 'tourist', 90 + i), 7);
@@ -1648,6 +1649,29 @@ export default class StationWorld implements GameScene<'stationworld'> {
           mat.needsUpdate = true;
         }
       });
+    }
+    // 地标通道：按 landmarkAt 的实际方位铺人行道（六站通用）
+    if (this.landmarkAt) {
+      const walkM = new THREE.MeshStandardMaterial({ color: 0xbfbab1, roughness: 0.93 });
+      const curbM = new THREE.MeshStandardMaterial({ color: 0x8d8880, roughness: 0.9 });
+      const ax0 = this.origin.x, az0 = this.origin.z;
+      const dx2 = this.landmarkAt.x - ax0, dz2 = this.landmarkAt.z - az0;
+      const len = Math.hypot(dx2, dz2);
+      if (len > 12) {
+        const ang = Math.atan2(dz2, dx2);
+        const path = new THREE.Mesh(new THREE.BoxGeometry(len + 10, 0.16, 15), walkM);
+        path.position.set(ax0 + dx2 / 2, 0.10, az0 + dz2 / 2);
+        path.rotation.y = -ang;
+        path.receiveShadow = true;
+        this.scene.add(path);
+        for (const sgn of [-1, 1]) {
+          const curb = new THREE.Mesh(new THREE.BoxGeometry(len + 10, 0.3, 0.5), curbM);
+          curb.position.set(ax0 + dx2 / 2 + Math.cos(ang + Math.PI / 2) * sgn * 7.7, 0.16, az0 + dz2 / 2 + Math.sin(ang + Math.PI / 2) * sgn * 7.7);
+          curb.rotation.y = -ang;
+          this.scene.add(curb);
+        }
+        console.warn('[station] 地标通道朝向', Math.round((ang * 180) / Math.PI) + '°', '长度', Math.round(len));
+      }
     }
     this.placeLandmarkGuide();   // 必须在 landmarkAt 赋值之后
 
@@ -2977,12 +3001,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
         ? { saturation: 1.0, contrast: 1.09, vignette: 0.17, tint: [1.01, 0.998, 1.01], shadowTint: [0.79, 0.87, 1.12], highlightTint: [1.02, 1.0, 1.0] }
         : { saturation: 1.02, contrast: 1.06, vignette: 0.12, tint: [1.0, 1.0, 1.0], shadowTint: [0.82, 0.90, 1.10], highlightTint: [1.0, 1.0, 1.0] });   // 晴天中性光，去黄调
     engine.setLook({ toneMapping: THREE.ACESFilmicToneMapping, exposure: this.station === 'XMK' ? 0.72 : this.station === 'LSLY' ? 0.80 : 0.84, bloom: { strength: 0.05, radius: 0.4, threshold: 1.2 } });
-    this.ctx.interactor.add({ id: 'escalator-dir', kind: 'generic', position: new THREE.Vector3(this.origin.x + 10.4, 0, this.origin.z), radius: 3.0, label: () => this.escalatorDir > 0 ? '扶梯方向：上行' : '扶梯方向：下行', onActivate: () => {
-        this.escalatorDir *= -1;
-        const down = this.escalatorDir < 0;
-        // 扶梯载人：3 秒沿斜坡移动，随后切换区域
+    // 扶梯：上行 / 下行两个独立交互点（不再用"切换方向"，避免只看到上行）
+    {
+      const ride = (down: boolean) => {
         const from = this.ctx.player.position.clone();
-        const to = new THREE.Vector3(this.origin.x + (down ? -20 : 22), down ? this.deckY : 0.45, this.origin.z);
+        const to = down
+          ? new THREE.Vector3(this.origin.x - 20, this.deckY, this.origin.z)
+          : new THREE.Vector3(this.origin.x + 22, 0.45, this.origin.z);
         const t0 = performance.now();
         const step = () => {
           const k = Math.min(1, (performance.now() - t0) / 3000);
@@ -2991,13 +3016,25 @@ export default class StationWorld implements GameScene<'stationworld'> {
           if (k < 1) requestAnimationFrame(step);
           else {
             this.zone = down ? 'station' : 'street';
-            this.ctx.ui.setLocation({ zh: this.stationName.zh + '站', en: this.stationName.en + ' · station world' }, down ? { zh: '地下站台', en: 'Platform' } : { zh: '真实街区', en: 'Real street' });
+            this.ctx.ui.setLocation({ zh: this.stationName.zh + '站', en: this.stationName.en + ' · station world' },
+              down ? { zh: '地下站台', en: 'Platform' } : { zh: '真实街区', en: 'Real street' });
             this.ctx.ui.toast(down ? '已到站台层' : '已到站厅', 'info', 1600);
           }
         };
         requestAnimationFrame(step);
         this.ctx.ui.toast(down ? '扶梯下行中…' : '扶梯上行中…', 'info', 1600);
-      } });
+      };
+      this.ctx.interactor.add({
+        id: 'escalator-up', kind: 'generic',
+        position: new THREE.Vector3(this.origin.x + 9.0, this.deckY, this.origin.z), radius: 4.2,
+        label: () => '乘扶梯上行 · 到站厅', onActivate: () => ride(false),
+      });
+      this.ctx.interactor.add({
+        id: 'escalator-down', kind: 'generic',
+        position: new THREE.Vector3(this.origin.x + 13.0, 0.45, this.origin.z), radius: 4.2,
+        label: () => '乘扶梯下行 · 到站台', onActivate: () => ride(true),
+      });
+    }
     for (const off of [-52, 16]) this.ctx.interactor.add({ id: 'train-board-' + off, kind: 'door', position: new THREE.Vector3(this.origin.x + off, -7.8, this.trainZ - 1.3), radius: 3.4, label: () => '上车 / 下车', onActivate: () => this.boardTrain() });
     // 对向列车车门（z 偏移 −7m），上车后方向相反
     for (const off of [-52, 16]) this.ctx.interactor.add({
