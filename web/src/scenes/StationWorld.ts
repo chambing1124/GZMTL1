@@ -193,6 +193,32 @@ export default class StationWorld implements GameScene<'stationworld'> {
     } catch { this.concourse = null; }
 
     this.buildStationV2();
+    // 记录站体实际包围盒：heightAt 只在这个范围内下沉到站台层，范围外一律地面
+    {
+      const box = new THREE.Box3();
+      const size = new THREE.Vector3();
+      this.scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !m.geometry) return;
+        if (!/^SM_/.test(m.name || '')) return;   // 只取站体自身的构件
+        const wpos = new THREE.Vector3(); m.getWorldPosition(wpos);
+        if (Math.abs(wpos.y - this.deckY) > 2.0) return;
+        const b = new THREE.Box3().setFromObject(m);
+        if (b.isEmpty()) return;
+        box.union(b);
+      });
+      if (!box.isEmpty()) {
+        box.getSize(size);
+        // 夹紧到合理的站体范围，避免个别构件的包围盒把下沉区拉得过大
+        const clampX = (v: number) => Math.min(Math.max(v, this.origin.x - 170), this.origin.x + 6);
+        const clampZ = (v: number) => Math.min(Math.max(v, this.origin.z - 26), this.origin.z + 26);
+        (this as any).stationBox = {
+          minX: clampX(box.min.x), maxX: clampX(box.max.x),
+          minZ: clampZ(box.min.z), maxZ: clampZ(box.max.z),
+        };
+        console.warn('[station] 站体范围 x', Math.round(box.min.x), '~', Math.round(box.max.x), ' z', Math.round(box.min.z), '~', Math.round(box.max.z));
+      }
+    }
     await this.buildExitStreet(this.origin.x + 70, this.origin.z);
     this.lightStreet(this.origin.x + 70, this.origin.z);
     // solid street walls framing the exit, like the reference city
@@ -2971,10 +2997,17 @@ export default class StationWorld implements GameScene<'stationworld'> {
       if (terrace !== null) return terrace;
       // 站体高度：只在下沉矩形内返回站台标高，其余一律地面 0.18（避免站厅旁的空洞与坡道穿模）
       const dx = px - this.origin.x;
-      const inZ = Math.abs(pz - this.origin.z) < 10.2;
-      if (inZ && dx <= 0 && dx > -145) return this.deckY;
-      if (inZ && dx > 0 && dx < 11) return this.deckY + (((this.groundStation ? 0.45 : 0) - this.deckY) * dx) / 11;
-      if (inZ && dx >= 11 && dx < 70) return 0.45;
+      // 三块区域：地下站体（deckY） / 地面站厅（0.45） / 其余地面（0.18）
+      const sb = (this as any).stationBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
+      if (sb && px > sb.minX - 1 && px < sb.maxX + 1 && pz > sb.minZ - 1 && pz < sb.maxZ + 1) return this.deckY;
+      const hallZ = Math.abs(pz - this.origin.z) < 14;
+      if (hallZ && dx >= -6 && dx <= 64) return this.groundStation ? 0.15 : 0.45;   // 地面站厅
+      const sbEast = sb ? sb.maxX : this.origin.x - 40;
+      if (hallZ && px > sbEast && dx < -6) {
+        // 站体与站厅之间的坡道
+        const t = Math.min(1, Math.max(0, (px - sbEast) / 14));
+        return this.deckY + ((this.groundStation ? 0.15 : 0.45) - this.deckY) * t;
+      }
       return 0.18;
     };
     const sp = this.stationParams as any;
