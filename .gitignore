@@ -28,9 +28,12 @@ __pycache__/
 # 体积过大，不进 Git（Pages 用 web/public/models 与 export 其余部分）
 /assets/blender/
 /assets/export/raw/
-web/public/assets/export/landmarks/
+
 server/node_modules/
 # 源文件/开发截图，不进 Git（Pages 不需要）
 /assets/
 /renders/
 /textures/
+# 地标模块：只忽略原始/中间优化版本
+web/public/assets/export/landmarks/*_raw.glb
+web/public/assets/export/landmarks/Steel_opt*.glb
