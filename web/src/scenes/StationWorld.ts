@@ -4,6 +4,7 @@ import type { GameScene, SceneContext, SceneParams, ProgressFn } from './types';
 import { CollisionWorld, type Seg } from '../core/Collision';
 import { disposeObject } from '../core/Assets';
 import { dedupeMaterials, bakeStatic } from '../core/bake';
+import { setGroupVisible } from '../core/visibility';
 import { Character, outfitFor } from '../world/character';
 import { textBoard } from '../world/markers';
 import { L } from '../core/i18n';
@@ -2313,8 +2314,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     const trainZ = this.trainZ || (this.origin.z + 11.2);
     const insideTrain = Math.abs(this.ctx.player.position.z - trainZ) < 1.5 && this.ctx.player.position.x > this.origin.x - 30 && this.ctx.player.position.x < this.origin.x - 6;
-    if (this.trainRoot) this.trainRoot.visible = (this.trainState !== 'waiting') && !insideTrain;
-    if (this.carGroup) this.carGroup.visible = insideTrain || (this.trainState === 'atPlatform' && Math.abs(this.ctx.player.position.z - trainZ) < 4.2);
+    setGroupVisible(this.trainRoot, (this.trainState !== 'waiting') && !insideTrain);
+    setGroupVisible(this.carGroup, insideTrain || (this.trainState === 'atPlatform' && Math.abs(this.ctx.player.position.z - trainZ) < 4.2));
     const nearTrain = Math.abs(this.ctx.player.position.z - (this.trainZ - 1.3)) < 4 && Math.abs(this.ctx.player.position.x - (this.origin.x - 18)) < 26;
     for (const d of this.trainDoors) { const target = nearTrain ? d.dir * 0.85 : 0; d.obj.position.x += (d.base + target - d.obj.position.x) * Math.min(1, dt * 6); }
     for (const tex of this.escalatorMaps) tex.offset.y += dt * 0.9;
@@ -2343,7 +2344,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       (this.entryMask.material as THREE.MeshBasicMaterial).opacity = k * 0.62;
       this.entryMask.visible = k > 0.015;
     }
-    if (this.concourseGroup) this.concourseGroup.visible = this.ctx.player.position.y > -0.5 && x < this.origin.x + 72;
+    if (this.concourseGroup) setGroupVisible(this.concourseGroup, this.ctx.player.position.y > -0.5 && x < this.origin.x + 72);
     const gd = (this as any).gxDoors as THREE.Object3D | undefined;
     if (gd) {
       const target = (this as any).gxDoorOpen ? 1 : 0;
