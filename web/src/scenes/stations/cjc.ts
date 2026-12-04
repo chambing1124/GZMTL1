@@ -23,6 +23,7 @@ const RAY_LEN = 2.5;
 
 export function cjcGround(ctx: CjcGroundContext, px: number, pz: number): number | null {
   const sx = ctx.site.x, sz = ctx.site.y;
+  if (!Number.isFinite(sx) || !Number.isFinite(sz) || (sx === 0 && sz === 0)) return null;   // 场地未初始化
   if (Math.abs(px - sx) > 32 || pz > ctx.plane + 10 || pz < sz - 44) return null;
   const fx = (px - (sx - 32)) / CELL, fz = (pz - (sz - 44)) / CELL;
   const ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz;

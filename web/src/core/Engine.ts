@@ -212,6 +212,7 @@ export class Engine extends Emitter<EngineEvents> {
     const p = this.preset;
     this.renderer.shadowMap.enabled = p.shadows;
     this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.shadowMap.autoUpdate = false;   // 阴影改为按需刷新，避免每帧重画阴影
     this.buildComposer();
     this.setLook(this.look);
     this.resize();
@@ -378,7 +379,20 @@ export class Engine extends Emitter<EngineEvents> {
     this.running = false;
   }
 
+  private shadowFrame = 0;
+  private lastShadowCam: THREE.Vector3 | null = null;
+
   render(t = this.timer.getElapsed()) {
+    // 阴影按需更新：每 3 帧一次，或相机位移超过 1.2m；避免每帧重画阴影
+    if (this.renderer.shadowMap.enabled) {
+      this.shadowFrame++;
+      const p = this.camera.position;
+      const moved = !this.lastShadowCam || this.lastShadowCam.distanceToSquared(p) > 1.44;
+      if (moved || this.shadowFrame % 3 === 0) {
+        this.renderer.shadowMap.needsUpdate = true;
+        (this.lastShadowCam ??= new THREE.Vector3()).copy(p);
+      }
+    }
     if (this.composer && this.gradePass) {
       const u = this.gradePass.uniforms as typeof GradeShader.uniforms;
       u.uTime.value = t;

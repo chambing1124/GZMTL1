@@ -56,6 +56,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private zone = 'station';
   /** 所有程序化小方块都挂到这里，最后统一合批（减少 draw call） */
   private staticRoot: THREE.Group | null = null;
+  /** 合批结果按楼层分组，用于地下/地上互相剔除 */
+  private cullSplit: { above: THREE.Object3D[]; below: THREE.Object3D[] } | null = null;
   private staticUnitBox: THREE.BoxGeometry | null = null;
   /** 扶梯载人状态（由 update 驱动，离开场景即失效） */
   private ride: { from: THREE.Vector3; to: THREE.Vector3; t: number; down: boolean } | null = null;
@@ -300,6 +302,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
       merged.name = 'baked_scene';
       this.scene.add(merged);
       console.warn('[station] 全场合批: 合并', removed, '个网格 →', merged.children.length, '个绘制（复用材质', reused, '）');
+      // 按包围盒把合批结果分成"地面以上 / 地下"两组，玩家在地下时隐藏地面组
+      this.cullSplit = this.classifyForCulling(merged);
     } catch (e) { console.warn('[station] 全场合批失败', e); }
 
     this.buildPeople();
@@ -626,6 +630,24 @@ export default class StationWorld implements GameScene<'stationworld'> {
 
   private cjcCtx() {
     return { site: this.cjcSite, plane: this.cjcPlane, cache: this.cjcCache, ray: this.cjcRay, meshes: this.cjcMeshes };
+  }
+
+  /** 按包围盒把静态网格分成"地面以上"和"地下"两组（跨界的保持常显） */
+  private classifyForCulling(root: THREE.Object3D): { above: THREE.Object3D[]; below: THREE.Object3D[] } {
+    const above: THREE.Object3D[] = [];
+    const below: THREE.Object3D[] = [];
+    const box = new THREE.Box3();
+    const splitY = this.deckY + 1.5;
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.geometry) return;
+      box.setFromObject(m);
+      if (box.isEmpty()) return;
+      if (box.max.y <= splitY) below.push(m);
+      else if (box.min.y >= splitY) above.push(m);
+    });
+    console.warn('[station] 楼层剔除分组: 地面', above.length, '地下', below.length);
+    return { above, below };
   }
 
   private async buildXilangPlaza(ex: number, ez: number) {
@@ -2944,12 +2966,15 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const pads = (this as any).xmkPads as Array<{ x: number; z: number; hw: number; hd: number; y: number }> | undefined;
       if (pads) {
         const RAMP = 1.4, BASE = 0.18;
+        const curY = typeof py === 'number' ? py : 0.18;
         let best = -1;
         for (const p of pads) {
           const dx = Math.max(0, Math.abs(px - p.x) - p.hw);
           const dz = Math.max(0, Math.abs(pz - p.z) - p.hd);
           const d = Math.sqrt(dx * dx + dz * dz);
           if (d >= RAMP) continue;
+          // 只认与当前楼层同一层的台面，否则在地下站台也会被拉到地面（西门口站台跳跃 bug）
+          if (Math.abs(p.y - curY) > 2.5) continue;
           const t = 1 - d / RAMP;
           const y = BASE + (p.y - BASE) * t;
           if (y > best) best = y;
@@ -3023,7 +3048,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
           return best;
         }
       }
-      const terrace = this.cjcGround(px, pz);
+      // 只有陈家祠有 1:1 宗祠场地；其它站不能跑到这里（否则会拿到 0.2 的兜底值）
+      const terrace = this.station === 'CJC' ? this.cjcGround(px, pz) : null;
       if (terrace !== null) return terrace;
       // 站体高度：只在下沉矩形内返回站台标高，其余一律地面 0.18（避免站厅旁的空洞与坡道穿模）
       const dx = px - this.origin.x;
@@ -3230,6 +3256,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private boundaryCool = 0;
 
   update(dt: number, time: number) {
+    // 楼层剔除：站在地下时只画地下，站在地面时只画地面（灯不参与）
+    if (this.cullSplit) {
+      const under = this.ctx.player.position.y < this.deckY + 2.0;
+      for (const o of this.cullSplit.above) o.visible = !under;
+      for (const o of this.cullSplit.below) o.visible = under;
+    }
     // 扶梯载人推进（并入主循环，避免独立 rAF 泄漏）
     if (this.ride) {
       this.ride.t += dt / 3;
