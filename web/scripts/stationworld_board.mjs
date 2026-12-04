@@ -12,6 +12,6 @@ await p.waitForTimeout(300);
 const pos=await p.evaluate(()=>window.gzl1.player.position.toArray());
 await p.evaluate(()=>{const pl=window.gzl1.player; pl.yaw=-Math.PI/2;});
 await p.waitForTimeout(300);
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/sw_board.png'});
+await p.screenshot({path:'./.dream-loop/sw_board.png'});
 console.log(JSON.stringify({ok:pos[2]>17,scene:await p.evaluate(()=>window.gzl1.current.id),pos,errs:errs.slice(0,3)}));
 await b.close();

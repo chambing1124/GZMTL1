@@ -1,5 +1,5 @@
 
-exec(compile(open(r"C:/Users/18312/GZL1_Project/web/scripts/gx_lib.py", encoding="utf-8").read(), "gx_lib", "exec"))
+exec(compile(open(r"./web/scripts/gx_lib.py", encoding="utf-8").read(), "gx_lib", "exec"))
 init(clear=True)
 grass = gF["mat"]("S_Grass", (0.44, 0.48, 0.34), 0.95)
 lawn  = gF["mat"]("S_Lawn", (0.53, 0.60, 0.40), 0.95)

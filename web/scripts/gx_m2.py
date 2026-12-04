@@ -2,8 +2,8 @@
 import bpy, math, json
 from mathutils import Vector
 
-OUT = r"C:/Users/18312/GZL1_Project/.dream-loop/"
-BASE = r"C:/Users/18312/GZL1_Project/web/scripts/"
+OUT = r"./.dream-loop/"
+BASE = r"./web/scripts/"
 
 def load(fn, name):
     src = open(BASE+fn, encoding="utf-8").read().split('print("@@JSON@@')[0]

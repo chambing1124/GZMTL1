@@ -8,7 +8,7 @@ await p.evaluate(()=>{window.gzl1.engine.start();window.gzl1.player.enabled=true
 const track=[];for(let i=0;i<13;i++){await p.waitForTimeout(600);track.push(await p.evaluate(()=>window.gzl1.player.position.toArray().map(v=>+v.toFixed(2))));}
 const end=track[track.length-1];
 const ok=end[2]<-22 && Math.abs(end[1]+10)<0.2;
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/boarding_walk.png'});
+await p.screenshot({path:'./.dream-loop/boarding_walk.png'});
 console.log(JSON.stringify({ok,end,id:await p.evaluate(()=>window.gzl1.current.id),track,errs:errs.slice(0,3)}));
 if(!ok) process.exit(1);
 await b.close();

@@ -2,7 +2,7 @@
 import bpy, bmesh, math, os, random
 from mathutils import Vector
 
-OUT=r"C:/Users/18312/GZL1_Project/web/public/assets/export/landmarks"
+OUT=r"./web/public/assets/export/landmarks"
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for m in list(bpy.data.materials):
@@ -224,7 +224,7 @@ sc=bpy.context.scene
 sc.render.engine='BLENDER_EEVEE'
 sc.render.resolution_x=1400; sc.render.resolution_y=900; sc.render.resolution_percentage=100
 sc.render.image_settings.file_format='PNG'
-sc.render.filepath=r'C:/Users/18312/GZL1_Project/.dream-loop/cjc_hall_r1.png'
+sc.render.filepath=r'./.dream-loop/cjc_hall_r1.png'
 bpy.ops.render.render(write_still=True)
 
 # export module GLB

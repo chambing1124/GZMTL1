@@ -12,6 +12,6 @@ await p.evaluate(()=>window.gzl1.input.keys.add('KeyW'));
 for(let i=0;i<55;i++) await p.waitForTimeout(600);
 await p.evaluate(()=>window.gzl1.input.keys.delete('KeyW')); await p.waitForTimeout(300);
 const end=await p.evaluate(()=>window.gzl1.player.position.toArray()); const text=await p.evaluate(()=>document.body.innerText); const street=text.includes('真实街区'); const id=await p.evaluate(()=>window.gzl1.current.id);
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/sw_ridewalk.png'});
+await p.screenshot({path:'./.dream-loop/sw_ridewalk.png'});
 console.log(JSON.stringify({ok:id==='stationworld'&&street&&end[0]>spawn[0],id,spawn,end,street,errs:errs.slice(0,4)}));
 await b.close();

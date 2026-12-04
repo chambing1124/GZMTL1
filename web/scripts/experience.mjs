@@ -7,10 +7,10 @@ await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000}); aw
 await p.evaluate(()=>{window.gzl1.engine.start();window.gzl1.player.enabled=true;const el=document.querySelector('.paused');if(el)el.style.display='none';window.gzl1.player.teleport(0,-18,0,0);window.gzl1.input.keys.add('KeyW');});
 await p.waitForTimeout(6500);
 const inside=await p.evaluate(()=>({pos:window.gzl1.player.position.toArray().map(v=>+v.toFixed(2)),id:window.gzl1.current.id}));
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/experience_inside.png'});
+await p.screenshot({path:'./.dream-loop/experience_inside.png'});
 await p.evaluate(()=>{window.gzl1.input.keys.delete('KeyW');window.gzl1.input.keys.add('KeyS');});
 await p.waitForTimeout(6500);
 const out=await p.evaluate(()=>({pos:window.gzl1.player.position.toArray().map(v=>+v.toFixed(2)),id:window.gzl1.current.id}));
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/experience_out.png'});
+await p.screenshot({path:'./.dream-loop/experience_out.png'});
 console.log(JSON.stringify({inside,out,errs:errs.slice(0,3)}));
 await b.close();

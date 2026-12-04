@@ -2,9 +2,9 @@
 import bpy, math, json
 from mathutils import Vector
 
-OUT = r"C:/Users/18312/GZL1_Project/.dream-loop/"
-F1 = r"C:/Users/18312/GZL1_Project/web/scripts/gx_frame.py"
-F2 = r"C:/Users/18312/GZL1_Project/web/scripts/gx_wall.py"
+OUT = r"./.dream-loop/"
+F1 = r"./web/scripts/gx_frame.py"
+F2 = r"./web/scripts/gx_wall.py"
 
 src1 = open(F1, encoding="utf-8").read().split('print("@@JSON@@')[0]
 g1 = {"__name__": "m4lib"}

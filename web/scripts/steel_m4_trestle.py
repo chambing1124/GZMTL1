@@ -1,8 +1,8 @@
 
 import bpy, math, os, random
 from mathutils import Vector
-OUT=r"C:/Users/18312/GZL1_Project/web/public/assets/export/landmarks"
-DREAM=r"C:/Users/18312/GZL1_Project/.dream-loop"
+OUT=r"./web/public/assets/export/landmarks"
+DREAM=r"./.dream-loop"
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for m in list(bpy.data.materials):
     try: bpy.data.materials.remove(m)

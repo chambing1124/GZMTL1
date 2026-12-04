@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
-const OUT = 'C:/Users/18312/GZL1_Project/.tmp/final_shots';
+const OUT = './.tmp/final_shots';
 mkdirSync(OUT, { recursive: true });
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const BASE = 'http://localhost:5173';

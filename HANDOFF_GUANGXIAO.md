@@ -1,6 +1,6 @@
 # 光孝寺 · 交接文档
 
-> 更新时间：2026-12-03 15:20 · 项目：C:\Users\18312\GZL1_Project
+> 更新时间：2026-12-03 15:20 · 项目：<repo>
 
 ## 一、当前状态
 
@@ -76,7 +76,7 @@ gx_site.py     总装入口（当前版本已内联在会话里，未落盘最�
 ## 六、验证清单（改完必跑）
 
 ```
-cd C:\Users\18312\GZL1_Project\web
+cd <repo>\web
 npm run typecheck   # 必须 exit 0
 npm run build       # 必须 exit 0
 npm run dev -- --port 5178 --host 127.0.0.1   # http://127.0.0.1:5178/

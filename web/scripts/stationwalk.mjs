@@ -9,6 +9,6 @@ await p.mouse.click(550,330); await p.evaluate(()=>{document.querySelector('.pau
 for(let i=0;i<70;i++){await p.waitForTimeout(500);if(i%2===0)await p.evaluate(()=>{document.querySelector('.paused')?.classList.remove('visible');window.gzl1.engine.start();});}
 await p.evaluate(()=>window.gzl1.input.keys.delete('KeyW'));await p.waitForTimeout(300);
 const pos=await p.evaluate(()=>window.gzl1.player.position.toArray());const text=await p.evaluate(()=>document.body.innerText);
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/walk_'+k+'.png'});
+await p.screenshot({path:'./.dream-loop/walk_'+k+'.png'});
 console.log(JSON.stringify({k,id:await p.evaluate(()=>window.gzl1.current.id),pos,street:text.includes('真实街区'),errs:errs.slice(0,3)}));
 await b.close();

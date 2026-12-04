@@ -2,7 +2,7 @@
 import bpy, math, os, random
 from mathutils import Vector
 
-OUT=r"C:/Users/18312/GZL1_Project/web/public/assets/export/landmarks"
+OUT=r"./web/public/assets/export/landmarks"
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for m in list(bpy.data.materials):
@@ -158,7 +158,7 @@ bpy.ops.object.light_add(type='AREA',location=(-12,-8,14)); ar=bpy.context.objec
 world=bpy.data.worlds.get('World') or bpy.data.worlds.new('World'); bpy.context.scene.world=world; world.use_nodes=True
 bg=next(n for n in world.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=(.66,.72,.76,1); bg.inputs[1].default_value=1.
 sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE'; sc.render.resolution_x=1400; sc.render.resolution_y=900; sc.render.resolution_percentage=100; sc.render.image_settings.file_format='PNG'
-sc.render.filepath=r'C:/Users/18312/GZL1_Project/.dream-loop/cjc_ground_r1.png'
+sc.render.filepath=r'./.dream-loop/cjc_ground_r1.png'
 bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action='DESELECT')
 for o in [x for x in bpy.context.scene.objects if x.type=='MESH' or x==root]: o.select_set(True)

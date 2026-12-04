@@ -1,6 +1,6 @@
 
 import bpy, os, random, math
-OUT=r"C:/Users/18312/GZL1_Project/web/public/assets/export/landmarks"
+OUT=r"./web/public/assets/export/landmarks"
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for m in list(bpy.data.materials):
     try: bpy.data.materials.remove(m)

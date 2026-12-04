@@ -1,6 +1,6 @@
 import bpy, os, math
 from mathutils import Vector
-ROOT=r"C:/Users/18312/GZL1_Project/web/public/assets/export/landmarks"; OUT=r"C:/Users/18312/GZL1_Project/.dream-loop"
+ROOT=r"./web/public/assets/export/landmarks"; OUT=r"./.dream-loop"
 # furniture-only side-hall interior: the shell comes from CJC_SideHall_Module.glb, so do not import it
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for m in list(bpy.data.materials):

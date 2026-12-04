@@ -1,6 +1,6 @@
 
 import bpy, os, math
-ROOT=r"C:/Users/18312/GZL1_Project/web/public/assets/export/landmarks"
+ROOT=r"./web/public/assets/export/landmarks"
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT,'CJC_WallGate_Module.glb'))
 for o in list(bpy.context.scene.objects):

@@ -1,8 +1,8 @@
 
 import bpy, os, math
 from mathutils import Vector
-OUT=r"C:/Users/18312/GZL1_Project/.dream-loop"
-DIR=r"C:/Users/18312/GZL1_Project/web/public/assets/export/landmarks"
+OUT=r"./.dream-loop"
+DIR=r"./web/public/assets/export/landmarks"
 files=['Chenjiaci','Guangxiao','Martyrs','Tianhuan','Steel','Dongshan']
 for f in files:
     bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)

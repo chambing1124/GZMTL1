@@ -7,6 +7,6 @@ try{await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:60000});
 await p.evaluate(()=>{document.querySelector('.paused')?.classList.remove('visible');window.gzl1.engine.start();});
 let id='';
 for(let i=0;i<40;i++){await p.waitForTimeout(3000); id=await p.evaluate(()=>window.gzl1.current?.id||''); if(id==='stationworld'||id==='platform') break;}
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/ride_arrival.png'});
+await p.screenshot({path:'./.dream-loop/ride_arrival.png'});
 console.log(JSON.stringify({id, text:(await p.evaluate(()=>document.body.innerText)).slice(0,100), errs:errs.slice(0,5)}));
 await b.close();

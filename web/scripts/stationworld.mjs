@@ -6,13 +6,13 @@ await p.goto('http://localhost:5173/?lang=zh&scene=stationworld&station=CJC',{wa
 await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000});
 await p.waitForTimeout(800);
 const spawn=await p.evaluate(()=>window.gzl1.player.position.toArray());
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/stationworld_platform.png'});
+await p.screenshot({path:'./.dream-loop/stationworld_platform.png'});
 await p.evaluate(()=>{document.querySelector('.paused')?.classList.remove('visible');window.gzl1.engine.start();window.gzl1.input.keys.add('KeyW');});
 const track=[];
 for(let i=0;i<55;i++){await p.waitForTimeout(600);track.push(await p.evaluate(()=>window.gzl1.player.position.toArray()));}
 await p.evaluate(()=>window.gzl1.input.keys.delete('KeyW'));
 await p.waitForTimeout(500);
-await p.screenshot({path:'C:/Users/18312/GZL1_Project/.dream-loop/stationworld_street.png'});
+await p.screenshot({path:'./.dream-loop/stationworld_street.png'});
 const end=await p.evaluate(()=>window.gzl1.player.position.toArray());
 const id=await p.evaluate(()=>window.gzl1.current.id);
 const text=await p.evaluate(()=>document.body.innerText);

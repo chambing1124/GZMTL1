@@ -2,7 +2,7 @@
 import bpy, bmesh, math, json
 from mathutils import Vector
 
-OUT = r"C:/Users/18312/GZL1_Project/.dream-loop/"
+OUT = r"./.dream-loop/"
 SCENE = "GX_M4"
 
 def ensure_scene():

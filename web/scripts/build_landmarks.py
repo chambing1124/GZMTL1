@@ -1,7 +1,7 @@
 
 import bpy, math, os
 
-OUT = r"C:/Users/18312/GZL1_Project/web/public/assets/export/landmarks"
+OUT = r"./web/public/assets/export/landmarks"
 os.makedirs(OUT, exist_ok=True)
 
 def clear():
