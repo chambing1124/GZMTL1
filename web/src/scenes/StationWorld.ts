@@ -282,6 +282,22 @@ export default class StationWorld implements GameScene<'stationworld'> {
           .filter((s) => Math.abs(s.ax - h.face) < 0.01 && Math.abs(s.bx - h.face) < 0.01 && Math.abs((s.az + s.bz) / 2 - h.z) < 1.3) as Seg[];
       }
     }
+    // 点光源裁剪：每个场景最多 8 盏点光，其余移除（像素开销 + 着色器重编译随之下降）
+    try {
+      const lamps: THREE.PointLight[] = [];
+      this.scene.traverse((o) => { if ((o as THREE.PointLight).isPointLight) lamps.push(o as THREE.PointLight); });
+      const before = lamps.length;
+      if (lamps.length > 8) {
+        const score = (l: THREE.PointLight) => {
+          const d = l.getWorldPosition(new THREE.Vector3()).distanceTo(this.origin);
+          return ((l.intensity || 1) * (l.distance || 10)) / Math.max(4, d);
+        };
+        lamps.sort((a, b) => score(b) - score(a));
+        for (const l of lamps.slice(8)) l.parent?.remove(l);
+      }
+      console.warn('[station] 点光源裁剪: 原有', before, '保留', Math.min(8, before));
+    } catch (e) { console.warn('[station] 灯光裁剪失败', e); }
+
     // 全场合批：所有分站建造分支都走完后再合并（减少 draw call）
     try {
       const keepRe = /(train|car|board|door|psd|human|npc|guide|arrow|marker|spark|water|sky|glass|yanglou|villa)/i;

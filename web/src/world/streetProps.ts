@@ -78,12 +78,12 @@ export function addLampPosts(scene: THREE.Scene, ex: number, ez: number, count =
   const armGeo = new THREE.BoxGeometry(1.1, 0.07, 0.07); armGeo.translate(0.5, 5.3, 0);
   const headGeo = new THREE.BoxGeometry(0.8, 0.12, 0.32); headGeo.translate(0.9, 5.22, 0);
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x3e4a4d, roughness: 0.45, metalness: 0.6 });
-  const headMat = new THREE.MeshStandardMaterial({ color: 0xffedc4, emissive: 0xffd28a, emissiveIntensity: 0.8, roughness: 0.4 });
+  // 灯头用自发光代替 PointLight：省掉逐盏实时光，像素开销与着色器重编译都随之消失
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffd28a, emissiveIntensity: 1.8, roughness: 0.35 });
   for (let i = 0; i < count; i++) {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(poleGeo, poleMat), new THREE.Mesh(armGeo, poleMat), new THREE.Mesh(headGeo, headMat));
     g.position.set(ex + 6 + i * spacing, 0, ez + zOff); g.rotation.y = Math.PI; scene.add(g);
-    const light = new THREE.PointLight(0xffd9a4, 1.2, 9, 2); light.position.set(g.position.x - 0.9, 5.1, g.position.z); scene.add(light);
   }
 }
 
