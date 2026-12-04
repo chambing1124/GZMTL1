@@ -20,6 +20,9 @@ import { makeVilla, makeMartyrsGate, makeTianhuan, makeGuangxiao, makeXilangStee
 import { openShop } from '../ui/panels/shop';
 import { openMenu } from '../ui/panels/menu';
 import type { Shop, Station } from '../api/types';
+
+/** 让出一帧给浏览器（预载分帧用）：把一次长任务切成多段，避免掉帧 */
+const yieldFrame = () => new Promise<void>((r) => setTimeout(r, 0));
 import { LANDMARKS, STREET_PROFILES } from './stations/registry';
 import { cjcGround, cjcSample, buildChenjiaciPlaza } from './stations/cjc';
 
@@ -141,6 +144,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     for (const child of [...this.city.scene.children]) this.scene.add(child);
     this.city.scene.clear();
+    await yieldFrame();   // 城市并入后让出一帧，避免预载一次卡死主线程
     await this.loadStreetPBR();
     try {
       const kitFile = raw.level === 'ground' ? 'SM_platform_xl.glb' : 'SM_platform_underground.glb';
@@ -227,6 +231,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       }
     }
     await this.buildExitStreet(this.origin.x + 70, this.origin.z);
+    await yieldFrame();   // 街区建完后让出一帧
     this.lightStreet(this.origin.x + 70, this.origin.z);
     // solid street walls framing the exit, like the reference city
     // XMK：这两组"街墙"盒子（±20/−28、±11/−16）正好落在光孝寺院红线内，会直接杵在殿前广场上，
@@ -313,6 +318,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
         if (std.map && (std.map as THREE.CanvasTexture).isCanvasTexture) return true;
         return false;
       };
+      await yieldFrame();   // 合批前让出一帧
       const reused = dedupeMaterials(this.scene);
       const { merged, removed } = bakeStatic(this.scene, keep);
       merged.name = 'baked_scene';

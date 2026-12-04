@@ -403,6 +403,14 @@ export class Engine extends Emitter<EngineEvents> {
     }
   }
 
+  /** 切站后释放渲染列表与残留 GPU 资源（阴影贴图、骨骼贴图由各自 dispose 负责） */
+  releaseGpuCaches() {
+    this.renderer.renderLists.dispose();
+    this.renderer.shadowMap.needsUpdate = true;
+    this.lastShadowCam = null;
+    this.shadowFrame = 0;
+  }
+
   /** Dynamic resolution: drop render scale when sustained fps < 32, recover when > 55. */
   private governor(dt: number) {
     this.fpsAcc += dt;

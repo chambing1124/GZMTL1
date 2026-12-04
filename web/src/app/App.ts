@@ -359,6 +359,8 @@ export class App implements Nav {
       this.engine.setScene(next.scene);
       next.enter();
       prev?.dispose();
+      // 切站后释放渲染列表 / 阴影缓存，避免每切一次站多占显存
+      try { this.engine.releaseGpuCaches(); } catch (e) { console.warn('[app] 释放显存失败', e); }
       this.entered(h.id, h.params);
       this.engine.render();
       if (opts.blink) await this.ui.fade(0, 360);
