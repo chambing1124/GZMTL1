@@ -86,10 +86,10 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
         const gb = await host.ctx.assets.gltf('/models/dsk_yanglouB.glb');
         const yb = gb.scene.clone(true);
         const s1 = 1.0;   // 1:1 真实尺度
-        const b2x = lx + 30, b2z = ez - front - 22;   // 与 A 同一侧（临街退线外），原来 +14 把它推到了车行道上
+        const b2x = lx + 30, b2z = ez + front + 22;   // 对街（南侧退线外），与 A 隔街相望
         yb.scale.setScalar(s1);
         yb.position.set(b2x, 0.18, b2z);
-        yb.rotation.y = Math.PI;
+        yb.rotation.y = 0;   // 南侧建筑正面朝北，面向街道
         yb.traverse((o: THREE.Object3D) => {
           const m = o as THREE.Mesh;
           if (!m.isMesh) return;
