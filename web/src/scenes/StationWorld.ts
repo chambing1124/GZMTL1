@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GameScene, SceneContext, SceneParams, ProgressFn } from './types';
 import { CollisionWorld, type Seg } from '../core/Collision';
 import { disposeObject } from '../core/Assets';
+import { dedupeMaterials, bakeStatic } from '../core/bake';
 import { Character, outfitFor } from '../world/character';
 import { textBoard } from '../world/markers';
 import { L } from '../core/i18n';
@@ -64,6 +65,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private prevWalk = 1.6; private prevRun = 3.2; private prevEye = 1.6;
   private origin = new THREE.Vector3();
   private zone = 'station';
+  /** 所有程序化小方块都挂到这里，最后统一合批（减少 draw call） */
+  private staticRoot: THREE.Group | null = null;
+  private staticUnitBox: THREE.BoxGeometry | null = null;
   /** 扶梯载人状态（由 update 驱动，离开场景即失效） */
   private ride: { from: THREE.Vector3; to: THREE.Vector3; t: number; down: boolean } | null = null;
   private landmarkAt: THREE.Vector3 | null = null;
@@ -287,6 +291,28 @@ export default class StationWorld implements GameScene<'stationworld'> {
           .filter((s) => Math.abs(s.ax - h.face) < 0.01 && Math.abs(s.bx - h.face) < 0.01 && Math.abs((s.az + s.bz) / 2 - h.z) < 1.3) as Seg[];
       }
     }
+    // 全场合批：所有分站建造分支都走完后再合并（减少 draw call）
+    try {
+      const keepRe = /(train|car|board|door|psd|human|npc|guide|arrow|marker|spark|water|sky|glass|yanglou|villa)/i;
+      const keep = (o: THREE.Object3D) => {
+        if (keepRe.test(o.name || '')) return true;
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return false;
+        if ((mesh as any).isSkinnedMesh) return true;
+        const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.Material | undefined;
+        if (!mat) return true;
+        if (!/Mesh(Standard|Basic|Lambert|Phong)Material/.test(mat.type)) return true;
+        const std = mat as THREE.MeshStandardMaterial;
+        if (std.map && (std.map as THREE.CanvasTexture).isCanvasTexture) return true;
+        return false;
+      };
+      const reused = dedupeMaterials(this.scene);
+      const { merged, removed } = bakeStatic(this.scene, keep);
+      merged.name = 'baked_scene';
+      this.scene.add(merged);
+      console.warn('[station] 全场合批: 合并', removed, '个网格 →', merged.children.length, '个绘制（复用材质', reused, '）');
+    } catch (e) { console.warn('[station] 全场合批失败', e); }
+
     this.buildPeople();
     progress(1); this.state = 'ready';
   }
@@ -867,7 +893,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   private box(w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material, cast = true) {
-    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; this.scene.add(o); return o;
+    if (!this.staticRoot) { this.staticRoot = new THREE.Group(); this.staticRoot.name = 'static_root'; this.scene.add(this.staticRoot); }
+    if (!this.staticUnitBox) this.staticUnitBox = new THREE.BoxGeometry(1, 1, 1);
+    const o = new THREE.Mesh(this.staticUnitBox, m); o.scale.set(w, h, d); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; this.staticRoot.add(o); return o;
   }
 
   private buildStation() {
@@ -1712,6 +1740,20 @@ export default class StationWorld implements GameScene<'stationworld'> {
       }
     }
     this.placeLandmarkGuide();   // 必须在 landmarkAt 赋值之后
+    // 程序化方块合批：材质去重 → 按材质合并几何
+    if (this.staticRoot) {
+      try {
+        const reused = dedupeMaterials(this.staticRoot);
+        const { merged, removed } = bakeStatic(this.staticRoot, () => false);
+        this.staticRoot.add(merged);
+        console.warn('[station] 方块合批: 复用材质', reused, '合并网格', removed, '→', merged.children.length, '个绘制');
+      } catch (e) { console.warn('[station] 合批失败', e); }
+    }
+    // 静态资源去重：把参数相同的材质合成一个实例（合批的前置条件）
+    try {
+      const reused = dedupeMaterials(this.scene);
+      console.warn('[station] 材质去重复用:', reused);
+    } catch (e) { console.warn('[station] 材质去重失败', e); }
 
     if (this.station === 'TYXL') {
         // 天环广场（街区东侧扩建区）

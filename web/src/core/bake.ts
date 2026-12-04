@@ -2,6 +2,53 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
+ * 把参数完全相同的材质合并成同一个实例，返回被复用的数量。
+ * bakeStatic 是按材质合并几何的，材质不去重时合批几乎没有收益
+ * （主场景里"每个小方块 new 一个材质"会让同一块砖变成上百个材质）。
+ */
+export function dedupeMaterials(root: THREE.Object3D): number {
+  const canon = new Map<string, THREE.Material>();
+  let reused = 0;
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const out = list.map((mat) => {
+      if (!mat) return mat;
+      const key = materialKey(mat);
+      const hit = canon.get(key);
+      if (hit && hit !== mat) { reused++; return hit; }
+      if (!hit) canon.set(key, mat);
+      return mat;
+    });
+    mesh.material = Array.isArray(mesh.material) ? out : out[0];
+  });
+  return reused;
+}
+
+function materialKey(mat: THREE.Material): string {
+  const m = mat as THREE.MeshStandardMaterial;
+  const t = (x: THREE.Texture | null | undefined) => (x ? x.uuid : '');
+  return [
+    mat.type,
+    mat.name,
+    m.color ? m.color.getHexString() : '',
+    m.emissive ? m.emissive.getHexString() : '',
+    m.emissiveIntensity ?? '',
+    m.roughness ?? '',
+    m.metalness ?? '',
+    m.opacity,
+    m.transparent ? 1 : 0,
+    mat.side,
+    m.flatShading ? 1 : 0,
+    m.vertexColors ? 1 : 0,
+    mat.alphaTest,
+    mat.depthWrite ? 1 : 0,
+    t(m.map), t(m.normalMap), t(m.roughnessMap), t(m.metalnessMap), t(m.emissiveMap), t(m.aoMap),
+  ].join('|');
+}
+
+/**
  * Collapse every static mesh under `root` (including EXT_mesh_gpu_instancing InstancedMeshes) into one
  * merged mesh per material, with world transforms baked in. Blender kits arrive as hundreds of nodes;
  * after baking a station is ~1 draw call per material, which keeps integrated GPUs well above 30 fps.
