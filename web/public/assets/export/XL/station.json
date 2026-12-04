@@ -257,7 +257,62 @@
     }
   ],
   "landmarks": [],
-  "shops": [],
+  "shops": [
+    {
+      "id": "XL-S1",
+      "name": {
+        "zh": "花地手信（示例店铺）",
+        "en": "Huadi Gifts (demo shop)"
+      },
+      "category": {
+        "zh": "花卉手信",
+        "en": "Flower gifts"
+      },
+      "x": 68.12,
+      "y": -65.05,
+      "heading": 252.8,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1519715475",
+      "products": [
+        "XL-P1",
+        "XL-P2",
+        "XL-P3"
+      ]
+    },
+    {
+      "id": "XL-S2",
+      "name": {
+        "zh": "芳村茶居（示例餐厅）",
+        "en": "Fangcun Tea House (demo restaurant)"
+      },
+      "category": {
+        "zh": "粤式茶点",
+        "en": "Cantonese dim sum"
+      },
+      "x": 51.63,
+      "y": -117.88,
+      "heading": 253.1,
+      "facade": "brick",
+      "kind": "restaurant",
+      "realAddress": {
+        "zh": "示例餐厅，待商家入驻",
+        "en": "Demo restaurant, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1519715476",
+      "products": [
+        "XL-D1",
+        "XL-D2",
+        "XL-D3",
+        "XL-D4",
+        "XL-D5"
+      ]
+    }
+  ],
   "sources": [
     "https://cs.gzmtr.com/",
     "https://www.openstreetmap.org",

@@ -182,10 +182,151 @@
         },
         "colour": "#B5473A"
       }
+    },
+    {
+      "id": "TYXL-CK2",
+      "name": {
+        "zh": "天环广场",
+        "en": "Parc Central"
+      },
+      "x": 112.0,
+      "y": -39.8,
+      "radius": 8,
+      "stamp": {
+        "motif": {
+          "zh": "天环广场穹顶",
+          "en": "The Parc Central dome"
+        },
+        "colour": "#B5473A"
+      }
+    },
+    {
+      "id": "TYXL-CK3",
+      "name": {
+        "zh": "天河城",
+        "en": "Teemall"
+      },
+      "x": 147.0,
+      "y": -18.5,
+      "radius": 8,
+      "stamp": {
+        "motif": {
+          "zh": "天河城与天河路",
+          "en": "Teemall and Tianhe Road"
+        },
+        "colour": "#B5473A"
+      }
     }
   ],
   "landmarks": [],
-  "shops": [],
+  "shops": [
+    {
+      "id": "TYXL-S1",
+      "name": {
+        "zh": "天河茶室（示例餐厅）",
+        "en": "Tianhe Tea Room (demo restaurant)"
+      },
+      "category": {
+        "zh": "粤式茶点",
+        "en": "Cantonese dim sum"
+      },
+      "x": 109.49,
+      "y": -44.51,
+      "heading": 91.9,
+      "facade": "brick",
+      "kind": "restaurant",
+      "realAddress": {
+        "zh": "示例餐厅，待商家入驻",
+        "en": "Demo restaurant, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610433",
+      "products": [
+        "TYXL-D1",
+        "TYXL-D2",
+        "TYXL-D3",
+        "TYXL-D4",
+        "TYXL-D5"
+      ]
+    },
+    {
+      "id": "TYXL-S2",
+      "name": {
+        "zh": "天河手信（示例店铺）",
+        "en": "Tianhe Gifts (demo shop)"
+      },
+      "category": {
+        "zh": "城市手信",
+        "en": "City gifts"
+      },
+      "x": 79.29,
+      "y": -43.81,
+      "heading": 91.8,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610432",
+      "products": [
+        "TYXL-P1",
+        "TYXL-P2",
+        "TYXL-P3"
+      ]
+    },
+    {
+      "id": "TYXL-S3",
+      "name": {
+        "zh": "天环广场（示例商场）",
+        "en": "Parc Central (demo mall)"
+      },
+      "category": {
+        "zh": "天河商圈 · 商场",
+        "en": "Tianhe retail · mall"
+      },
+      "x": 118.77,
+      "y": -39.82,
+      "heading": 271.7,
+      "facade": "modern",
+      "kind": "mall",
+      "realAddress": {
+        "zh": "示例商场，待商家入驻",
+        "en": "Demo mall, merchants to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610434",
+      "products": [
+        "TYXL-P4",
+        "TYXL-P5",
+        "TYXL-P6"
+      ]
+    },
+    {
+      "id": "TYXL-S4",
+      "name": {
+        "zh": "天河城（示例商场）",
+        "en": "Teemall (demo mall)"
+      },
+      "category": {
+        "zh": "天河商圈 · 商场",
+        "en": "Tianhe retail · mall"
+      },
+      "x": 147.0,
+      "y": -22.5,
+      "heading": 0.0,
+      "facade": "modern",
+      "kind": "mall",
+      "realAddress": {
+        "zh": "示例商场，待商家入驻",
+        "en": "Demo mall, merchants to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610434",
+      "products": [
+        "TYXL-P7",
+        "TYXL-P8",
+        "TYXL-P9"
+      ]
+    }
+  ],
   "sources": [
     "https://cs.gzmtr.com/",
     "https://www.openstreetmap.org"

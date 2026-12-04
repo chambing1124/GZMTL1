@@ -205,12 +205,12 @@
     {
       "id": "CJC-CK1",
       "name": {
-        "zh": "陈家祠 · 头门",
-        "en": "Chen Clan Academy · main gate"
+        "zh": "陈家祠 · 聚贤堂",
+        "en": "Chen Clan Academy · Juxian Hall"
       },
-      "x": -128.0,
-      "y": 52.0,
-      "radius": 14,
+      "x": -128.7,
+      "y": 115.1,
+      "radius": 4,
       "stamp": {
         "motif": {
           "zh": "书院屋脊",
@@ -261,6 +261,34 @@
         "CJC-P1",
         "CJC-P2",
         "CJC-P3"
+      ]
+    },
+    {
+      "id": "CJC-S2",
+      "name": {
+        "zh": "西关茶楼（示例餐厅）",
+        "en": "Xiguan Teahouse (demo restaurant)"
+      },
+      "category": {
+        "zh": "粤式茶点",
+        "en": "Cantonese dim sum"
+      },
+      "x": -91.5,
+      "y": -61.6,
+      "heading": 358.3,
+      "facade": "brick",
+      "kind": "restaurant",
+      "realAddress": {
+        "zh": "示例餐厅，待商家入驻",
+        "en": "Demo restaurant, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1489027273",
+      "products": [
+        "CJC-D1",
+        "CJC-D2",
+        "CJC-D3",
+        "CJC-D4",
+        "CJC-D5"
       ]
     }
   ],

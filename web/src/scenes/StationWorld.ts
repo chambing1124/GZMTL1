@@ -21,6 +21,7 @@ import { openShop } from '../ui/panels/shop';
 import { openMenu } from '../ui/panels/menu';
 import type { Shop, Station } from '../api/types';
 import { LANDMARKS, STREET_PROFILES } from './stations/registry';
+import { cjcGround, cjcSample } from './stations/cjc';
 
 
 
@@ -614,30 +615,17 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.landmarkAt = new THREE.Vector3(sx, 0.18, sz + 38);
   }
 
-  /** The 1:1 compound is not flat: courtyards ~0.2, hall terraces 0.63, hall floors ~1.1.
-   *  Sample lazily: one downward ray per 1.5 m cell, cached, so loading costs nothing. */
+  /** 陈家祠地面采样（实现在 stations/cjc.ts） */
   private cjcGround(px: number, pz: number): number | null {
-    const sx = this.cjcSite.x, sz = this.cjcSite.y, cell = 1.5;
-    if (Math.abs(px - sx) > 32 || pz > this.cjcPlane + 10 || pz < sz - 44) return null;
-    const fx = (px - (sx - 32)) / cell, fz = (pz - (sz - 44)) / cell;
-    const ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz;
-    const at = (i: number, j: number) => this.cjcSample(i, j);
-    const a = at(ix, iz), b = at(ix + 1, iz), c = at(ix, iz + 1), d = at(ix + 1, iz + 1);
-    return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
+    return cjcGround(this.cjcCtx(), px, pz);
   }
 
   private cjcSample(ix: number, iz: number): number {
-    const key = ix * 1000 + iz;
-    const hitY = this.cjcCache.get(key);
-    if (hitY !== undefined) return Number.isNaN(hitY) ? 0.2 : hitY;
-    const cell = 1.5;
-    const x = this.cjcSite.x - 32 + ix * cell, z = this.cjcSite.y - 44 + iz * cell;
-    const origin = new THREE.Vector3(x, 2.6, z), down = new THREE.Vector3(0, -1, 0);
-    this.cjcRay.set(origin, down); this.cjcRay.far = 2.5;
-    const hit = this.cjcRay.intersectObjects(this.cjcMeshes, false)[0];
-    const y = hit ? hit.point.y : NaN;
-    this.cjcCache.set(key, y);
-    return Number.isNaN(y) ? 0.2 : y;
+    return cjcSample(this.cjcCtx(), ix, iz);
+  }
+
+  private cjcCtx() {
+    return { site: this.cjcSite, plane: this.cjcPlane, cache: this.cjcCache, ray: this.cjcRay, meshes: this.cjcMeshes };
   }
 
   private async buildXilangPlaza(ex: number, ez: number) {

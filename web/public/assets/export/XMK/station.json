@@ -141,10 +141,108 @@
         },
         "colour": "#B5473A"
       }
+    },
+    {
+      "id": "XMK-CK2",
+      "name": {
+        "zh": "光孝寺 · 山门",
+        "en": "Guangxiao Temple · gate"
+      },
+      "x": 35.5,
+      "y": 47.0,
+      "radius": 8,
+      "stamp": {
+        "motif": {
+          "zh": "光孝寺大殿与菩提树",
+          "en": "Guangxiao hall and bodhi tree"
+        },
+        "colour": "#B5473A"
+      }
     }
   ],
   "landmarks": [],
-  "shops": [],
+  "shops": [
+    {
+      "id": "XMK-S1",
+      "name": {
+        "zh": "光孝素斋（示例餐厅）",
+        "en": "Guangxiao Vegetarian (demo restaurant)"
+      },
+      "category": {
+        "zh": "素菜",
+        "en": "Vegetarian"
+      },
+      "x": 21.97,
+      "y": 60.82,
+      "heading": 282.9,
+      "facade": "brick",
+      "kind": "restaurant",
+      "realAddress": {
+        "zh": "示例餐厅，待商家入驻",
+        "en": "Demo restaurant, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1466372710",
+      "products": [
+        "XMK-D1",
+        "XMK-D2",
+        "XMK-D3",
+        "XMK-D4",
+        "XMK-D5"
+      ]
+    },
+    {
+      "id": "XMK-S2",
+      "name": {
+        "zh": "骑楼手信（示例店铺）",
+        "en": "Arcade Gifts (demo shop)"
+      },
+      "category": {
+        "zh": "西关手信",
+        "en": "Xiguan gifts"
+      },
+      "x": -5.7,
+      "y": 12.7,
+      "heading": 180.0,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/299232408",
+      "products": [
+        "XMK-P1",
+        "XMK-P2",
+        "XMK-P3"
+      ]
+    },
+    {
+      "id": "XMK-S3",
+      "name": {
+        "zh": "光孝寺（示例寺院）",
+        "en": "Guangxiao Temple (demo temple)"
+      },
+      "category": {
+        "zh": "千年古刹",
+        "en": "A thousand-year temple"
+      },
+      "x": 40.0,
+      "y": 47.0,
+      "heading": 270.0,
+      "facade": "lingnan",
+      "kind": "temple",
+      "realAddress": {
+        "zh": "示例寺院，待寺院授权",
+        "en": "Demo temple, permission pending"
+      },
+      "source": "https://www.openstreetmap.org/relation/1234567",
+      "products": [
+        "XMK-P4",
+        "XMK-P5",
+        "XMK-P6"
+      ]
+    }
+  ],
   "sources": [
     "https://cs.gzmtr.com/",
     "https://www.openstreetmap.org"
