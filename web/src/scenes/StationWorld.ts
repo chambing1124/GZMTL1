@@ -26,12 +26,13 @@ const yieldFrame = () => new Promise<void>((r) => setTimeout(r, 0));
 import { LANDMARKS, STREET_PROFILES } from './stations/registry';
 import { cjcGround, cjcSample, buildChenjiaciPlaza } from './stations/cjc';
 import { buildXilangPlaza } from './stations/xl';
+import { buildDongshanVillas, YL_LINES } from './stations/dsk';
 
 
 
 /** CJC StationWorld: real OSM city + one ground-level station hall in the same Scene. */
 export default class StationWorld implements GameScene<'stationworld'> {
-  private station = 'CJC';
+  station = 'CJC';
   private deckY = -8.6;
   private groundStation = false;
   private arriveInCar = false;
@@ -1079,158 +1080,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.landmarkAt = new THREE.Vector3(lx, 0.18, ez - front + 2.6);
 
     // 东山洋楼 A：独立一栋（含内厅与楼梯），放在地标东侧
-    if (this.station === 'DSK') {
-      try {
-        const g = await this.ctx.assets.gltf('/models/dsk_yanglouA.glb');
-        const yl = g.scene.clone(true);
-        const s0 = 1.0;   // 1:1 真实尺度
-        const bx = lx + 30, bz = ez - front - 8;
-        yl.scale.setScalar(s0);
-        yl.position.set(bx, 0.18, bz);
-        yl.rotation.y = Math.PI;   // glTF 里正面朝 +Z，转过来面向街道
-        yl.traverse((o) => {
-          const m = o as THREE.Mesh;
-          if (!m.isMesh) return;
-          m.castShadow = true; m.receiveShadow = true;
-          for (const raw of (Array.isArray(m.material) ? m.material : [m.material])) {
-            const mat = raw as THREE.MeshStandardMaterial;
-            if (!mat || mat.userData.__yl) continue;
-            mat.userData.__yl = true;
-            if (mat.color) mat.color.multiplyScalar(0.72);
-            mat.envMapIntensity = 0.45;
-            mat.roughness = Math.max(mat.roughness ?? 0.9, 0.9);
-            mat.needsUpdate = true;
-          }
-        });
-        this.scene.add(yl);
-        (this as any).yanglouA = {
-          x: bx, z: bz,
-          hw: 6.2 * s0, hd: 5.2 * s0,
-          floors: [0.18 + 4.6 * s0, 0.18 + 8.0 * s0],
-          stair: { x0: bx + 2.8 * s0, x1: bx + 6.2 * s0, z0: bz + 1.2 * s0, z1: bz - 4.6 * s0, top: 0.18 + 4.6 * s0 },
-        };
-        // 外壳碰撞（前墙留门洞）
-        const hw = 7.2 * s0, hd = 6.0 * s0;
-        this.collision.addSegment(bx - hw, bz - hd, bx - 1.2 * s0, bz - hd);
-        this.collision.addSegment(bx + 1.2 * s0, bz - hd, bx + hw, bz - hd);
-        this.collision.addSegment(bx - hw, bz - hd, bx - hw, bz + hd);
-        this.collision.addSegment(bx + hw, bz - hd, bx + hw, bz + hd);
-        this.collision.addSegment(bx - hw, bz + hd, bx + hw, bz + hd);   // 后墙整段
-        // 室内灯
-        const lamp = new THREE.PointLight(0xfff2dc, 120, 26, 1.3);
-        lamp.position.set(bx, 0.18 + 2.4, bz);
-        lamp.castShadow = false;
-        this.scene.add(lamp);
-      } catch (e) { console.warn('[yanglouA]', e); }
-
-      // 洋楼 B：同套做法（2 层 + 直跑楼梯）
-      try {
-        const gb = await this.ctx.assets.gltf('/models/dsk_yanglouB.glb');
-        const yb = gb.scene.clone(true);
-        const s1 = 1.0;   // 1:1 真实尺度
-        const b2x = lx + 30, b2z = ez - front + 14;
-        yb.scale.setScalar(s1);
-        yb.position.set(b2x, 0.18, b2z);
-        yb.rotation.y = Math.PI;
-        yb.traverse((o) => {
-          const m = o as THREE.Mesh;
-          if (!m.isMesh) return;
-          m.castShadow = true; m.receiveShadow = true;
-          for (const raw of (Array.isArray(m.material) ? m.material : [m.material])) {
-            const mat = raw as THREE.MeshStandardMaterial;
-            if (!mat || mat.userData.__yl) continue;
-            mat.userData.__yl = true;
-            if (mat.color) mat.color.multiplyScalar(0.74);
-            mat.envMapIntensity = 0.45;
-            mat.roughness = Math.max(mat.roughness ?? 0.9, 0.9);
-            mat.needsUpdate = true;
-          }
-        });
-        this.scene.add(yb);
-        (this as any).yanglouB = {
-          x: b2x, z: b2z,
-          hw: 9.0 * s1, hd: 5.5 * s1,
-          floors: [0.18 + 3.8 * s1, 0.18 + 7.4 * s1, 0.18 + 10.8 * s1],
-          stair: { x0: b2x + 4.8 * s1, x1: b2x + 7.0 * s1, z0: b2z + 3.6 * s1, z1: b2z - 4.8 * s1, top: 0.18 + 3.8 * s1 },
-          stair2: { x0: b2x + 1.3 * s1, x1: b2x + 3.5 * s1, z0: b2z + 3.6 * s1, z1: b2z - 4.8 * s1, base: 0.18 + 3.8 * s1, top: 0.18 + 7.4 * s1 },
-        };
-        const lamp = new THREE.PointLight(0xfff2dc, 120, 26, 1.3);
-        lamp.position.set(b2x, 0.18 + 2.2, b2z);
-        this.scene.add(lamp);
-
-        // 导览：两栋楼的讲解点
-        const ayA = (this as any).yanglouA as { x: number; z: number } | undefined;
-        this.ctx.interactor.add({
-          id: 'yl-a', kind: 'generic',
-          position: new THREE.Vector3(ayA ? ayA.x : b2x, 0.9, (ayA ? ayA.z : b2z) + 8.5),
-          radius: 4.5, needsFacing: false,
-          label: () => 'E 听讲解 · 东山洋楼 A',
-          onActivate: () => {
-            const L = StationWorld.YL_LINES.A;
-            const i = ((this as any).ylLineA ?? -1) + 1;
-            (this as any).ylLineA = i;
-            const n = this.markYlSeen('A');
-            this.ctx.ui.toast(L[i % L.length], 'ok', 5200);
-            this.ctx.ui.toast('已参观洋楼 ' + n + '/2', 'info', 2400);
-          },
-        });
-        // 讲解 NPC（人形）：A 楼门前
-        try {
-          const npcA = new Character(outfitFor('tourist', 731), 7);
-          const ax = ayA ? ayA.x : b2x, az = ayA ? ayA.z : b2z;
-          npcA.position.set(ax - 2.8, 0.18, az - 9.6);
-          npcA.rotation.y = 0.3;
-          npcA.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-          this.scene.add(npcA);
-        } catch (e) { console.warn('[yl-npcA]', e); }
-
-        this.ctx.interactor.add({
-          id: 'yl-b', kind: 'generic',
-          position: new THREE.Vector3(b2x, 0.9, b2z + 8.5),
-          radius: 4.5, needsFacing: false,
-          label: () => 'E 听讲解 · 东山洋楼 B',
-          onActivate: () => {
-            const L = StationWorld.YL_LINES.B;
-            const i = ((this as any).ylLineB ?? -1) + 1;
-            (this as any).ylLineB = i;
-            const n = this.markYlSeen('B');
-            this.ctx.ui.toast(L[i % L.length], 'ok', 5200);
-            this.ctx.ui.toast('已参观洋楼 ' + n + '/2', 'info', 2400);
-          },
-        });
-
-        // 讲解 NPC（人形）：B 楼门前
-        try {
-          const npcB = new Character(outfitFor('tourist', 977), 7);
-          npcB.position.set(b2x + 2.8, 0.18, b2z + 9.6);
-          npcB.rotation.y = -0.3;
-          npcB.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-          this.scene.add(npcB);
-        } catch (e) { console.warn('[yl-npcB]', e); }
-        // 外壳碰撞（前墙留门洞）
-        const hwB = 9.0 * s1, hdB = 5.5 * s1;
-        this.collision.addSegment(b2x - hwB, b2z - hdB, b2x - 1.35 * s1, b2z - hdB);
-        this.collision.addSegment(b2x + 1.35 * s1, b2z - hdB, b2x + hwB, b2z - hdB);
-        this.collision.addSegment(b2x - hwB, b2z - hdB, b2x - hwB, b2z + hdB);
-        this.collision.addSegment(b2x + hwB, b2z - hdB, b2x + hwB, b2z + hdB);
-        this.collision.addSegment(b2x - hwB, b2z + hdB, b2x + hwB, b2z + hdB);   // 后墙整段
-        this.collision.addSegment(b2x + 4.7 * s1, b2z + 3.55 * s1, b2x + 7.0 * s1, b2z + 3.55 * s1);
-      } catch (e) { console.warn('[yanglouB]', e); }
-
-      // 老地标的蓝玻璃压透明（它挡住新楼门洞视线）
-      this.scene.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (!m.isMesh || !m.name.includes('glass')) return;
-        for (const raw of (Array.isArray(m.material) ? m.material : [m.material])) {
-          const mat = raw as THREE.MeshStandardMaterial;
-          if (!mat || !mat.color || mat.color.b <= mat.color.r + 0.05) continue;
-          mat.transparent = true;
-          mat.opacity = 0.32;
-          mat.depthWrite = false;
-          mat.needsUpdate = true;
-        }
-      });
-    }
+    if (this.station === 'DSK') await buildDongshanVillas(this, lx, ez, front);
     // 地标通道：按 landmarkAt 的实际方位铺人行道（六站通用）
     if (this.landmarkAt) {
       const walkM = new THREE.MeshStandardMaterial({ color: 0xbfbab1, roughness: 0.93 });
@@ -2321,7 +2171,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   /** 记录已参观的洋楼（localStorage 持久化），返回已参观数量 */
-  private markYlSeen(key: 'A' | 'B'): number {
+  markYlSeen(key: 'A' | 'B'): number {
     let set: Set<string>;
     try {
       const raw = localStorage.getItem('gzl1.yl.seen');
@@ -2333,18 +2183,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   /** 东山洋楼 A/B 的讲解词（按 E 轮换） */
-  static YL_LINES = {
-    A: [
-      '东山洋楼 A｜1920 年代华侨住宅：底层白灰泥粗石砌基座，上两层红砖墩柱廊，阳台铁艺栏杆出挑。',
-      '柱廊用两根白色爱奥尼柱贯通二三层，凹廊退进 1.2 米，是为广州湿热气候遮阳通风的做法。',
-      '三层均开放：一层门厅、二层展厅、三层眺望街景；楼梯在建筑后部。',
-    ],
-    B: [
-      '东山洋楼 B｜红砖清水墙，两个半圆凸窗从地面直升到女儿墙，是这批住宅里最讲究的采光处理。',
-      '入口上方的波浪形雨篷用曲线放样做出中间下凹、两端上翘，是 1930 年代装饰艺术影响的痕迹。',
-      '一至三层可经两跑楼梯登临，二层可俯瞰整条街的红砖立面。',
-    ],
-  };
+  static YL_LINES = YL_LINES;
 
   /** 各地标的历史讲解词（讲解员 NPC 用） */
   private static readonly GUIDE_LINES: Record<string, string[]> = {
