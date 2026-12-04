@@ -10,8 +10,8 @@
       },
       "scene": "platform",
       "shopId": null,
-      "x": 0.0,
-      "y": 0.0,
+      "x": 0,
+      "y": 0,
       "heading": 0,
       "anchor": "NPC_Staff_01",
       "dialog": {
@@ -142,7 +142,7 @@
       "scene": "shop",
       "shopId": "DSK-S1",
       "x": -2.3,
-      "y": 5.0,
+      "y": 5,
       "heading": 180,
       "dialog": {
         "start": "greet",
@@ -290,6 +290,80 @@
                 },
                 "next": null,
                 "action": "open_menu"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "DSK-S2-W",
+      "role": "waiter",
+      "name": {
+        "zh": "茶室侍应",
+        "en": "Teahouse waiter"
+      },
+      "scene": "shop",
+      "shopId": "DSK-S2",
+      "x": -1.8,
+      "y": 3.6,
+      "heading": 200,
+      "dialog": {
+        "start": "greet",
+        "nodes": {
+          "greet": {
+            "text": {
+              "zh": "随便坐！想食咩直接落单，我帮你传菜。",
+              "en": "Sit anywhere! Order whenever you are ready and I will bring it over."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看菜单点菜",
+                  "en": "See the menu and order"
+                },
+                "next": null,
+                "action": "open_menu"
+              },
+              {
+                "label": {
+                  "zh": "有咩推荐？",
+                  "en": "What do you recommend?"
+                },
+                "next": "pick",
+                "action": null
+              },
+              {
+                "label": {
+                  "zh": "好的，谢谢",
+                  "en": "Thanks"
+                },
+                "next": null,
+                "action": "close"
+              }
+            ]
+          },
+          "pick": {
+            "text": {
+              "zh": "今日烧鹅同虾饺最好卖，饮茶必点。",
+              "en": "The roast goose and shrimp dumplings are today's best sellers."
+            },
+            "options": [
+              {
+                "label": {
+                  "zh": "看菜单",
+                  "en": "Show the menu"
+                },
+                "next": null,
+                "action": "open_menu"
+              },
+              {
+                "label": {
+                  "zh": "好的",
+                  "en": "Okay"
+                },
+                "next": null,
+                "action": "close"
               }
             ]
           }
