@@ -42,7 +42,7 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
         const g = await host.ctx.assets.gltf('/models/dsk_yanglouA.glb');
         const yl = g.scene.clone(true);
         const s0 = 1.0;   // 1:1 真实尺度
-        const bx = lx + 30, bz = ez - front - 8;
+        const bx = lx + 30, bz = ez - front - 6;      // 临街退线外，正面朝街
         yl.scale.setScalar(s0);
         yl.position.set(bx, 0.18, bz);
         yl.rotation.y = Math.PI;   // glTF 里正面朝 +Z，转过来面向街道
@@ -86,7 +86,7 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
         const gb = await host.ctx.assets.gltf('/models/dsk_yanglouB.glb');
         const yb = gb.scene.clone(true);
         const s1 = 1.0;   // 1:1 真实尺度
-        const b2x = lx + 30, b2z = ez - front + 14;
+        const b2x = lx + 30, b2z = ez - front - 22;   // 与 A 同一侧（临街退线外），原来 +14 把它推到了车行道上
         yb.scale.setScalar(s1);
         yb.position.set(b2x, 0.18, b2z);
         yb.rotation.y = Math.PI;
