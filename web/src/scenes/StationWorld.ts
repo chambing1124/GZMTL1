@@ -875,14 +875,19 @@ export default class StationWorld implements GameScene<'stationworld'> {
     for (const side of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
         if (side === -1) continue;
-        const bx = ex + 9 + i * pf.bay, bz = ez + side * front;
+        const bx = ex + 9 + i * pf.bay;
         const store = ['陈记凉茶', '西关百货', '广府糖水', '老街五金', '同福茶楼'][i % 5];
         const block = buildStationBlock({ ...pack, store, storeSub: store + ' · 老铺' }, { map: this.streetMaps.facadeMap, rough: this.streetMaps.facadeRough });
-        block.position.set(bx, 0, bz);
         block.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2;
         block.scale.y = 0.88 + (i % 3) * 0.1;
+        // 按实际包围盒把整排骑楼推到退线外：原来只用 front 定位，楼身一半压在人行道/车行道上
+        block.updateMatrixWorld(true);
+        const bbB = new THREE.Box3().setFromObject(block);
+        const halfZ = (bbB.max.z - bbB.min.z) / 2;
+        const bz = ez + side * (front + halfZ + 0.8);
+        block.position.set(bx, 0, bz);
         this.scene.add(block);
-        this.collision.addBox(bx, bz, 10, 7);
+        this.collision.addBox(bx, bz, 10, halfZ * 2 + 1);
       }
     }
     const spec = LANDMARKS[this.station] ?? LANDMARKS.CJC;
