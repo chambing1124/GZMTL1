@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { assetUrl } from '../core/Assets';
 import type { Look } from '../core/Engine';
 import { DUSK_SUN, sunDirection } from './sky';
 
@@ -99,7 +100,7 @@ export function loadDuskEnv(renderer: THREE.WebGLRenderer): Promise<THREE.Textur
   }
   loading = new Promise<THREE.Texture>((resolve, reject) => {
     new HDRLoader().setDataType(THREE.HalfFloatType).load(
-      DUSK_HDR,
+      assetUrl(DUSK_HDR),
       (hdr) => {
         prepareHdr(hdr);
         const pmrem = new THREE.PMREMGenerator(renderer);

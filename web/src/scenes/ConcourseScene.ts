@@ -58,6 +58,9 @@ interface ExitSlot {
  * coming in, the way down to the trains (feedback items 9 and 12).
  */
 export class ConcourseScene implements GameScene<'concourse'> {
+  /** 扶梯载人状态（由 update 驱动） */
+  private ride: { from: THREE.Vector3; to: THREE.Vector3; t: number; down: boolean } | null = null;
+
   get collisionWorld() { return this.collision; }
   /** Interactions built by the concourse, for the single-scene Xilang merge. */
   get interactables() { return this.items; }
@@ -696,23 +699,15 @@ export class ConcourseScene implements GameScene<'concourse'> {
     // 扶梯乘车交互：站厅(0) ↔ 下层(−RISE)，3.2 秒沿斜坡走完
     {
       const ride = (down: boolean) => {
-        const from = player.position.clone();
-        const to = down
-          ? new THREE.Vector3(ESC.x0 + 1.4, -RISE, from.z * 0.2)
-          : new THREE.Vector3(VOID.x1 + 1.6, 0, from.z * 0.2);
-        const t0 = performance.now();
-        const step = () => {
-          const k = Math.min(1, (performance.now() - t0) / 3200);
-          const e = k * k * (3 - 2 * k);
-          player.position.set(
-            from.x + (to.x - from.x) * e,
-            from.y + (to.y - from.y) * e,
-            from.z + (to.z - from.z) * e,
-          );
-          if (k < 1) requestAnimationFrame(step);
-          else ui.toast(down ? '已到下层站台' : '已到站厅', 'info', 1500);
+        if (this.ride) return;                       // 已在乘梯中：忽略重复触发
+        this.ride = {
+          from: this.ctx.player.position.clone(),
+          to: down
+            ? new THREE.Vector3(ESC.x0 + 1.4, -RISE, this.ctx.player.position.z * 0.2)
+            : new THREE.Vector3(VOID.x1 + 1.6, 0, this.ctx.player.position.z * 0.2),
+          t: 0,
+          down,
         };
-        requestAnimationFrame(step);
         ui.toast(down ? '扶梯下行中…' : '扶梯上行中…', 'info', 1500);
       };
       this.items.push({
@@ -759,6 +754,17 @@ export class ConcourseScene implements GameScene<'concourse'> {
   }
 
   update(dt: number, time: number) {
+    // 扶梯载人推进（并入主循环）
+    if (this.ride) {
+      this.ride.t += dt / 3.2;
+      const k = Math.min(1, this.ride.t);
+      const e = k * k * (3 - 2 * k);
+      this.ctx.player.position.lerpVectors(this.ride.from, this.ride.to, e);
+      if (k >= 1) {
+        this.ctx.ui.toast(this.ride.down ? '已到下层站台' : '已到站厅', 'info', 1500);
+        this.ride = null;
+      }
+    }
     const { player, engine } = this.ctx;
     const band = bandAt(player.position.x, player.position.z);
     const onFlight = !!band && player.position.x < ESC.x1 && player.position.x > VOID.x0;

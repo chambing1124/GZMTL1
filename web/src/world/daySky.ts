@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Sky as SkyMesh } from 'three/addons/objects/Sky.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { assetUrl } from '../core/Assets';
 import type { Look } from '../core/Engine';
 import { sunDirection } from './sky';
 
@@ -61,7 +62,7 @@ export function loadDayEnv(renderer: THREE.WebGLRenderer): Promise<THREE.Texture
   if (dayLoading) return dayLoading;
   dayLoading = new Promise<THREE.Texture>((resolve, reject) => {
     new HDRLoader().setDataType(THREE.HalfFloatType).load(
-      DAY_HDR,
+      assetUrl(DAY_HDR),
       (hdr) => {
         const pmrem = new THREE.PMREMGenerator(renderer);
         dayEnv = pmrem.fromEquirectangular(hdr).texture;

@@ -1,3 +1,4 @@
+import { detectQuality, type Quality as DetectedQuality } from '../core/quality';
 import { Emitter } from '../core/events';
 import type { Lang } from '../core/i18n';
 import type { Quality } from '../core/Engine';
@@ -27,8 +28,9 @@ const LS_LOCATION = 'gzl1.location';
 
 function defaultSettings(): Settings {
   const zh = (navigator.language || 'zh').toLowerCase().startsWith('zh');
-  const weak = (navigator.hardwareConcurrency || 4) <= 4 || matchMedia('(pointer: coarse)').matches;
-  return { lang: zh ? 'zh' : 'en', quality: weak ? 'low' : 'medium', sensitivity: 2.2, invertY: false, headBob: true, cityLook: 'auto' };
+  // 核显/软件渲染由 GPU 检测决定，避免默认值覆盖引擎的检测结果
+  const detected = detectQuality();
+  return { lang: zh ? 'zh' : 'en', quality: detected, sensitivity: 2.2, invertY: false, headBob: true, cityLook: 'auto' };
 }
 
 export class Store extends Emitter<{ settings: Settings; location: Location | null }> {

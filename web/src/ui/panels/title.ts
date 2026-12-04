@@ -1,4 +1,5 @@
 import { h, lineBadge } from '../dom';
+import { assetUrl } from '../../core/Assets';
 import { i18n, t } from '../../core/i18n';
 import type { UI } from '../UI';
 import type { LineInfo } from '../../api/types';
@@ -12,7 +13,7 @@ const LEDE = {
 export function openTitle(ui: UI, o: { line: LineInfo; hasContinue: boolean; onStart: () => void; onContinue: () => void }) {
   const handle = ui.modal(
     (close) => {
-      const bg = h('div.title-bg', { style: { backgroundImage: "url('/assets/renders/title.jpg')" } });
+      const bg = h('div.title-bg', { style: { backgroundImage: `url('${assetUrl('/assets/renders/title.jpg')}')` } });
       const langBtn = (l: 'zh' | 'en', label: string) =>
         h(`button${i18n.lang === l ? '.on' : ''}`, { type: 'button', onclick: () => ui.store.update({ lang: l }) }, label);
       return h(

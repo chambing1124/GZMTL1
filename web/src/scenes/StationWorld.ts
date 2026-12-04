@@ -64,6 +64,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private prevWalk = 1.6; private prevRun = 3.2; private prevEye = 1.6;
   private origin = new THREE.Vector3();
   private zone = 'station';
+  /** 扶梯载人状态（由 update 驱动，离开场景即失效） */
+  private ride: { from: THREE.Vector3; to: THREE.Vector3; t: number; down: boolean } | null = null;
   private landmarkAt: THREE.Vector3 | null = null;
   private landmarkSpec: { name: string; info: string } | null = null;
   private stData: Station | null = null;
@@ -3047,24 +3049,15 @@ export default class StationWorld implements GameScene<'stationworld'> {
     // 扶梯：上行 / 下行两个独立交互点（不再用"切换方向"，避免只看到上行）
     {
       const ride = (down: boolean) => {
-        const from = this.ctx.player.position.clone();
-        const to = down
-          ? new THREE.Vector3(this.origin.x - 20, this.deckY, this.origin.z)
-          : new THREE.Vector3(this.origin.x + 22, 0.45, this.origin.z);
-        const t0 = performance.now();
-        const step = () => {
-          const k = Math.min(1, (performance.now() - t0) / 3000);
-          const e = k * k * (3 - 2 * k);
-          this.ctx.player.position.lerpVectors(from, to, e);
-          if (k < 1) requestAnimationFrame(step);
-          else {
-            this.zone = down ? 'station' : 'street';
-            this.ctx.ui.setLocation({ zh: this.stationName.zh + '站', en: this.stationName.en + ' · station world' },
-              down ? { zh: '地下站台', en: 'Platform' } : { zh: '真实街区', en: 'Real street' });
-            this.ctx.ui.toast(down ? '已到站台层' : '已到站厅', 'info', 1600);
-          }
+        if (this.ride) return;                       // 已在乘梯中：忽略重复触发
+        this.ride = {
+          from: this.ctx.player.position.clone(),
+          to: down
+            ? new THREE.Vector3(this.origin.x - 20, this.deckY, this.origin.z)
+            : new THREE.Vector3(this.origin.x + 22, 0.45, this.origin.z),
+          t: 0,
+          down,
         };
-        requestAnimationFrame(step);
         this.ctx.ui.toast(down ? '扶梯下行中…' : '扶梯上行中…', 'info', 1600);
       };
       this.ctx.interactor.add({
@@ -3219,6 +3212,20 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private boundaryCool = 0;
 
   update(dt: number, time: number) {
+    // 扶梯载人推进（并入主循环，避免独立 rAF 泄漏）
+    if (this.ride) {
+      this.ride.t += dt / 3;
+      const k = Math.min(1, this.ride.t);
+      const e = k * k * (3 - 2 * k);
+      this.ctx.player.position.lerpVectors(this.ride.from, this.ride.to, e);
+      if (k >= 1) {
+        this.zone = this.ride.down ? 'station' : 'street';
+        this.ctx.ui.setLocation({ zh: this.stationName.zh + '站', en: this.stationName.en + ' · station world' },
+          this.ride.down ? { zh: '地下站台', en: 'Platform' } : { zh: '真实街区', en: 'Real street' });
+        this.ctx.ui.toast(this.ride.down ? '已到站台层' : '已到站厅', 'info', 1600);
+        this.ride = null;
+      }
+    }
     // 软边界：走到 240m 外提示「前方街区未开放」，并缓慢回推，不再硬撞
     if (this.zone === 'street' && !this.departing) {
       const px = this.ctx.player.position.x, pz = this.ctx.player.position.z;

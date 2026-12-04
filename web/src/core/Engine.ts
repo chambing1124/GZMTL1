@@ -8,7 +8,8 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { Emitter } from './events';
 import { LiteBloomPass } from './bloom';
 
-export type Quality = 'low' | 'medium' | 'high';
+import { detectQuality, type Quality } from './quality';
+export type { Quality };
 
 interface QualityPreset {
   maxPixelRatio: number;
@@ -152,21 +153,7 @@ export class Engine extends Emitter<EngineEvents> {
   readonly renderer: THREE.WebGLRenderer;
   readonly camera: THREE.PerspectiveCamera;
   scene: THREE.Scene = new THREE.Scene();
-  quality: Quality = (() => {
-    try {
-      const c = document.createElement('canvas');
-      const gl = c.getContext('webgl') as WebGLRenderingContext | null;
-      if (!gl) return 'low' as Quality;
-      const d = gl.getExtension('WEBGL_debug_renderer_info');
-      const s = d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER) ?? '');
-      const lose = gl.getExtension('WEBGL_lose_context');
-      if (lose) lose.loseContext();
-      // 核显 / 软件渲染 → 直接低画质（关阴影、0.85 像素比、关后处理）
-      return (/Intel|UHD|Iris|Radeon\(TM\)|Mali|Adreno|PowerVR|SwiftShader|Software/i.test(s) ? 'low' : 'medium') as Quality;
-    } catch {
-      return 'medium' as Quality;
-    }
-  })();
+  quality: Quality = detectQuality();
   /** Multiplier on the preset pixel ratio, driven by the dynamic-resolution governor. */
   dynamicScale = 1;
   onUpdate: (dt: number, t: number) => void = () => {};
