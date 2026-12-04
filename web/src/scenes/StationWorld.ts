@@ -364,7 +364,15 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const ex = o.x + 70;
       if (m.geometry?.type === 'SphereGeometry') return;
       if (b.max.y > 2 && b.max.x > ex - 8 && b.min.x < ex + 34 && b.max.z > o.z - 9 && b.min.z < o.z + 9) { m.visible = false; return; }
-      if (size.x > 60 || size.z > 60) return;
+      // 只保留真正的地面/路面合并网格；以前按"XZ 尺寸 > 60 就跳过"会让大栋临街建筑留在马路上
+      if (size.y < 2.5) return;
+      if (size.x > 260 || size.z > 260) return;
+      // 与街道走廊（路面 + 人行道 + 退线）相交的建筑一律隐藏
+      {
+        const pf2 = STREET_PROFILES[this.station] ?? STREET_PROFILES.CJC;
+        const band = pf2.road / 2 + pf2.walk + pf2.setback + 1.0;
+        if (b.min.z < o.z + band && b.max.z > o.z - band && b.max.x > this.origin.x - 40) { m.visible = false; return; }
+      }
       // clear everything inside the station footprint; keep the big merged ground/road meshes
       const inExitStreet = (c.x > exitX + 1 && c.x < exitX + 48 && Math.abs(c.z - o.z) < 10) || (c.x > streetX + 1 && c.x < streetX + 48 && Math.abs(c.z - o.z) < 10);
       const inConcourse = c.x > o.x - 8 && c.x < o.x + 72 && Math.abs(c.z - o.z) < 16;
