@@ -8,20 +8,23 @@ import type { CollisionWorld, Seg } from '../../core/Collision';
  * 这里就是"CjcHost 接口"：把原来隐式的 this 依赖显式化，后续每站按同样方式迁移。
  */
 export interface CjcHost {
-  scene: THREE.Scene;
-  collision: CollisionWorld;
-  ctx: SceneContext;
-  landmarkAt: THREE.Vector3 | null;
-  cjcSite: THREE.Vector2;
-  cjcPlane: number;
-  cjcGate: THREE.Vector3;
-  cjcDoorZ: number;
-  cjcDoors: { pivot: THREE.Group; dir: number }[];
-  cjcDoorSegs: Seg[];
-  cjcSideHalls: { leaves: THREE.Group[]; segs: Seg[]; x: number; z: number; face: number }[];
-  cjcMeshes: THREE.Mesh[];
-  cjcGround(px: number, pz: number): number | null;
+  readonly scene: THREE.Scene;
+  readonly collision: CollisionWorld;
+  readonly ctx: SceneContext;
+
   box(w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material, cast?: boolean): THREE.Mesh;
+  cjcGround(px: number, pz: number): number | null;
+
+  /** 记录参与地面采样的宗祠网格 */
+  addCjcMesh(m: THREE.Mesh): void;
+  /** 侧厅（含门扇与碰撞段） */
+  addSideHall(h: { leaves: THREE.Group[]; segs: Seg[]; x: number; z: number; face: number }): void;
+  /** 场地中心 + 牌坊位置 */
+  setCjcSite(sx: number, sz: number, gateZ: number, doorZ: number): void;
+  /** 门扇与门洞碰撞段 */
+  addCjcDoor(d: { pivot: THREE.Group; dir: number }, seg: Seg): void;
+  /** 地标交互点位置 */
+  setLandmark(x: number, y: number, z: number): void;
 }
 
 
@@ -98,7 +101,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
     site.position.set(sx, .18, sz);
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     host.scene.add(site);
-    site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) host.cjcMeshes.push(m); });
+    site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) host.addCjcMesh(m); });
     // furniture-only interior (hall_interior.py no longer rebuilds the shell): lift it onto the
     // 1 m terrace and match each hall's horizontal scale
     try {
@@ -219,15 +222,13 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
         host.scene.add(pivot); leaves.push(pivot);
         segs.push(c.addSegment(face, hingeZ, face, cz));
       }
-      host.cjcSideHalls.push({ leaves, segs, x: cx, z: cz, face });
+      host.addSideHall({ leaves, segs, x: cx, z: cz, face });
     }
     // two hinged timber leaves filling the 2.8 m arch, auto-open as the player approaches
-    host.cjcGate.set(sx, .18, gateZ);
-    host.cjcSite.set(sx, sz);
-    host.cjcPlane = gateZ;
+    host.setCjcSite(sx, sz, gateZ, gateZ + 0.06);   // 场地中心 + 牌坊/门洞 z
     const doorBase = (host.cjcGround(sx, gateZ) ?? 0.22) + 0.02;   // sampled threshold
     const doorW = 1.44, doorH = 2.38 - doorBase, doorZ = gateZ + 0.06;
-    host.cjcDoorZ = doorZ;
+    
     const doorWood = new THREE.MeshStandardMaterial({ color: 0x6b3c27, roughness: .8, metalness: .08 });
     const doorTrim = new THREE.MeshStandardMaterial({ color: 0x4b2d1e, roughness: .9 });
     for (const side of [-1, 1]) {
@@ -239,8 +240,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
         const plank = new THREE.Mesh(new THREE.BoxGeometry(.07, doorH - .16, .15), doorTrim);
         plank.position.set(-side * doorW / 2 + ox, doorH / 2, 0); pivot.add(plank);
       }
-      host.cjcDoors.push({ pivot, dir: -side });
-      host.cjcDoorSegs.push(host.collision.addSegment(hinge, doorZ, hinge - side * doorW, doorZ));
+      host.addCjcDoor({ pivot, dir: -side }, host.collision.addSegment(hinge, doorZ, hinge - side * doorW, doorZ));
     }
     // 门额: the arch above the leaves stays open, so hang the name board there
     const board = textBoard([{ text: '陈氏书院', size: 104, color: '#e8d3a2', weight: 700 }], 820, 210, '#2a1a12');
@@ -341,5 +341,5 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
       const tm = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .8), new THREE.MeshBasicMaterial({ map: totem }));
       tm.position.set(tx, 3.0, ez - 21.86); host.scene.add(tm);
     }
-    host.landmarkAt = new THREE.Vector3(sx, 0.18, sz + 38);
+    host.setLandmark(sx, 0.18, sz + 38);
   }

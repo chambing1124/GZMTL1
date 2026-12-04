@@ -18,14 +18,19 @@ import type { CollisionWorld } from '../../core/Collision';
 import { Character, outfitFor } from '../../world/character';
 
 /** 东山口洋楼建造所需宿主接口（与 CjcHost / XlHost 同构） */
+/** 洋楼尺寸与楼层（heightAt 会用到） */
+export interface YanglouState {
+  x: number; z: number; hw: number; hd: number; floors: number[];
+  stair: { x0: number; x1: number; z0: number; z1: number; top: number };
+  stair2?: { x0: number; x1: number; z0: number; z1: number; base: number; top: number };
+}
 export interface DskHost {
   station: string;
   scene: THREE.Scene;
   collision: CollisionWorld;
   ctx: SceneContext;
   markYlSeen(which: 'A' | 'B'): number;
-  yanglouA?: { x: number; z: number; hw: number; hd: number; floors: number[]; stair: { x0: number; x1: number; z0: number; z1: number; top: number } };
-  yanglouB?: { x: number; z: number; hw: number; hd: number; floors: number[]; stair: { x0: number; x1: number; z0: number; z1: number; base?: number; top: number }; stair2?: { x0: number; x1: number; z0: number; z1: number; base: number; top: number } };
+  setYanglou(which: 'A' | 'B', state: YanglouState): void;
 }
 
 /** 东山口两栋洋楼（1:1 尺度，含内厅、双跑楼梯与讲解 NPC） */
@@ -56,12 +61,12 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
           }
         });
         host.scene.add(yl);
-        host.yanglouA = {
+        host.setYanglou('A', {
           x: bx, z: bz,
           hw: 6.2 * s0, hd: 5.2 * s0,
           floors: [0.18 + 4.6 * s0, 0.18 + 8.0 * s0],
           stair: { x0: bx + 2.8 * s0, x1: bx + 6.2 * s0, z0: bz + 1.2 * s0, z1: bz - 4.6 * s0, top: 0.18 + 4.6 * s0 },
-        };
+        });
         // 外壳碰撞（前墙留门洞）
         const hw = 7.2 * s0, hd = 6.0 * s0;
         host.collision.addSegment(bx - hw, bz - hd, bx - 1.2 * s0, bz - hd);
@@ -100,19 +105,19 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
           }
         });
         host.scene.add(yb);
-        host.yanglouB = {
+        host.setYanglou('B', {
           x: b2x, z: b2z,
           hw: 9.0 * s1, hd: 5.5 * s1,
           floors: [0.18 + 3.8 * s1, 0.18 + 7.4 * s1, 0.18 + 10.8 * s1],
           stair: { x0: b2x + 4.8 * s1, x1: b2x + 7.0 * s1, z0: b2z + 3.6 * s1, z1: b2z - 4.8 * s1, top: 0.18 + 3.8 * s1 },
           stair2: { x0: b2x + 1.3 * s1, x1: b2x + 3.5 * s1, z0: b2z + 3.6 * s1, z1: b2z - 4.8 * s1, base: 0.18 + 3.8 * s1, top: 0.18 + 7.4 * s1 },
-        };
+        });
         const lamp = new THREE.PointLight(0xfff2dc, 120, 26, 1.3);
         lamp.position.set(b2x, 0.18 + 2.2, b2z);
         host.scene.add(lamp);
 
         // 导览：两栋楼的讲解点
-        const ayA = host.yanglouA as { x: number; z: number } | undefined;
+        const ayA = undefined as { x: number; z: number } | undefined;
         host.ctx.interactor.add({
           id: 'yl-a', kind: 'generic',
           position: new THREE.Vector3(ayA ? ayA.x : b2x, 0.9, (ayA ? ayA.z : b2z) + 8.5),

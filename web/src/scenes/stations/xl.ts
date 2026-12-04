@@ -9,8 +9,9 @@ export interface XlHost {
   scene: THREE.Scene;
   collision: CollisionWorld;
   ctx: SceneContext;
-  landmarkAt: THREE.Vector3 | null;
-  people: unknown[];
+  /** 广场上的行人容器 */
+  readonly people: unknown[];
+  setLandmark(x: number, y: number, z: number): void;
   box(w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material, cast?: boolean): THREE.Mesh;
 }
 
@@ -251,5 +252,5 @@ export async function buildXilangPlaza(host: XlHost, ex: number, ez: number) {
       c.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
       host.scene.add(c); host.people.push(c);
     }
-    host.landmarkAt = new THREE.Vector3(ax, 0.18, sz + 38);
+    host.setLandmark(ax, 0.18, sz + 38);
   }

@@ -24,15 +24,15 @@ import type { Shop, Station } from '../api/types';
 /** 让出一帧给浏览器（预载分帧用）：把一次长任务切成多段，避免掉帧 */
 const yieldFrame = () => new Promise<void>((r) => setTimeout(r, 0));
 import { LANDMARKS, STREET_PROFILES } from './stations/registry';
-import { cjcGround, cjcSample, buildChenjiaciPlaza } from './stations/cjc';
-import { buildXilangPlaza } from './stations/xl';
-import { buildDongshanVillas, YL_LINES } from './stations/dsk';
+import { cjcGround, cjcSample, buildChenjiaciPlaza, type CjcHost } from './stations/cjc';
+import { buildXilangPlaza, type XlHost } from './stations/xl';
+import { buildDongshanVillas, YL_LINES, type DskHost, type YanglouState } from './stations/dsk';
 
 
 
 /** CJC StationWorld: real OSM city + one ground-level station hall in the same Scene. */
 export default class StationWorld implements GameScene<'stationworld'> {
-  station = 'CJC';
+  private station = 'CJC';
   private deckY = -8.6;
   private groundStation = false;
   private arriveInCar = false;
@@ -44,16 +44,20 @@ export default class StationWorld implements GameScene<'stationworld'> {
   state: 'loading' | 'ready' | 'failed' | 'used' | 'discarded' = 'loading';
   readonly ctx!: SceneContext;
   private city!: CityScene;
+  /** 街上的行人（XL 广场会往里加） */
   people: Character[] = [];
+  /** 东山口两栋洋楼的尺寸与楼层（由 stations/dsk.ts 经 setYanglou 写入） */
+  private yanglouA?: YanglouState;
+  private yanglouB?: YanglouState;
   private flaps: { pivot: THREE.Group; dir: number }[] = [];
-  cjcDoors: { pivot: THREE.Group; dir: number }[] = [];
-  cjcGate = new THREE.Vector3();
-  cjcSite = new THREE.Vector2();
-  cjcPlane = 0;
-  cjcDoorZ = 0;
-  cjcDoorSegs: Seg[] = [];
-  cjcSideHalls: { leaves: THREE.Group[]; segs: Seg[]; x: number; z: number; face: number }[] = [];
-  cjcMeshes: THREE.Mesh[] = [];
+  private cjcDoors: { pivot: THREE.Group; dir: number }[] = [];
+  private cjcGate = new THREE.Vector3();
+  private cjcSite = new THREE.Vector2();
+  private cjcPlane = 0;
+  private cjcDoorZ = 0;
+  private cjcDoorSegs: Seg[] = [];
+  private cjcSideHalls: { leaves: THREE.Group[]; segs: Seg[]; x: number; z: number; face: number }[] = [];
+  private cjcMeshes: THREE.Mesh[] = [];
   private cjcCache = new Map<number, number>();
   private cjcRay = new THREE.Raycaster();
   private prevWalk = 1.6; private prevRun = 3.2; private prevEye = 1.6;
@@ -66,7 +70,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private staticUnitBox: THREE.BoxGeometry | null = null;
   /** 扶梯载人状态（由 update 驱动，离开场景即失效） */
   private ride: { from: THREE.Vector3; to: THREE.Vector3; t: number; down: boolean } | null = null;
-  landmarkAt: THREE.Vector3 | null = null;
+  private landmarkAt: THREE.Vector3 | null = null;
   private landmarkSpec: { name: string; info: string } | null = null;
   private stData: Station | null = null;
   private stallProps = new Map<string, THREE.Object3D[]>();
@@ -370,11 +374,46 @@ export default class StationWorld implements GameScene<'stationworld'> {
   /** XL: a 260x260m plaza south of the street, with the full 1:1 Steel site walkable in-place. */
   /** CJC: 120x120m forecourt, full compound set back from the road, with interior modules and a physical paifang. */
   private async buildChenjiaciPlaza(ex: number, ez: number) {
-    await buildChenjiaciPlaza(this, ex, ez);
+    await buildChenjiaciPlaza(this.cjcHost(), ex, ez);
+  }
+
+  /** 三个 Host 适配器：模块只拿到这份窄接口，StationWorld 自己的字段保持 private */
+  private cjcHost(): CjcHost {
+    return {
+      scene: this.scene, collision: this.collision, ctx: this.ctx,
+      box: (w, h, d, x, y, z, m, cast) => this.box(w, h, d, x, y, z, m, cast),
+      cjcGround: (px, pz) => this.cjcGround(px, pz),
+      addCjcMesh: (m) => { this.cjcMeshes.push(m); },
+      addSideHall: (h) => { this.cjcSideHalls.push(h); },
+      setCjcSite: (sx, sz, gateZ, doorZ) => {
+        this.cjcGate.set(sx, 0.18, gateZ);
+        this.cjcSite.set(sx, sz);
+        this.cjcPlane = gateZ;
+        this.cjcDoorZ = doorZ;
+      },
+      addCjcDoor: (d, seg) => { this.cjcDoors.push(d); this.cjcDoorSegs.push(seg); },
+      setLandmark: (x, y, z) => { this.landmarkAt = new THREE.Vector3(x, y, z); },
+    };
+  }
+
+  private xlHost(): XlHost {
+    return {
+      scene: this.scene, collision: this.collision, ctx: this.ctx, people: this.people,
+      box: (w, h, d, x, y, z, m, cast) => this.box(w, h, d, x, y, z, m, cast),
+      setLandmark: (x, y, z) => { this.landmarkAt = new THREE.Vector3(x, y, z); },
+    };
+  }
+
+  private dskHost(): DskHost {
+    return {
+      station: this.station, scene: this.scene, collision: this.collision, ctx: this.ctx,
+      markYlSeen: (which) => this.markYlSeen(which),
+      setYanglou: (which, state) => { if (which === 'A') this.yanglouA = state; else this.yanglouB = state; },
+    };
   }
 
   /** 陈家祠地面采样（实现在 stations/cjc.ts） */
-  cjcGround(px: number, pz: number): number | null {
+  private cjcGround(px: number, pz: number): number | null {
     return cjcGround(this.cjcCtx(), px, pz);
   }
 
@@ -405,10 +444,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   private async buildXilangPlaza(ex: number, ez: number) {
-    await buildXilangPlaza(this, ex, ez);
+    await buildXilangPlaza(this.xlHost(), ex, ez);
   }
 
-  box(w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material, cast = true): THREE.Mesh {
+  private box(w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material, cast = true): THREE.Mesh {
     if (!this.staticRoot) { this.staticRoot = new THREE.Group(); this.staticRoot.name = 'static_root'; this.scene.add(this.staticRoot); }
     if (!this.staticUnitBox) this.staticUnitBox = new THREE.BoxGeometry(1, 1, 1);
     const o = new THREE.Mesh(this.staticUnitBox, m); o.scale.set(w, h, d); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; this.staticRoot.add(o); return o;
@@ -1080,7 +1119,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.landmarkAt = new THREE.Vector3(lx, 0.18, ez - front + 2.6);
 
     // 东山洋楼 A：独立一栋（含内厅与楼梯），放在地标东侧
-    if (this.station === 'DSK') await buildDongshanVillas(this, lx, ez, front);
+    if (this.station === 'DSK') await buildDongshanVillas(this.dskHost(), lx, ez, front);
     // 地标通道：按 landmarkAt 的实际方位铺人行道（六站通用）
     if (this.landmarkAt) {
       const walkM = new THREE.MeshStandardMaterial({ color: 0xbfbab1, roughness: 0.93 });
@@ -2171,7 +2210,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   /** 记录已参观的洋楼（localStorage 持久化），返回已参观数量 */
-  markYlSeen(key: 'A' | 'B'): number {
+  private markYlSeen(key: 'A' | 'B'): number {
     let set: Set<string>;
     try {
       const raw = localStorage.getItem('gzl1.yl.seen');
