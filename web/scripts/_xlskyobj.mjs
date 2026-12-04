@@ -1,6 +1,0 @@
-import { chromium } from 'playwright-core';
-const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const b=await chromium.launch({executablePath:EDGE,headless:true,args:['--enable-gpu','--use-angle=d3d11']});const p=await b.newPage({viewport:{width:1000,height:600}});
-await p.goto('http://localhost:5173/?lang=zh&scene=stationworld&station=XL&start=street',{waitUntil:'load',timeout:60000});await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000});
-const d=await p.evaluate(async()=>{const T=await import('/@fs/C:/Users/18312/GZL1_Project/web/node_modules/three/build/three.module.js');const pl=window.gzl1.player;pl.pitch=0.55;window.gzl1.engine.start();await new Promise(r=>setTimeout(r,300));const cam=window.gzl1.engine.camera;const rc=new T.Raycaster();const out=[];for(const [x,y] of [[530,250],[525,300],[480,270],[430,290]]){rc.setFromCamera(new T.Vector2(x/1000*2-1,-(y/600)*2+1),cam);const h=rc.intersectObjects(window.gzl1.current.scene.children,true)[0];if(!h){out.push(null);continue;}const o=h.object;let chain=[],q=o;for(let i=0;i<7&&q;i++,q=q.parent)chain.push(q.name||q.type);out.push({pt:[x,y],dist:+h.distance.toFixed(1),c:o.material?.color?.getHex?.(),map:o.material?.map?.name,chain});}return out;});
-console.log(JSON.stringify(d));await b.close();

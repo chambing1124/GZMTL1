@@ -1,6 +1,0 @@
-import { chromium } from 'playwright-core';
-const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const b=await chromium.launch({executablePath:EDGE,headless:true,args:['--enable-gpu','--use-angle=d3d11']});const p=await b.newPage({viewport:{width:1200,height:700}});
-await p.goto('http://localhost:5173/?lang=zh&scene=platform&station=XL',{waitUntil:'load',timeout:60000});await p.waitForFunction(()=>window.__gzl1Ready===true,null,{timeout:120000});
-const d=await p.evaluate(async()=>{const T=await import('/@fs/C:/Users/18312/GZL1_Project/web/node_modules/three/build/three.module.js');const pl=window.gzl1.player;pl.position.set(0.9,3.3,1.45);pl.yaw=-Math.PI/2;pl.pitch=0;window.gzl1.engine.start();await new Promise(r=>setTimeout(r,200));const cam=window.gzl1.engine.camera;const rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(0.0,0.65),cam);const h=rc.intersectObjects(window.gzl1.current.scene.children,true)[0];if(!h)return null;const o=h.object;o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;return {uuid:o.uuid,n:o.name,c:o.material?.color?.getHex?.(),mat:o.material?.type,map:o.material?.map?.name,parent:o.parent?.name,bb:bb?[bb.min.toArray(),bb.max.toArray()]:null,pos:o.position.toArray(),visible:o.visible,dist:h.distance};});
-console.log(JSON.stringify(d));await b.close();

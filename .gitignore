@@ -37,3 +37,7 @@ server/node_modules/
 # 地标模块：只忽略原始/中间优化版本
 web/public/assets/export/landmarks/*_raw.glb
 web/public/assets/export/landmarks/Steel_opt*.glb
+# 临时探测脚本与备份
+web/scripts/_*.mjs
+*.bak
+.tmp_*
