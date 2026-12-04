@@ -28,7 +28,7 @@ import { cjcGround, cjcSample, buildChenjiaciPlaza, type CjcHost } from './stati
 import { buildXilangPlaza, type XlHost } from './stations/xl';
 import { buildDongshanVillas, YL_LINES, type DskHost, type YanglouState } from './stations/dsk';
 import { buildTianhePlaza, type TyxlHost } from './stations/tyxl';
-import { buildStreetSurface, buildSkyline, type StreetHost } from './streetSurface';
+import { buildStreetSurface, buildSkyline, buildStreetFurniture, type StreetHost, type StreetState } from './streetSurface';
 
 
 
@@ -1247,26 +1247,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
     const farStyle = this.station === 'TYXL' ? 'tower' : this.station === 'XL' ? 'industrial' : this.station === 'CJC' || this.station === 'DSK' ? 'old' : this.station === 'LSLY' ? 'setback' : 'mixed';
     const heightTier = this.station === 'TYXL' ? 'high' : this.station === 'CJC' || this.station === 'DSK' ? 'low' : 'mid';
     // distant instanced district disabled: its window bands read as floating black squares
-    this.crossings = [ex + 14, ex + 78, ex + 146];
-    this.crossings.forEach((cx, i) => {
-      addCrosswalk(this.scene, cx, ez, rw);
-      const sig = addTrafficLights(this.scene, cx, ez, rw); this.signals.push({ red: sig.red, green: sig.green, offset: i * 3.1 });
-    });
-    addManholes(this.scene, ex, ez);
-    addLampPosts(this.scene, ex, ez, 8, rw / 2 + sw * 0.55, pf.lamp);
-    const treePts: Array<[number, number]> = [];
-    const lampXs = Array.from({ length: 8 }, (_, i) => ex + 6 + i * pf.lamp);
-    for (let i = 0; i < 20; i++) for (const side of [-1, 1]) {
-      const tx = ex + 10 + i * pf.tree; if (lampXs.some((lx) => Math.abs(lx - tx) < 6.0)) continue;
-      treePts.push([tx, ez + side * (rw / 2 + sw * 0.68)]);
-    }
-    addStreetTrees(this.scene, treePts, 11 + this.station.length, pf.canopy);
-    // 街道陈设（防撞柱/长椅/垃圾桶/公交站/盲道/路名牌），六站共用
-    addStreetDressing(this.scene, ex, ez, rw, pf.walk);
-    // 寺院一侧（z 变小的一侧）是殿前台基，停车会压在台阶上"悬空"，XMK 只停路南
-    const carSpots: Array<[number, number, number]> = [[ex + 30, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 44, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 64, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 82, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 112, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 130, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 154, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 172, ez + (rw / 2 - 2.3), -Math.PI / 2]];
-    addParkedCars(this.scene, this.station === 'XMK' ? carSpots.filter((p) => p[1] > ez) : carSpots);
-    this.traffic = addMovingCars(this.scene, ex, ez, rw, 11);
+    const streetState: StreetState = { signals: this.signals, crossings: this.crossings, traffic: this.traffic };
+    buildStreetFurniture(this.streetHost(), ex, ez, rw, sw, pf, streetState);
+    this.crossings = streetState.crossings;
+    this.traffic = streetState.traffic as typeof this.traffic;
     for (let i = 0; i < 8; i++) {
       const side = i % 2 ? 1 : -1;
       const walkZ = ez + side * (rw / 2 + sw * 0.5);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts, addMovingCars, addTrafficLights, addStreetDressing } from '../world/streetProps';
 
 /** 街道表面与远景轮廓楼：与具体站点无关的通用几何 */
 export interface StreetHost {
@@ -11,6 +12,9 @@ export interface StreetProfile {
   road: number;
   walk: number;
   setback: number;
+  tree: number;
+  canopy: number;
+  lamp: number;
 }
 
 export interface StreetMaps {
@@ -72,4 +76,34 @@ export function buildSkyline(host: StreetHost, ex: number, ez: number): void {
       inst.castShadow = false; inst.receiveShadow = false;
       host.scene.add(inst);
     }
+}
+
+/** 街道家具与交通设施：斑马线、信号灯、井盖、路灯、行道树、陈设、车辆 */
+export interface StreetState {
+  signals: Array<{ red: THREE.MeshStandardMaterial; green: THREE.MeshStandardMaterial; offset: number }>;
+  crossings: number[];
+  traffic: unknown;
+}
+
+export function buildStreetFurniture(host: StreetHost, ex: number, ez: number, rw: number, sw: number, pf: StreetProfile, state: StreetState): void {
+    state.crossings = [ex + 14, ex + 78, ex + 146];
+    state.crossings.forEach((cx, i) => {
+      addCrosswalk(host.scene, cx, ez, rw);
+      const sig = addTrafficLights(host.scene, cx, ez, rw); state.signals.push({ red: sig.red, green: sig.green, offset: i * 3.1 });
+    });
+    addManholes(host.scene, ex, ez);
+    addLampPosts(host.scene, ex, ez, 8, rw / 2 + sw * 0.55, pf.lamp);
+    const treePts: Array<[number, number]> = [];
+    const lampXs = Array.from({ length: 8 }, (_, i) => ex + 6 + i * pf.lamp);
+    for (let i = 0; i < 20; i++) for (const side of [-1, 1]) {
+      const tx = ex + 10 + i * pf.tree; if (lampXs.some((lx) => Math.abs(lx - tx) < 6.0)) continue;
+      treePts.push([tx, ez + side * (rw / 2 + sw * 0.68)]);
+    }
+    addStreetTrees(host.scene, treePts, 11 + host.station.length, pf.canopy);
+    // 街道陈设（防撞柱/长椅/垃圾桶/公交站/盲道/路名牌），六站共用
+    addStreetDressing(host.scene, ex, ez, rw, pf.walk);
+    // 寺院一侧（z 变小的一侧）是殿前台基，停车会压在台阶上"悬空"，XMK 只停路南
+    const carSpots: Array<[number, number, number]> = [[ex + 30, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 44, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 64, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 82, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 112, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 130, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 154, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 172, ez + (rw / 2 - 2.3), -Math.PI / 2]];
+    addParkedCars(host.scene, host.station === 'XMK' ? carSpots.filter((p) => p[1] > ez) : carSpots);
+    state.traffic = addMovingCars(host.scene, ex, ez, rw, 11);
 }
