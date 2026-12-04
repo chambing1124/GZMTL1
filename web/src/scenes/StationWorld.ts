@@ -1999,13 +1999,15 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const sb = (this as any).stationBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
       if (sb && px > sb.minX - 1 && px < sb.maxX + 1 && pz > sb.minZ - 1 && pz < sb.maxZ + 1) return this.deckY;
       const hallZ = Math.abs(pz - this.origin.z) < 14;
-      if (hallZ && dx >= -6 && dx <= 64) return this.groundStation ? 0.15 : 0.45;   // 地面站厅
+      const hallY = this.groundStation ? 0.15 : 0.45;
       const sbEast = sb ? sb.maxX : this.origin.x - 40;
-      if (hallZ && px > sbEast && dx < -6) {
-        // 站体与站厅之间的坡道
-        const t = Math.min(1, Math.max(0, (px - sbEast) / 14));
-        return this.deckY + ((this.groundStation ? 0.15 : 0.45) - this.deckY) * t;
+      // 站台与站厅之间必须有坡道：原来这里是一条 9m 的垂直台阶，走到车门处会"瞬间跳到地面"
+      const RAMP = 14;   // 9m 落差 14m 水平 → 约 33°，接近扶梯坡度
+      if (hallZ && px >= sbEast && px < sbEast + RAMP) {
+        const t = Math.min(1, Math.max(0, (px - sbEast) / RAMP));
+        return this.deckY + (hallY - this.deckY) * t;
       }
+      if (hallZ && dx >= -6 && dx <= 64) return hallY;   // 地面站厅
       return 0.18;
     };
     const sp = this.stationParams as any;
