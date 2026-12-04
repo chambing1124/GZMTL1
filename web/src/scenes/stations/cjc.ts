@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { swallow } from '../../core/log';
 import { textBoard } from '../../world/markers';
 import type { SceneContext } from '../types';
 import type { CollisionWorld, Seg } from '../../core/Collision';
@@ -113,7 +114,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
         m.scale.set(kx, 1, kz);
         host.scene.add(m);
       }
-    } catch { /* optional interior */ }
+    } catch (e) { swallow('cjc.interior', e); }
     // side halls: furniture-only interiors, turned to face the axis (assembly used ±90° and 1.22/0.82)
     try {
       const g = await host.ctx.assets.gltf('/assets/export/landmarks/CJC_SideHall_Interior_Module.glb');
@@ -125,7 +126,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
         m.scale.set(1.22, 0.82, 1.22);
         host.scene.add(m);
       }
-    } catch { /* optional side interior */ }
+    } catch (e) { swallow('cjc.sideInterior', e); }
     // 内厅照明（沿用 LSLY 已验证参数）：三座正厅各一盏 210 强度点光 + 一层半球光补底
     {
       const halls = [sz + 21, sz - 4, sz - 29];

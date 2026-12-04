@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { swallow } from '../core/log';
 import type { GameScene, SceneContext, SceneParams, ProgressFn } from './types';
 import { CollisionWorld } from '../core/Collision';
 import { disposeObject } from '../core/Assets';
@@ -210,7 +211,7 @@ export default class CJCWorldScene implements GameScene<'world'> {
         if (/^DOOR_C/.test(o.name)) this.trainDoors.push({ obj: o, base: o.position.z });
       });
       s.add(glb); this.trainExterior.push(glb);
-    } catch { /* the simple train body above is the fallback */ }
+    } catch (e) { swallow('cjcw.trainBody', e); }
     // Guangzhou Line 1 style car interior: blue floor, white walls, silver benches, yellow grab handles
     const carFloor = new THREE.MeshStandardMaterial({ color: 0x5f7297, roughness: 0.82 });
     const carWhite = new THREE.MeshStandardMaterial({ color: 0xe8eae5, roughness: 0.55, metalness: 0.05 });
@@ -289,7 +290,7 @@ export default class CJCWorldScene implements GameScene<'world'> {
         leaf.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
         s.add(wrap); this.realCarDoors.push({ obj: wrap, base: sx, dir });
       }
-    } catch { /* procedural doorway stays as fallback */ }
+    } catch (e) { swallow('cjcw.doorway', e); }
     for (const z of [-31, -27, -23]) addLight(0, -7.7, z, 0xfff1dc, 4, 8);
     const carSign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.34), new THREE.MeshStandardMaterial({ map: textBoard([{ text: '下一站 · 西门口', size: 48, color: '#eef2eb', weight: 700 }], 768, 160, '#283e49'), roughness: 0.6 }));
     carSign.position.set(0, -7.6, -24.2); s.add(carSign);
@@ -336,7 +337,7 @@ export default class CJCWorldScene implements GameScene<'world'> {
         wrap.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
         s.add(wrap);
       }
-    } catch { /* procedural PSD panels stay as fallback */ }
+    } catch (e) { swallow('cjcw.psd', e); }
     const endSign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.6), new THREE.MeshStandardMaterial({ map: textBoard([{ text: '往 西塱 / 广州东站', size: 72, color: '#e9e3d4', weight: 700 }, { text: 'TO XILANG / GUANGZHOU EAST', size: 22, color: '#b8b2a5' }], 1024, 180, '#29333a'), roughness: 0.6 }));
     endSign.position.set(0, -5.25, -22.85); s.add(endSign);
     // ceiling coffer grid over the platform

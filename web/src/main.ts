@@ -1,5 +1,8 @@
 import './styles/main.css';
 import { App } from './app/App';
+import { installErrorSink } from './core/log';
+
+installErrorSink();
 
 /**
  * GitHub Pages 部署在子路径（/<repo>/）时，代码里写死的 '/content/...'、'/assets/...'

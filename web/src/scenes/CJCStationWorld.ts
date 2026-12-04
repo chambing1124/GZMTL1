@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { swallow } from '../core/log';
 import type { GameScene, SceneContext, SceneParams, ProgressFn } from './types';
 import { CollisionWorld } from '../core/Collision';
 import { disposeObject } from '../core/Assets';
@@ -54,7 +55,7 @@ export default class CJCStationWorld implements GameScene<'stationworld'> {
       this.kitRoot = kit.scene.clone(true); this.kitRoot.updateMatrixWorld(true);
       await this.swapSignage(this.kitRoot);
       this.kitRoot.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material]; for (const mt of mats) { const sm = mt as THREE.MeshStandardMaterial; if (sm && sm.map && /Escalator_Step/i.test(sm.name || sm.map.name || '')) this.escalatorMaps.push(sm.map); } });
-    } catch { this.kitRoot = null; }
+    } catch (e) { swallow('cjcsw.kit', e); this.kitRoot = null; }
     try {
       const tg = await this.ctx.assets.gltf('/assets/export/kit/SM_Train_L1.glb');
       this.trainRoot = tg.scene.clone(true);
@@ -63,13 +64,13 @@ export default class CJCStationWorld implements GameScene<'stationworld'> {
         const md = /^DOOR_C\d+_\d+_([ab])$/.exec(o.name);
         if (md) this.trainDoors.push({ obj: o, base: o.position.x, dir: md[1] === 'a' ? -1 : 1 });
       });
-    } catch { this.trainRoot = null; }
+    } catch (e) { swallow('cjcsw.train', e); this.trainRoot = null; }
     try {
       const rs = new RideScene(this.ctx);
       await rs.load({ from: 'CJC', to: 'XMK' }, () => {});
       const car = rs.scene.getObjectByName('car');
       if (car) this.carTemplate = car.clone(true);
-    } catch { this.carTemplate = null; }
+    } catch (e) { swallow('cjcsw.car', e); this.carTemplate = null; }
     try {
       this.concourse = new ConcourseScene(this.ctx);
       await this.concourse.load({ station: 'CJC', arrival: 'escalator', exitRef: ex.ref }, (_f) => {});
@@ -77,7 +78,7 @@ export default class CJCStationWorld implements GameScene<'stationworld'> {
       for (const child of [...this.concourse.scene.children]) group.add(child);
       this.scene.add(group);
       for (const seg of this.concourse.collisionWorld.segments()) this.collision.addSegment(seg.ax, seg.az, seg.bx, seg.bz);
-    } catch (e) { this.concourse = null; }
+    } catch (e) { swallow('cjcsw.concourse', e); this.concourse = null; }
     this.buildStationV2();
     this.buildExitStreet(this.origin.x + 70, this.origin.z);
     this.lightStreet(this.origin.x + 70, this.origin.z);

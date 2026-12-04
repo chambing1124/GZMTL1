@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { swallow } from './log';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -61,7 +62,8 @@ export class Assets {
       const r = await fetch(assetUrl(url), { method: 'HEAD' });
       const ct = r.headers.get('content-type') || '';
       return r.ok && !ct.includes('text/html');
-    } catch {
+    } catch (e) {
+      swallow('assets.exists', e);
       return false;
     }
   }

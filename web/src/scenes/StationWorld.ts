@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { swallow } from '../core/log';
 import type { GameScene, SceneContext, SceneParams, ProgressFn } from './types';
 import { CollisionWorld, type Seg } from '../core/Collision';
 import { disposeObject } from '../core/Assets';
@@ -161,7 +162,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.kitRoot.traverse((o) => { if (/^SM_PIS_Screen/i.test(o.name)) o.visible = false; });
       await this.swapSignage(this.kitRoot);
       this.kitRoot.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material]; for (const mt of mats) { const sm = mt as THREE.MeshStandardMaterial; if (sm && sm.map && /Escalator_Step/i.test(sm.name || sm.map.name || '')) this.escalatorMaps.push(sm.map); } });
-    } catch { this.kitRoot = null; }
+    } catch (e) { swallow('station.kit', e); this.kitRoot = null; }
     try {
       const tg = await this.ctx.assets.gltf('/assets/export/kit/SM_Train_L1.glb');
       this.trainRoot = tg.scene.clone(true);
