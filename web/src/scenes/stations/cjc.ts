@@ -84,10 +84,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
       const bb = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);
       if (hide.containsPoint(bb.getCenter(new THREE.Vector3()))) m.visible = false;
     });
-    host.collision.filterSegments((s) => {
-      const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2;
-      return !(mx > sx - 66 && mx < sx + 66 && mz > ez - 150 && mz < ez - 18);
-    });
+    host.collision.cutRect(sx - 66, ez - 150, sx + 66, ez - 18);   // 只剪掉广场占地内的墙段
     const stone = new THREE.MeshStandardMaterial({ color: 0xa39c8e, roughness: .93 });
     const glass = new THREE.MeshPhysicalMaterial({ color: 0x273a3c, roughness: .18, metalness: .3, transparent: true, opacity: .8 });
     const paving = new THREE.MeshStandardMaterial({ color: 0x8f8b80, roughness: .95 });

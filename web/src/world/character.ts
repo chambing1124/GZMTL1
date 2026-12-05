@@ -412,7 +412,10 @@ export class Character extends THREE.Group {
     // the first-person body has no head and holds its arms forward: its shadow would look wrong
     this.mesh.castShadow = !outfit.headless;
     this.mesh.receiveShadow = true;
-    this.mesh.frustumCulled = false; // skinned bounds do not follow the pose; figures are small anyway
+    // 骨骼姿态会让静态包围球偏小：把半径放大后仍可启用剔除（原来直接关闭，全场角色每帧都提交）
+    geo.computeBoundingSphere();
+    if (geo.boundingSphere) geo.boundingSphere.radius *= 1.8;
+    this.mesh.frustumCulled = true;
     this.mesh.scale.setScalar(outfit.height);
     this.add(this.mesh);
     this.restY = this.bones.get('hips')!.position.y;

@@ -361,6 +361,8 @@ export class App implements Nav {
       prev?.dispose();
       // 切站后释放渲染列表 / 阴影缓存，避免每切一次站多占显存
       try { this.engine.releaseGpuCaches(); } catch (e) { console.warn('[app] 释放显存失败', e); }
+      // 长期不用的模型/贴图缓存一并淘汰，避免连续切站后显存只涨不落
+      try { this.ctx.assets.evictIdle(); } catch (e) { console.warn('[app] 缓存淘汰失败', e); }
       this.entered(h.id, h.params);
       this.engine.render();
       if (opts.blink) await this.ui.fade(0, 360);

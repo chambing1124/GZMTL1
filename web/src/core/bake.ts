@@ -54,9 +54,12 @@ function materialKey(mat: THREE.Material): string {
  * after baking a station is ~1 draw call per material, which keeps integrated GPUs well above 30 fps.
  * Meshes for which `keep(obj)` returns true (animated doors, anchors, colliders) are left untouched.
  */
-export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => boolean): { merged: THREE.Group; removed: number } {
+export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => boolean, chunk = 0): { merged: THREE.Group; removed: number } {
   root.updateMatrixWorld(true);
-  const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  // 分组键：材质 + 空间块。全场合批会把整条街/整座城合成几个超大网格，
+  // 包围盒大到视锥剔除永远命中，镜头只看得见一条街也要提交全部三角形。
+  // chunk > 0 时按 chunk 米切块，块级包围盒可被正常剔除。
+  const byKey = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
   const victims: THREE.Object3D[] = [];
   const keepSet = new Set<THREE.Object3D>();
   root.traverse((o) => {
@@ -86,7 +89,17 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
         // determinant < 0 flips winding: fix so back-face culling still works
         if (m4.determinant() < 0) flipWinding(part);
         part = normalizeAttributes(part);
-        (byMat.get(mat) ?? byMat.set(mat, []).get(mat)!).push(part);
+        let cx = 0, cz = 0;
+        if (chunk > 0) {
+          part.computeBoundingBox();
+          const bb = part.boundingBox!;
+          cx = Math.floor(((bb.min.x + bb.max.x) / 2) / chunk);
+          cz = Math.floor(((bb.min.z + bb.max.z) / 2) / chunk);
+        }
+        const key = chunk > 0 ? mat.uuid + '|' + cx + '|' + cz : mat.uuid;
+        let bucket = byKey.get(key);
+        if (!bucket) byKey.set(key, (bucket = { mat, geos: [] }));
+        bucket.geos.push(part);
       }
     }
     victims.push(mesh);
@@ -94,9 +107,11 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
   for (const v of victims) v.parent?.remove(v);
   const merged = new THREE.Group();
   merged.name = 'baked_static';
-  for (const [mat, geos] of byMat) {
+  for (const [, { mat, geos }] of byKey) {
     const g = mergeGeometries(geos, false);
     if (!g) continue;
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'baked_' + (mat.name || 'mat');
     mesh.matrixAutoUpdate = false;

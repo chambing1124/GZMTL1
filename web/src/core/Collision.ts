@@ -6,6 +6,9 @@ export interface Seg {
   az: number;
   bx: number;
   bz: number;
+  /** 墙体竖直范围（米）。不给 = 无限高（旧行为）。有高度后，上层楼板与下层站台互不干扰。 */
+  y0?: number;
+  y1?: number;
   /** A wall can be switched off without rebuilding the grid (an open gate). */
   enabled?: boolean;
 }
@@ -19,6 +22,9 @@ export interface Disc {
   x: number;
   z: number;
   r: number;
+  /** 竖直范围（米），不给 = 无限高 */
+  y0?: number;
+  y1?: number;
 }
 
 export class CollisionWorld {
@@ -50,8 +56,8 @@ export class CollisionWorld {
   }
 
   /** Round obstacle (a column): exact footprint and a clean push-out from the centre. */
-  addDisc(x: number, z: number, r: number) {
-    const d: Disc = { x, z, r };
+  addDisc(x: number, z: number, r: number, y0?: number, y1?: number) {
+    const d: Disc = y0 === undefined && y1 === undefined ? { x, z, r } : { x, z, r, y0, y1 };
     this.discList.push(d);
     const c = this.cell;
     const k = Math.floor(x / c) + ',' + Math.floor(z / c);
@@ -69,8 +75,46 @@ export class CollisionWorld {
     for (const d of keepDiscs) this.addDisc(d.x, d.z, d.r);
   }
 
-  addSegment(ax: number, az: number, bx: number, bz: number): Seg {
-    const s: Seg = { ax, az, bx, bz };
+  /**
+   * 把落在矩形内的墙段**剪掉**，矩形外的部分保留（门洞/院落开口用）。
+   * 旧的 filterSegments 是按整段删除：一条横穿院子的长墙会被整体删掉，
+   * 于是院子外侧留下缺口（空气墙/穿墙的常见来源）。这里做 Liang–Barsky 裁剪。
+   */
+  cutRect(x0: number, z0: number, x1: number, z1: number) {
+    const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+    const minZ = Math.min(z0, z1), maxZ = Math.max(z0, z1);
+    const out: Seg[] = [];
+    for (const s of this.all) {
+      const dx = s.bx - s.ax, dz = s.bz - s.az;
+      if (Math.abs(dx) < 1e-6 && Math.abs(dz) < 1e-6) {
+        // 退化成点：在矩形内就丢，否则保留
+        if (!(s.ax > minX && s.ax < maxX && s.az > minZ && s.az < maxZ)) out.push(s);
+        continue;
+      }
+      let t0 = 0, t1 = 1, keep = true;
+      const p = [-dx, dx, -dz, dz];
+      const q = [s.ax - minX, maxX - s.ax, s.az - minZ, maxZ - s.az];
+      for (let i = 0; i < 4 && keep; i++) {
+        if (Math.abs(p[i]) < 1e-9) {
+          if (q[i] < 0) keep = false;          // 平行且在矩形外
+          continue;
+        }
+        const t = q[i] / p[i];
+        if (p[i] < 0) { if (t > t1) keep = false; else if (t > t0) t0 = t; }
+        else { if (t < t0) keep = false; else if (t < t1) t1 = t; }
+      }
+      if (!keep || t0 >= t1) { out.push(s); continue; }   // 与矩形无交
+      if (t0 > 1e-4) out.push({ ax: s.ax, az: s.az, bx: s.ax + dx * t0, bz: s.az + dz * t0, y0: s.y0, y1: s.y1 });
+      if (t1 < 1 - 1e-4) out.push({ ax: s.ax + dx * t1, az: s.az + dz * t1, bx: s.bx, bz: s.bz, y0: s.y0, y1: s.y1 });
+    }
+    const discs = this.discList.slice();
+    this.clear();
+    for (const s of out) this.addSegment(s.ax, s.az, s.bx, s.bz, s.y0, s.y1);
+    for (const d of discs) this.addDisc(d.x, d.z, d.r, d.y0, d.y1);
+  }
+
+  addSegment(ax: number, az: number, bx: number, bz: number, y0?: number, y1?: number): Seg {
+    const s: Seg = y0 === undefined && y1 === undefined ? { ax, az, bx, bz } : { ax, az, bx, bz, y0, y1 };
     this.all.push(s);
     const c = this.cell;
     const x0 = Math.floor(Math.min(ax, bx) / c), x1 = Math.floor(Math.max(ax, bx) / c);
@@ -86,16 +130,16 @@ export class CollisionWorld {
   }
 
   /** Polygon given in world X/Z pairs. */
-  addPolygon(pts: Array<[number, number]>, closed = true) {
+  addPolygon(pts: Array<[number, number]>, closed = true, y0?: number, y1?: number) {
     const n = pts.length;
     for (let i = 0; i < (closed ? n : n - 1); i++) {
       const a = pts[i], b = pts[(i + 1) % n];
-      this.addSegment(a[0], a[1], b[0], b[1]);
+      this.addSegment(a[0], a[1], b[0], b[1], y0, y1);
     }
   }
 
   /** Oriented box footprint centred at (cx, cz) with size w (local X) by d (local Z), rotated by yaw. */
-  addBox(cx: number, cz: number, w: number, d: number, yaw = 0) {
+  addBox(cx: number, cz: number, w: number, d: number, yaw = 0, y0?: number, y1?: number) {
     const c = Math.cos(yaw), s = Math.sin(yaw);
     const hw = w / 2, hd = d / 2;
     const corners: Array<[number, number]> = [
@@ -104,7 +148,7 @@ export class CollisionWorld {
       [hw, hd],
       [-hw, hd],
     ].map(([x, z]) => [cx + x * c + z * s, cz - x * s + z * c]);
-    this.addPolygon(corners, true);
+    this.addPolygon(corners, true, y0, y1);
   }
 
   /** Adds the XZ footprint (bounding box in local space, transformed) of a mesh. */
@@ -121,6 +165,13 @@ export class CollisionWorld {
       return [v.x, v.z];
     };
     this.addPolygon([p(box.min.x, box.min.z), p(box.max.x, box.min.z), p(box.max.x, box.max.z), p(box.min.x, box.max.z)]);
+  }
+
+  /** 玩家胶囊（脚底 feetY，身高 bodyH）是否与某个竖直范围相交；无高度信息视为无限高 */
+  private static spans(y0: number | undefined, y1: number | undefined, feetY: number, bodyH: number): boolean {
+    if (y0 === undefined && y1 === undefined) return true;
+    const a0 = y0 ?? -Infinity, a1 = y1 ?? Infinity;
+    return a1 > feetY + 0.05 && a0 < feetY + bodyH;
   }
 
   private nearDiscs(x: number, z: number, r: number): Set<Disc> {
@@ -150,11 +201,13 @@ export class CollisionWorld {
   }
 
   /** Push a circle at pos (X/Z) out of all segments and discs; mutates pos. Returns true if it collided. */
-  resolve(pos: THREE.Vector3, radius: number): boolean {
+  resolve(pos: THREE.Vector3, radius: number, bodyH = 1.75): boolean {
     let hit = false;
+    const feetY = pos.y;
     for (let iter = 0; iter < 4; iter++) {
       let moved = false;
       for (const d of this.nearDiscs(pos.x, pos.z, radius + 1)) {
+        if (!CollisionWorld.spans(d.y0, d.y1, feetY, bodyH)) continue;
         const dx = pos.x - d.x, dz = pos.z - d.z;
         const dist = Math.hypot(dx, dz), min = d.r + radius;
         if (dist < min) {
@@ -165,6 +218,7 @@ export class CollisionWorld {
       }
       for (const s of this.near(pos.x, pos.z, radius + 0.5)) {
         if (s.enabled === false) continue;
+        if (!CollisionWorld.spans(s.y0, s.y1, feetY, bodyH)) continue;
         const dx = s.bx - s.ax, dz = s.bz - s.az;
         const len2 = dx * dx + dz * dz;
         let t = len2 > 1e-9 ? ((pos.x - s.ax) * dx + (pos.z - s.az) * dz) / len2 : 0;

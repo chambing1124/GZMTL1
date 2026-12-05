@@ -225,7 +225,17 @@ export class Engine extends Emitter<EngineEvents> {
     this.emit('quality', q);
   }
 
+  /** 逐个释放 pass 自己持有的 RT/纹理：composer.dispose() 只管它自己的两个 RT */
+  private releasePasses() {
+    const anyPass = (p: unknown) => (p as { dispose?: () => void })?.dispose?.();
+    for (const p of [this.ssaoPass, this.bokehPass, this.bloomPass, this.gradePass]) anyPass(p);
+    const lut = this.gradePass?.uniforms?.tLut?.value as THREE.Texture | undefined;
+    lut?.dispose?.();
+    this.ssaoPass = null; this.bokehPass = null; this.bloomPass = null; this.gradePass = null;
+  }
+
   private buildComposer() {
+    this.releasePasses();
     this.composer?.dispose();
     this.composer = null;
     this.bloomPass?.dispose();

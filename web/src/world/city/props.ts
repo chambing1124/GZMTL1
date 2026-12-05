@@ -177,6 +177,7 @@ export function buildProps(tile: Tile, occ: Occupancy, opts: { treeDensity?: num
   group.add(people);
 
   const p0 = new THREE.Vector3();
+  const scl = new THREE.Vector3(1, 1, 1);
   const update = (dt: number) => {
     if (!walkers.length) return;
     for (const w of walkers) {
@@ -197,7 +198,8 @@ export function buildProps(tile: Tile, occ: Occupancy, opts: { treeDensity?: num
       const x = a[0] + (b[0] - a[0]) * w.t, y = a[1] + (b[1] - a[1]) * w.t;
       const heading = Math.atan2(-(b[0] - a[0]) * w.dir, -(b[1] - a[1]) * w.dir);
       p0.set(x, 0, -y);
-      m.compose(p0, q.setFromAxisAngle(up, heading), new THREE.Vector3(1, w.height, 1));
+      scl.set(1, w.height, 1);
+      m.compose(p0, q.setFromAxisAngle(up, heading), scl);
       people.setMatrixAt(w.idx, m);
     }
     people.instanceMatrix.needsUpdate = true;
