@@ -101,6 +101,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private trainZ = 0;
   private trainDir: 1 | -1 = 1;
   private traffic: Array<{ g: THREE.Group; dir: number; speed: number; min: number; max: number; turn: number; v: number }> = [];
+  private lodTick = 0;
   private streetWalkers: { c: Character; speed: number; points: THREE.Vector3[]; idx: number; wait: number; cross: boolean; queue: THREE.Vector3; crossIdx: number }[] = [];
   private streetExitX = 0;
   private signals: Array<{ red: THREE.MeshStandardMaterial; green: THREE.MeshStandardMaterial; offset: number }> = [];
@@ -2421,7 +2422,22 @@ export default class StationWorld implements GameScene<'stationworld'> {
         if (dist < 0.22) { w.idx = (w.idx + 1) % w.points.length; w.wait = w.points.length === 3 && w.idx !== 0 ? 0.8 : 0; }
         else { const step = Math.min(dist, w.speed * dt) / Math.max(0.001, dist); w.c.position.x += dx * step; w.c.position.z += dz * step; w.c.rotation.y = Math.atan2(-dx, -dz); }
       }
-      w.c.stride = (w.c.stride ?? 0) + dt * 0.9; w.c.update(dt);
+      w.c.stride = (w.c.stride ?? 0) + dt * 0.9;
+      // LOD：50m 外的行人间隔一帧更新、并停止投影，肉眼无差别但省下骨骼与阴影开销
+      const farW = Math.hypot(w.c.position.x - this.ctx.player.position.x, w.c.position.z - this.ctx.player.position.z) > 50;
+      if (farW) { if (w.c.mesh) w.c.mesh.castShadow = false; if (this.lodTick % 2 === 0) w.c.update(dt * 2); }
+      else { if (w.c.mesh) w.c.mesh.castShadow = true; w.c.update(dt); }
+    }
+    this.lodTick = (this.lodTick + 1) % 4;
+    // 动态障碍：行人 / 车辆 / 活人 NPC 都会被写进碰撞世界，玩家不再能直接穿过他们
+    {
+      const px = this.ctx.player.position.x, pz = this.ctx.player.position.z;
+      const near = (x: number, z: number) => Math.hypot(x - px, z - pz) < 30;
+      const dyn: { x: number; z: number; r: number }[] = [];
+      for (const w of this.streetWalkers) if (near(w.c.position.x, w.c.position.z)) dyn.push({ x: w.c.position.x, z: w.c.position.z, r: 0.34 });
+      for (const p of this.people) if (p.visible && near(p.position.x, p.position.z)) dyn.push({ x: p.position.x, z: p.position.z, r: 0.34 });
+      for (const c of this.traffic) if (near(c.g.position.x, c.g.position.z)) dyn.push({ x: c.g.position.x, z: c.g.position.z, r: 1.15 });
+      this.collision.setDynamic(dyn);
     }
     for (const c of this.traffic) {
       let v = c.speed;

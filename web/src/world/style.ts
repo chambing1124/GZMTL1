@@ -17,6 +17,16 @@ export const STYLE = {
   emissiveMax: 2.2,
 } as const;
 
+/** 光照/大气常量：所有场景共用一套曝光与雾，禁止逐站调色补偿 */
+export const LIGHT = {
+  exposure: 1.0,
+  sunIntensity: 2.35,
+  hemiIntensity: 0.55,
+  fogNear: 90,
+  fogFar: 520,
+  ambientFloor: 0.22,
+} as const;
+
 export interface StyleReport {
   materials: number;
   envFixed: number;

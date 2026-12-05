@@ -31,6 +31,8 @@ export class CollisionWorld {
   private cells = new Map<string, Seg[]>();
   private all: Seg[] = [];
   private discList: Disc[] = [];
+  /** 动态障碍（行人、车辆）：每帧更新，数量少，不做空间索引 */
+  private dynamic: Disc[] = [];
   private discCells = new Map<string, Disc[]>();
   readonly cell: number;
   constructor(cell = 6) {
@@ -51,10 +53,20 @@ export class CollisionWorld {
     return this.discList;
   }
 
+  /** 每帧刷新动态障碍（NPC/车辆），用于"人不能穿过人" */
+  setDynamic(list: Disc[]) {
+    this.dynamic = list;
+  }
+
+  get dynamicCount() {
+    return this.dynamic.length;
+  }
+
   clear() {
     this.cells.clear();
     this.all = [];
     this.discList = [];
+    this.dynamic = [];
     this.discCells.clear();
   }
 
@@ -215,6 +227,12 @@ export class CollisionWorld {
     const feetY = pos.y;
     for (let iter = 0; iter < 4; iter++) {
       let moved = false;
+      for (const d of this.dynamic) {
+        if (!CollisionWorld.spans(d.y0, d.y1, feetY, bodyH)) continue;
+        const dx = pos.x - d.x, dz = pos.z - d.z;
+        const dist = Math.hypot(dx, dz), min = d.r + radius;
+        if (dist < min && dist > 1e-6) { pos.x += (dx / dist) * (min - dist); pos.z += (dz / dist) * (min - dist); moved = hit = true; }
+      }
       for (const d of this.nearDiscs(pos.x, pos.z, radius + 1)) {
         if (!CollisionWorld.spans(d.y0, d.y1, feetY, bodyH)) continue;
         const dx = pos.x - d.x, dz = pos.z - d.z;

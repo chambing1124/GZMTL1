@@ -33,6 +33,10 @@ export class FPController {
   };
   /** Ground height lookup (flat by default). */
   heightAt: (x: number, z: number, y?: number) => number = () => 0;
+  /** 可跨越的最大高度差（米）：超过就当作墙，不能走上去（原来 9m 的站台落差可以直接走上去） */
+  maxStep = 0.55;
+  /** 头顶净空查询（可选）：返回头顶高度，undefined 表示不检查 */
+  ceilingAt: ((x: number, z: number, y: number) => number | undefined) | null = null;
   /** Optional hard bounds (world X/Z). */
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number } | null = null;
   enabled = true;
@@ -43,6 +47,7 @@ export class FPController {
   /** seated (restaurant chair): look around, but no walking until standing up */
   seated = false;
   private bob = 0;
+  private crouch = 0;
   private eyeY = 1.6;
 
   constructor(
@@ -100,14 +105,29 @@ export class FPController {
       this.position.z = clamp(this.position.z, this.bounds.minZ, this.bounds.maxZ);
     }
     const moved = Math.hypot(this.position.x - ox, this.position.z - oz);
-    this.stride += moved;
-    this.position.y = this.heightAt(this.position.x, this.position.z, this.position.y);
+    if (moved > 1e-6) {
+      const groundNow = this.heightAt(this.position.x, this.position.z, this.position.y);
+      const rise = groundNow - this.position.y;
+      if (rise > this.maxStep) {
+        // 面前是高于台阶上限的落差：退回原位（防止沿着 9m 站台边缘"走上去"）
+        this.position.x = ox; this.position.z = oz;
+        this.velocity.x = 0; this.velocity.z = 0;
+      } else {
+        this.stride += moved;
+        this.position.y = groundNow;
+      }
+    }
+    const ceil = this.ceilingAt ? this.ceilingAt(this.position.x, this.position.z, this.position.y) : undefined;
+    if (ceil !== undefined && ceil - this.position.y < 1.75) {
+      // 头顶不够：站姿压低（蹲行），不阻止移动
+      this.crouch = Math.max(0, 1.75 - (ceil - this.position.y));
+    } else this.crouch = 0;
     this.apply(dt, moved / Math.max(dt, 1e-4));
   }
 
   private apply(dt: number, speed = 0) {
     const o = this.opts;
-    const target = this.position.y + o.eyeHeight;
+    const target = this.position.y + o.eyeHeight - this.crouch;
     this.eyeY = dt > 0 ? damp(this.eyeY, target, 14, dt) : target;
     const bobAmt = o.headBob ? clamp(speed / 3.5, 0, 1) : 0;
     this.bob = dt > 0 ? damp(this.bob, bobAmt, 6, dt) : 0;

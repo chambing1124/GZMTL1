@@ -133,6 +133,29 @@ export function addFarDistrict(scene: THREE.Scene, ex: number, ez: number, wallC
       band.setMatrixAt(b++, m);
     }
   });
+  // 退台：每栋楼顶再加一层收进的体块 + 檐口，远看不再是纯方盒（仍然只有 2 个 drawcall）
+  const setbackTop = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }), n);
+  const cornice = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color: 0x6d6459, roughness: 0.85 }), n);
+  {
+    let si = 0;
+    for (const o of bodies) {
+      const shrink = 0.62 + ((o.h * 7) % 11) / 40;
+      const extra = 3 + ((o.w * 3) % 7);
+      m.compose(new THREE.Vector3(o.x, o.h, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w * shrink, extra, o.d * shrink));
+      setbackTop.setMatrixAt(si, m);
+      c.set(o.c);
+      setbackTop.setColorAt(si, c);
+      m.compose(new THREE.Vector3(o.x, o.h - 0.35, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w + 0.7, 0.45, o.d + 0.7));
+      cornice.setMatrixAt(si, m);
+      si++;
+    }
+    setbackTop.instanceMatrix.needsUpdate = true;
+    cornice.instanceMatrix.needsUpdate = true;
+    if (setbackTop.instanceColor) setbackTop.instanceColor.needsUpdate = true;
+    setbackTop.castShadow = true;
+  }
   const tier = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86 }), Math.max(1, tiered.length));
   tiered.forEach((o, i) => { m.compose(new THREE.Vector3(o.x, o.h, o.z), new THREE.Quaternion(), new THREE.Vector3(o.w * 0.72, o.h * 0.22, o.d * 0.72)); tier.setMatrixAt(i, m); tier.setColorAt(i, c.setHex(o.c)); });
   tier.instanceMatrix.needsUpdate = true; if (tier.instanceColor) tier.instanceColor.needsUpdate = true; tier.castShadow = true;
@@ -157,7 +180,7 @@ export function addFarDistrict(scene: THREE.Scene, ex: number, ez: number, wallC
   body.instanceMatrix.needsUpdate = true; parapet.instanceMatrix.needsUpdate = true; band.instanceMatrix.needsUpdate = true;
   if (body.instanceColor) body.instanceColor.needsUpdate = true;
   body.castShadow = body.receiveShadow = true; parapet.castShadow = true;
-  scene.add(body, parapet); // dark facade bands read as floating squares at distance; skip them
+  scene.add(body, parapet, setbackTop, cornice); // dark facade bands read as floating squares at distance; skip them
 }
 export function addTrafficLights(scene: THREE.Scene, ex: number, ez: number, roadWidth: number) {
   const red = new THREE.MeshStandardMaterial({ color: 0x3a0c0a, emissive: 0xff3b2f, emissiveIntensity: 0.15 });
