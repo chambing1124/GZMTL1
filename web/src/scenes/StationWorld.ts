@@ -1751,6 +1751,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
         if (car) this.carTemplate = car.clone(true);
       } catch { this.carTemplate = null; }
       try {
+        const box = new THREE.Box3();
         this.concourse = new ConcourseScene(this.ctx);
         await this.concourse.load({ station: this.station, arrival: 'escalator', exitRef: ex.ref }, (_f) => {});
         const group = new THREE.Group(); group.position.set(this.origin.x + 8, 0.45, this.origin.z); this.concourseGroup = group;
@@ -1766,6 +1767,26 @@ export default class StationWorld implements GameScene<'stationworld'> {
           };
           mat.needsUpdate = true; m.material = mat;
         });
+        // 站厅与坡道对齐：原来站厅西边缘压在站台/坡道上方，heightAt 会判成站台高度，
+        // 玩家在站厅地板上走两步就掉到地下。这里把整组右移到坡道顶端，并记录实际包围盒。
+        {
+          group.updateMatrixWorld(true);
+          group.traverse((o) => {
+            const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return;
+            m.geometry.computeBoundingBox();
+            const bb = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);
+            box.expandByPoint(bb.min); box.expandByPoint(bb.max);
+          });
+          group.updateMatrixWorld(true);
+          const hall = new THREE.Box3();
+          group.traverse((o) => {
+            const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return;
+            const bb = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);
+            hall.expandByPoint(bb.min); hall.expandByPoint(bb.max);
+          });
+          (this as any).hallBox = { minX: hall.min.x, maxX: hall.max.x, minZ: hall.min.z, maxZ: hall.max.z };
+          console.warn('[station] 站厅范围 x', Math.round(hall.min.x), '~', Math.round(hall.max.x), 'z', Math.round(hall.min.z), '~', Math.round(hall.max.z));
+        }
         this.scene.add(group);
       } catch (e) { this.concourse = null; swallow('station.concourse', e); }
     })();
@@ -2068,21 +2089,27 @@ export default class StationWorld implements GameScene<'stationworld'> {
       // 只有陈家祠有 1:1 宗祠场地；其它站不能跑到这里（否则会拿到 0.2 的兜底值）
       const terrace = this.station === 'CJC' ? this.cjcGround(px, pz) : null;
       if (terrace !== null) return terrace;
-      // 站体高度：只在下沉矩形内返回站台标高，其余一律地面 0.18（避免站厅旁的空洞与坡道穿模）
+      // 站体三块区域，按**玩家所在高度**判定，避免上下两层互相抢：
+      //   1) 站厅层（站厅包围盒内、且人已在 0.45 附近）→ 站厅地板
+      //   2) 站体矩形内（人在站台深度）→ 站台标高
+      //   3) 站台与站厅之间 → 坡道
+      //   4) 其余 → 地面 0.18
       const dx = px - this.origin.x;
-      // 三块区域：地下站体（deckY） / 地面站厅（0.45） / 其余地面（0.18）
       const sb = (this as any).stationBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
-      if (sb && px > sb.minX - 1 && px < sb.maxX + 1 && pz > sb.minZ - 1 && pz < sb.maxZ + 1) return this.deckY;
-      const hallZ = Math.abs(pz - this.origin.z) < 14;
       const hallY = this.groundStation ? 0.15 : 0.45;
+      const hall = (this as any).hallBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
+      const py2 = typeof py === 'number' ? py : hallY;
+      const onHallLevel = py2 > hallY - 0.35;
+      if (hall && onHallLevel && px > hall.minX - 1 && px < hall.maxX + 1 && pz > hall.minZ - 1 && pz < hall.maxZ + 1) {
+        return hallY;                       // 站在站厅地板上：整块都是实的
+      }
+      if (sb && px > sb.minX - 1 && px < sb.maxX + 1 && pz > sb.minZ - 1 && pz < sb.maxZ + 1) return this.deckY;
       const sbEast = sb ? sb.maxX : this.origin.x - 40;
-      // 站台与站厅之间必须有坡道：原来这里是一条 9m 的垂直台阶，走到车门处会"瞬间跳到地面"
-      const RAMP = 14;   // 9m 落差 14m 水平 → 约 33°，接近扶梯坡度
-      if (hallZ && px >= sbEast && px < sbEast + RAMP) {
-        const t = Math.min(1, Math.max(0, (px - sbEast) / RAMP));
+      const rampEnd = hall ? Math.max(sbEast + 2, Math.min(hall.minX, sbEast + 14)) : sbEast + 14;
+      if (rampEnd - sbEast > 1 && px >= sbEast && px < rampEnd && Math.abs(pz - this.origin.z) < 16) {
+        const t = Math.min(1, Math.max(0, (px - sbEast) / (rampEnd - sbEast)));
         return this.deckY + (hallY - this.deckY) * t;
       }
-      if (hallZ && dx >= -6 && dx <= 64) return hallY;   // 地面站厅
       return 0.18;
     };
     const sp = this.stationParams as any;
@@ -2418,7 +2445,14 @@ export default class StationWorld implements GameScene<'stationworld'> {
       (this.entryMask.material as THREE.MeshBasicMaterial).opacity = k * 0.62;
       this.entryMask.visible = k > 0.015;
     }
-    if (this.concourseGroup) setGroupVisible(this.concourseGroup, this.ctx.player.position.y > -0.5 && x < this.origin.x + 72);
+    if (this.concourseGroup) {
+      const hall = (this as any).hallBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
+      const p = this.ctx.player.position;
+      const nearHall = hall
+        ? p.x > hall.minX - 30 && p.x < hall.maxX + 30 && p.z > hall.minZ - 20 && p.z < hall.maxZ + 20
+        : p.x < this.origin.x + 72;
+      setGroupVisible(this.concourseGroup, p.y > -0.5 && nearHall);
+    }
     const gd = (this as any).gxDoors as THREE.Object3D | undefined;
     if (gd) {
       const target = (this as any).gxDoorOpen ? 1 : 0;
