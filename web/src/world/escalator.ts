@@ -35,13 +35,14 @@ export interface Band {
   y: (x: number) => number;
 }
 
-const escY = (x: number) => Math.max(0, Math.min(RISE, (x - ESC.xb0) * TAN30));
+const TOP = RISE + 0.05;   // 与站厅地板（RISE + 0.05）齐平，避免厅口 5cm 台阶
+const escY = (x: number) => Math.max(0, Math.min(TOP, (x - ESC.xb0) * TAN30));
 function stairY(x: number) {
   // 18 risers of 0.15 from x -6.0, a 1.5 m landing, then 17 risers to the concourse
   if (x <= -6.0) return 0;
   if (x <= -0.6) return Math.min(2.7, Math.ceil((x + 6.0) / 0.3) * 0.15);
   if (x <= 0.9) return 2.7;
-  return Math.min(RISE, 2.7 + Math.ceil((x - 0.9) / 0.3) * 0.15);
+  return Math.min(TOP, 2.7 + Math.ceil((x - 0.9) / 0.3) * 0.15);
 }
 
 export const BANDS: Band[] = [

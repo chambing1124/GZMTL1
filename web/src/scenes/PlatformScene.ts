@@ -23,6 +23,8 @@ import { announce, stopAnnouncements } from '../world/announce';
 import { h, clear } from '../ui/dom';
 import { ACCEL, BRAKE, HANDOFF_DIST, VMAX, clock, nextStop, terminusOf } from '../world/train';
 import { ESC, ESC_SPEED, HANDOVER_UP_X, RISE, STAIR_TOP_X, bandAt, bandWalls } from '../world/escalator';
+import { softenHall } from '../world/style';
+import { swallow } from '../core/log';
 import { Guide, NavGrid, type GuideGoal } from '../world/guide';
 
 const KIT = '/assets/export/kit/';
@@ -285,7 +287,7 @@ class PlatformScene implements GameScene<'platform'> {
     const cap = new THREE.Mesh(new THREE.BoxGeometry(80, 0.25, 30), ceilMat); cap.position.set(24, RISE + 4.3, 0); this.scene.add(cap);
     const soffit = new THREE.Mesh(new THREE.BoxGeometry(18, 0.22, 10), ceilMat); soffit.position.set(10, RISE + 3.35, 1.45); this.scene.add(soffit);
     const stripMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8fa, emissiveIntensity: 1.7 });
-    for (const z of [-3.2, 3.2]) { const strip = new THREE.Mesh(new THREE.BoxGeometry(16, 0.05, 0.18), stripMat); strip.position.set(10, RISE + 3.22, z); this.scene.add(strip); }
+    for (const x of [14, 24, 34, 44, 54]) for (const z of [-3.2, 3.2]) { const strip = new THREE.Mesh(new THREE.BoxGeometry(9, 0.05, 0.18), stripMat); strip.position.set(x, RISE + 4.1, z); this.scene.add(strip); }
     for (const s of c.collisionWorld.segments()) {
       const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2;
       if (mx < 7.55 && mz > -2.5 && mz < 2.5) continue; // keep the escalator opening open
@@ -300,8 +302,9 @@ class PlatformScene implements GameScene<'platform'> {
     }
     this.collision = clean;
     this.mergedConcourse = c;
+    try { console.warn('[platform] 站厅材质收敛:', softenHall(group)); } catch (e) { swallow('platform.hallMat', e); }
     for (const it of c.interactables) { it.position.y += RISE + 0.05; if (it.kind === 'exit') it.onActivate = () => { this.ctx.nav.stationworld(this.station.key, 'street'); }; this.items.push(it); }
-    const hallAmb = new THREE.AmbientLight(0xdbe6f6, 0.95); this.scene.add(hallAmb);
+    const hallAmb = new THREE.AmbientLight(0xdbe6f6, 0.42);   // 原来 0.95 把厅里照成一片平光，失去明暗层次 this.scene.add(hallAmb);
     // 站厅地面：给了铺装贴图，否则一大块纯色板在顶光下毫无质感（西朗站厅看起来"有光泽"就是因为它有地面纹理）
     const floorTex = await this.ctx.assets.texture('/assets/textures/surfaces/T_Ground_Paving.png', { srgb: true, repeat: [10, 5] }).catch(() => null);
     const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(64.8, 0.08, 28), new THREE.MeshStandardMaterial({ color: floorTex ? 0xd2d5d6 : 0x9a958c, roughness: 0.86, map: floorTex ?? null }));

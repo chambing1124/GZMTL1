@@ -27,6 +27,32 @@ export const LIGHT = {
   ambientFloor: 0.22,
 } as const;
 
+/** 站厅/室内：把纯白无贴图的墙面收敛到中性灰，避免整片「白炽灯」观感 */
+export function softenHall(root: THREE.Object3D): number {
+  let n = 0;
+  const seen = new Set<THREE.Material>();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const list = Array.isArray(m.material) ? m.material : [m.material];
+    for (const raw of list) {
+      const mat = raw as THREE.MeshStandardMaterial;
+      if (!mat || seen.has(mat) || mat.map) continue;
+      seen.add(mat);
+      const c = mat.color;
+      if (!c) continue;
+      const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+      if (lum > 0.72) {
+        c.setHex(0xc9cfd3);
+        mat.roughness = Math.max(mat.roughness ?? 0.9, 0.9);
+        mat.metalness = Math.min(mat.metalness ?? 0, 0.05);
+        mat.needsUpdate = true;
+        n++;
+      }
+    }
+  });
+  return n;
+}
 export interface StyleReport {
   materials: number;
   envFixed: number;
