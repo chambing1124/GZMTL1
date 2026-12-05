@@ -13,7 +13,7 @@ import { Guide } from '../world/guide';
 import { STATION_PACKS, buildStationBlock } from '../world/modularKit';
 import { buildMetroEntrance } from '../world/metroEntrance';
 import { GX_DOOR_L, GX_DOOR_R } from '../world/gxDoors';
-import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts, addFarDistrict, addMovingCars, addTrafficLights, addStreetDressing } from '../world/streetProps';
+import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts, addMovingCars, addTrafficLights, addStreetDressing } from '../world/streetProps';
 import { CityScene } from './CityScene';
 import { ConcourseScene } from './ConcourseScene';
 import { RideScene } from './RideScene';
@@ -101,6 +101,36 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private trainZ = 0;
   private trainDir: 1 | -1 = 1;
   private traffic: Array<{ g: THREE.Group; dir: number; speed: number; min: number; max: number; turn: number; v: number }> = [];
+  /** 头顶净空缓存：key = 2m 网格；向上打射线找天花板 */
+  private ceilCache = new Map<number, number | null>();
+  private ceilRay = new THREE.Raycaster();
+  private ceilingAt(x: number, z: number, y: number): number | undefined {
+    const gx = Math.round(x / 2), gz = Math.round(z / 2);
+    const key = gx * 100000 + gz;
+    let hit = this.ceilCache.get(key);
+    if (hit === undefined) {
+      // 只对普通网格打射线：SkinnedMesh / InstancedMesh / 点线在 raycast 里有额外矩阵依赖，
+      // 天花板只需要楼板与顶棚，没必要冒这个风险
+      const targets: THREE.Object3D[] = [];
+      this.scene.traverse((o) => {
+        const m = o as THREE.Mesh & { isSkinnedMesh?: boolean; isInstancedMesh?: boolean; isPoints?: boolean; isLine?: boolean };
+        if (!m.isMesh || !m.geometry || m.isSkinnedMesh || m.isInstancedMesh || m.isPoints || m.isLine) return;
+        targets.push(m);
+      });
+      this.ceilRay.set(new THREE.Vector3(gx * 2, y + 1.2, gz * 2), new THREE.Vector3(0, 1, 0));
+      this.ceilRay.far = 8;
+      let dist = -1;
+      try {
+        const res = this.ceilRay.intersectObjects(targets, false);
+        if (res.length && res[0].distance < 8) dist = res[0].distance;
+      } catch (e) { swallow('station.ceiling', e); }
+      hit = dist >= 0 ? (y + 1.2 + dist) : null;
+      this.ceilCache.set(key, hit);
+    }
+    if (hit === null) return undefined;
+    return hit;
+  }
+
   private lodTick = 0;
   private streetWalkers: { c: Character; speed: number; points: THREE.Vector3[]; idx: number; wait: number; cross: boolean; queue: THREE.Vector3; crossIdx: number }[] = [];
   private streetExitX = 0;
@@ -1880,6 +1910,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   enter() {
+    this.ctx.player.ceilingAt = (x, z, y) => this.ceilingAt(x, z, y);
     if (this.station === 'LSLY') this.cleanLSLYOverlaps();
     const { player, ui, engine, input, interactor } = this.ctx;
     if (this.landmarkAt && this.landmarkSpec) {
@@ -2464,7 +2495,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
   }
 
-  leave() { this.ctx.engine.setCityPost(false); this.guide?.dispose(); this.guide = null; if (this.boardEl) { this.boardEl.remove(); this.boardEl = null; } this.ctx.player.opts.walkSpeed = this.prevWalk; this.ctx.player.opts.runSpeed = this.prevRun; this.ctx.player.opts.eyeHeight = this.prevEye; }
+  leave() { this.ctx.player.ceilingAt = null; this.ctx.engine.setCityPost(false); this.guide?.dispose(); this.guide = null; if (this.boardEl) { this.boardEl.remove(); this.boardEl = null; } this.ctx.player.opts.walkSpeed = this.prevWalk; this.ctx.player.opts.runSpeed = this.prevRun; this.ctx.player.opts.eyeHeight = this.prevEye; }
   dispose() { disposeObject(this.scene); }
 }
 

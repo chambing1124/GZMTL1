@@ -181,6 +181,11 @@ export function addFarDistrict(scene: THREE.Scene, ex: number, ez: number, wallC
   if (body.instanceColor) body.instanceColor.needsUpdate = true;
   body.castShadow = body.receiveShadow = true; parapet.castShadow = true;
   scene.add(body, parapet, setbackTop, cornice); // dark facade bands read as floating squares at distance; skip them
+  // LOD：距离超过 260m 时只留体块与女儿墙，其余细节实例整体隐藏（10 draw → 2 draw）
+  const detail = [setbackTop, cornice, tier, roofs, tower, tank, twin, crown];
+  return {
+    setDetail(on: boolean) { for (const m of detail) m.visible = on; },
+  };
 }
 export function addTrafficLights(scene: THREE.Scene, ex: number, ez: number, roadWidth: number) {
   const red = new THREE.MeshStandardMaterial({ color: 0x3a0c0a, emissive: 0xff3b2f, emissiveIntensity: 0.15 });
