@@ -24,6 +24,7 @@ import { h, clear } from '../ui/dom';
 import { ACCEL, BRAKE, HANDOFF_DIST, VMAX, clock, nextStop, terminusOf } from '../world/train';
 import { ESC, ESC_SPEED, HANDOVER_UP_X, RISE, STAIR_TOP_X, bandAt, bandWalls } from '../world/escalator';
 import { softenHall } from '../world/style';
+import { dressHall } from '../world/hallDressing';
 import { swallow } from '../core/log';
 import { Guide, NavGrid, type GuideGoal } from '../world/guide';
 
@@ -303,6 +304,9 @@ class PlatformScene implements GameScene<'platform'> {
     this.collision = clean;
     this.mergedConcourse = c;
     try { console.warn('[platform] 站厅材质收敛:', softenHall(group)); } catch (e) { swallow('platform.hallMat', e); }
+    try {
+      dressHall(this.scene, { name: '西塱', nameEn: 'Xilang', floorY: RISE + 0.05, hall: { minX: 7.6, maxX: 71, minZ: -13, maxZ: 13 }, exitDir: 1 });
+    } catch (e) { swallow('platform.hallDressing', e); }
     for (const it of c.interactables) { it.position.y += RISE + 0.05; if (it.kind === 'exit') it.onActivate = () => { this.ctx.nav.stationworld(this.station.key, 'street'); }; this.items.push(it); }
     const hallAmb = new THREE.AmbientLight(0xdbe6f6, 0.42);   // 原来 0.95 把厅里照成一片平光，失去明暗层次 this.scene.add(hallAmb);
     // 站厅地面：给了铺装贴图，否则一大块纯色板在顶光下毫无质感（西朗站厅看起来"有光泽"就是因为它有地面纹理）

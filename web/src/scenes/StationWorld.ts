@@ -6,6 +6,7 @@ import { disposeObject } from '../core/Assets';
 import { dedupeMaterials, bakeStatic } from '../core/bake';
 import { applyStyle } from '../world/style';
 import { setGroupVisible } from '../core/visibility';
+import { dressHall } from '../world/hallDressing';
 import { Character, outfitFor } from '../world/character';
 import { textBoard } from '../world/markers';
 import { L } from '../core/i18n';
@@ -1767,6 +1768,19 @@ export default class StationWorld implements GameScene<'stationworld'> {
           };
           mat.needsUpdate = true; m.material = mat;
         });
+        // 站厅合批：站厅由 ConcourseScene 逐个 mesh 建出来，直接进场会有三千多 draw call；
+        // 扶梯踏步（贴图在动）、闸机门扇、NPC 必须保留，其余按材质合并。
+        try {
+          dedupeMaterials(group);
+          const keepHall = (o: THREE.Object3D) => {
+            if ((o as unknown as { isSkinnedMesh?: boolean }).isSkinnedMesh) return true;
+            const n = o.name || '';
+            return /step|escalator|door|gate|flap|psd|npc|human|figure|screen|sign|panel|beacon/i.test(n);
+          };
+          const { merged: hallBaked } = bakeStatic(group, keepHall);
+          if (hallBaked.children.length) group.add(hallBaked);
+          console.warn('[station] concourse-bake: 合并后', hallBaked.children.length, '个绘制');
+        } catch (e) { swallow('station.concourseBake', e); }
         // 站厅与坡道对齐：原来站厅西边缘压在站台/坡道上方，heightAt 会判成站台高度，
         // 玩家在站厅地板上走两步就掉到地下。这里把整组右移到坡道顶端，并记录实际包围盒。
         {
@@ -1785,6 +1799,17 @@ export default class StationWorld implements GameScene<'stationworld'> {
             hall.expandByPoint(bb.min); hall.expandByPoint(bb.max);
           });
           (this as any).hallBox = { minX: hall.min.x, maxX: hall.max.x, minZ: hall.min.z, maxZ: hall.max.z };
+          // 站厅陈设：导视灯箱 / 闸机指示灯 / 地面安全线（纯自发光，不加光源）
+          try {
+            // 挂到站厅组上、用局部坐标：组本身已在 (origin.x+8, 0.45, origin.z)，
+            // 这样无论组的偏移怎么调，陈设都跟着站厅走，不会飘到街上。
+            dressHall(group, {
+              name: this.stationName.zh, nameEn: this.stationName.en,
+              floorY: 0,
+              hall: { minX: 4, maxX: 58, minZ: -12, maxZ: 12 },
+              exitDir: 1,
+            });
+          } catch (e) { swallow('station.hallDressing', e); }
           console.warn('[station] 站厅范围 x', Math.round(hall.min.x), '~', Math.round(hall.max.x), 'z', Math.round(hall.min.z), '~', Math.round(hall.max.z));
         }
         this.scene.add(group);
@@ -2105,7 +2130,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       }
       if (sb && px > sb.minX - 1 && px < sb.maxX + 1 && pz > sb.minZ - 1 && pz < sb.maxZ + 1) return this.deckY;
       const sbEast = sb ? sb.maxX : this.origin.x - 40;
-      const rampEnd = hall ? Math.max(sbEast + 2, Math.min(hall.minX, sbEast + 14)) : sbEast + 14;
+      const rampEnd = sbEast + 14;   // 固定 14m 坡道；站厅包围盒可能比坡道更靠西，不能拿它当坡道终点（会把坡道压成 2m 的陡壁）
       if (rampEnd - sbEast > 1 && px >= sbEast && px < rampEnd && Math.abs(pz - this.origin.z) < 16) {
         const t = Math.min(1, Math.max(0, (px - sbEast) / (rampEnd - sbEast)));
         return this.deckY + (hallY - this.deckY) * t;
