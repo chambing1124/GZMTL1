@@ -16,6 +16,7 @@ export class PlayerBody {
   constructor() {
     this.char.fpArms = true;
     this.char.name = 'player_body';
+    this.char.userData.persistent = true;   // 跨场景常驻，disposeObject 会跳过
     // own material, double-sided: where a scene's near plane cuts the chest (CityScene uses 0.22 m at street
     // level) the inside shows instead of a hole
     const m = (this.char.mesh.material as THREE.MeshStandardMaterial).clone();

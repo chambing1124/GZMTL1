@@ -182,7 +182,14 @@ export function markShared(root: THREE.Object3D) {
 /** Dispose all GPU resources under a root object (shared ones excepted, see markShared). */
 export function disposeObject(root: THREE.Object3D) {
   const mats = new Set<THREE.Material>();
+  // 常驻对象（第一人称身体等）挂在当前场景里，但不属于这个场景的生命周期：
+  // 连同它们的几何/材质一起释放，会让下一个场景用早已 dispose 的资源。
+  const persistent = new Set<THREE.Object3D>();
   root.traverse((o) => {
+    if ((o.userData as any)?.persistent) o.traverse((c) => persistent.add(c));
+  });
+  root.traverse((o) => {
+    if (persistent.has(o)) return;
     const m = o as THREE.Mesh;
     if (m.geometry && !(m.geometry.userData as any).shared) m.geometry.dispose();
     const mm = m.material as THREE.Material | THREE.Material[] | undefined;

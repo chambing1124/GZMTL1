@@ -32,7 +32,10 @@ export class CollisionWorld {
   private all: Seg[] = [];
   private discList: Disc[] = [];
   private discCells = new Map<string, Disc[]>();
-  constructor(readonly cell = 6) {}
+  readonly cell: number;
+  constructor(cell = 6) {
+    this.cell = cell;
+  }
 
   get size() {
     return this.all.length;
@@ -59,11 +62,17 @@ export class CollisionWorld {
   addDisc(x: number, z: number, r: number, y0?: number, y1?: number) {
     const d: Disc = y0 === undefined && y1 === undefined ? { x, z, r } : { x, z, r, y0, y1 };
     this.discList.push(d);
+    // 登记到圆覆盖到的**每一个**格子：只登记中心格时，半径大于格宽的柱子会在邻格查询里漏掉（穿柱/空气墙）
     const c = this.cell;
-    const k = Math.floor(x / c) + ',' + Math.floor(z / c);
-    let arr = this.discCells.get(k);
-    if (!arr) this.discCells.set(k, (arr = []));
-    arr.push(d);
+    const x0 = Math.floor((x - r) / c), x1 = Math.floor((x + r) / c);
+    const z0 = Math.floor((z - r) / c), z1 = Math.floor((z + r) / c);
+    for (let i = x0; i <= x1; i++)
+      for (let j = z0; j <= z1; j++) {
+        const k = i + ',' + j;
+        let arr = this.discCells.get(k);
+        if (!arr) this.discCells.set(k, (arr = []));
+        arr.push(d);
+      }
   }
 
   /** Keep only segments matching predicate; rebuilds the spatial buckets. */

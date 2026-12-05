@@ -166,6 +166,9 @@ export class Engine extends Emitter<EngineEvents> {
   /** last grade set by the active scene, re-applied when a quality change rebuilds the composer */
   private grade: GradeOptions = {};
   private gradePass: ShaderPass | null = null;
+  private dofUserEnabled = true;
+  private lastCamPos: THREE.Vector3 | null = null;
+  private stillFor = 0;
   private ssaoPass: SSAOPass | null = null;
   private bokehPass: BokehPass | null = null;
   /** city scenes ask for SSAO + DOF; only built on high quality */
@@ -286,6 +289,20 @@ export class Engine extends Emitter<EngineEvents> {
     if (this.bokehPass) this.bokehPass.scene = scene;
   }
 
+  /** 后处理分项开关：SSAO / 景深 / Bloom 互不影响（高画质默认全开）。 */
+  setPostFX(opts: { ssao?: boolean; dof?: boolean; bloom?: boolean }) {
+    if (opts.ssao !== undefined && this.ssaoPass) this.ssaoPass.enabled = opts.ssao;
+    if (opts.dof !== undefined && this.bokehPass) this.bokehPass.enabled = opts.dof;
+    if (opts.bloom !== undefined && this.bloomPass) this.bloomPass.enabled = opts.bloom;
+  }
+
+  /** 移动中关掉景深：跑动时 DOF 既没有观感收益，又要多一遍全屏采样。 */
+  setMoving(moving: boolean) {
+    if (this.bokehPass && this.bokehPass.enabled === moving && this.dofUserEnabled) {
+      this.bokehPass.enabled = !moving;
+    }
+  }
+
   /** Tune the SSAO contact-shadow pass (only exists after setCityPost(true) on high quality). */
   setSSAO(opts: { kernelRadius?: number; minDistance?: number; maxDistance?: number }) {
     if (!this.ssaoPass) return;
@@ -393,15 +410,22 @@ export class Engine extends Emitter<EngineEvents> {
   private lastShadowCam: THREE.Vector3 | null = null;
 
   render(t = this.timer.getElapsed()) {
-    // 阴影按需更新：每 3 帧一次，或相机位移超过 1.2m；避免每帧重画阴影
+    // 阴影按需更新：只有相机真的移动（>1.2m）或外部请求时才重画。
+    // 原来"每 3 帧无条件刷新"在站着不动时也在重算全部投射物，是纯浪费。
     if (this.renderer.shadowMap.enabled) {
-      this.shadowFrame++;
       const p = this.camera.position;
       const moved = !this.lastShadowCam || this.lastShadowCam.distanceToSquared(p) > 1.44;
-      if (moved || this.shadowFrame % 3 === 0) {
+      if (moved) {
         this.renderer.shadowMap.needsUpdate = true;
         (this.lastShadowCam ??= new THREE.Vector3()).copy(p);
       }
+    }
+    // 景深：移动时关掉（跑动看不出景深，还多一遍全屏采样），站定 1.2s 后再开
+    if (this.bokehPass && this.dofUserEnabled) {
+      const step = this.lastCamPos ? this.camera.position.distanceTo(this.lastCamPos) : 0;
+      (this.lastCamPos ??= new THREE.Vector3()).copy(this.camera.position);
+      if (step > 0.08) { this.stillFor = 0; this.bokehPass.enabled = false; }
+      else { this.stillFor += 1 / 60; if (this.stillFor > 1.2) this.bokehPass.enabled = true; }
     }
     if (this.composer && this.gradePass) {
       const u = this.gradePass.uniforms as typeof GradeShader.uniforms;
