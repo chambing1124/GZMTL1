@@ -295,7 +295,7 @@ class PlatformScene implements GameScene<'platform'> {
     const clean = new CollisionWorld(4);
     for (const s of this.collision.segments()) {
       const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2;
-      if (Math.min(s.ax, s.bx) > 6.5 && mz > 0.65 && mz < 2.25) continue;
+      if (Math.min(s.ax, s.bx) > 6.5 && Math.abs(mz) < 2.25) continue;   // 上行/下行扶梯 + 楼梯顶口都打开
       clean.addSegment(s.ax, s.az, s.bx, s.bz);
     }
     this.collision = clean;
@@ -304,8 +304,8 @@ class PlatformScene implements GameScene<'platform'> {
     const hallAmb = new THREE.AmbientLight(0xdbe6f6, 0.95); this.scene.add(hallAmb);
     // 站厅地面：给了铺装贴图，否则一大块纯色板在顶光下毫无质感（西朗站厅看起来"有光泽"就是因为它有地面纹理）
     const floorTex = await this.ctx.assets.texture('/assets/textures/surfaces/T_Ground_Paving.png', { srgb: true, repeat: [10, 5] }).catch(() => null);
-    const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(62, 0.08, 28), new THREE.MeshStandardMaterial({ color: floorTex ? 0xd2d5d6 : 0x9a958c, roughness: 0.86, map: floorTex ?? null }));
-    hallFloor.position.set(41, RISE + 0.21, 0); hallFloor.receiveShadow = true; this.scene.add(hallFloor);
+    const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(64.8, 0.08, 28), new THREE.MeshStandardMaterial({ color: floorTex ? 0xd2d5d6 : 0x9a958c, roughness: 0.86, map: floorTex ?? null }));
+    hallFloor.position.set(39.6, RISE + 0.21, 0); hallFloor.receiveShadow = true; this.scene.add(hallFloor);
     // 站厅补光：站台的灯在 y=3 够不到 5m 以上的厅，不加就是一片平光
     for (const x of [12, 30, 48, 66]) {
       const l = new THREE.PointLight(0xe9f2ff, 26, 22, 1.8);
@@ -470,9 +470,11 @@ class PlatformScene implements GameScene<'platform'> {
         mesh.material = Array.isArray(mesh.material) ? mats : mats[0];
       });
     });
-    bandWalls((ax, az, bx, bz) => this.collision.addSegment(ax, az, bx, bz), { bottomOpen: true, topOpen: false, outer: true });
+    // 顶部开口：合并站厅后，楼梯与下行扶梯也要能从厅里走下去（原来只开了上行扶梯一侧）
+    bandWalls((ax, az, bx, bz) => this.collision.addSegment(ax, az, bx, bz), { bottomOpen: true, topOpen: !!this.mergedConcourse, outer: true });
     // the kit's stair ends at the concourse level at x 6: nothing to stand on beyond it down here
-    this.collision.addSegment(STAIR_TOP_X, -0.62, STAIR_TOP_X, 0.62);
+    // 合并站厅后，x>7.15 是厅里的地板，不能再拿这堵墙堵住楼梯口
+    if (!this.mergedConcourse) this.collision.addSegment(STAIR_TOP_X, -0.62, STAIR_TOP_X, 0.62);
   }
 
   private indexPlatform(root: THREE.Object3D) {
