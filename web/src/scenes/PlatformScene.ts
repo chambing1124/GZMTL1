@@ -292,14 +292,14 @@ class PlatformScene implements GameScene<'platform'> {
     for (const s of c.collisionWorld.segments()) {
       const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2;
       if (mx < 7.55 && mz > -2.5 && mz < 2.5) continue; // keep the escalator opening open
-      this.collision.addSegment(s.ax, s.az, s.bx, s.bz);
+      this.collision.addSegment(s.ax, s.az, s.bx, s.bz, s.y0, s.y1);
     }
     // open the up-escalator top edge: bandWalls closes it for the two-scene version
     const clean = new CollisionWorld(4);
     for (const s of this.collision.segments()) {
       const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2;
       if (Math.min(s.ax, s.bx) > 6.5 && Math.abs(mz) < 2.25) continue;   // 上行/下行扶梯 + 楼梯顶口都打开
-      clean.addSegment(s.ax, s.az, s.bx, s.bz);
+      clean.addSegment(s.ax, s.az, s.bx, s.bz, s.y0, s.y1);
     }
     this.collision = clean;
     this.mergedConcourse = c;

@@ -21,9 +21,11 @@ interface QualityPreset {
 }
 
 export const QUALITY: Record<Quality, QualityPreset> = {
+  // 依据实测（4060 笔记本、2560×1600）：DPR 1.5 + 4×MSAA 的像素/带宽开销约为 1.0 的 2.25 倍，
+  // 是这类机器掉帧的主因。高画质保留后处理与阴影，但把 DPR / MSAA / 阴影贴图压到合理区间。
   low: { maxPixelRatio: 0.85, shadows: false, shadowMapSize: 512, post: false, msaa: 0, anisotropy: 2 },
   medium: { maxPixelRatio: 1.0, shadows: true, shadowMapSize: 1024, post: true, msaa: 0, anisotropy: 4 },
-  high: { maxPixelRatio: 1.5, shadows: true, shadowMapSize: 2048, post: true, msaa: 4, anisotropy: 8 },
+  high: { maxPixelRatio: 1.25, shadows: true, shadowMapSize: 1536, post: true, msaa: 0, anisotropy: 8 },
 };
 
 /**
@@ -166,7 +168,7 @@ export class Engine extends Emitter<EngineEvents> {
   /** last grade set by the active scene, re-applied when a quality change rebuilds the composer */
   private grade: GradeOptions = {};
   private gradePass: ShaderPass | null = null;
-  private dofUserEnabled = true;
+  private dofUserEnabled = false;   // 默认关：第一人称城市漫游里景深只有开销、没有收益
   private lastCamPos: THREE.Vector3 | null = null;
   private stillFor = 0;
   private ssaoPass: SSAOPass | null = null;
@@ -291,6 +293,7 @@ export class Engine extends Emitter<EngineEvents> {
 
   /** 后处理分项开关：SSAO / 景深 / Bloom 互不影响（高画质默认全开）。 */
   setPostFX(opts: { ssao?: boolean; dof?: boolean; bloom?: boolean }) {
+    if (opts.dof !== undefined) this.dofUserEnabled = opts.dof;
     if (opts.ssao !== undefined && this.ssaoPass) this.ssaoPass.enabled = opts.ssao;
     if (opts.dof !== undefined && this.bokehPass) this.bokehPass.enabled = opts.dof;
     if (opts.bloom !== undefined && this.bloomPass) this.bloomPass.enabled = opts.bloom;
@@ -396,7 +399,7 @@ export class Engine extends Emitter<EngineEvents> {
       const dt = Math.min(this.timer.getDelta(), 0.1);
       const t = this.timer.getElapsed();
       this.onUpdate(dt, t);
-      this.render(t);
+      this.render(t, dt);
       this.governor(dt);
     };
     requestAnimationFrame(loop);
@@ -409,7 +412,8 @@ export class Engine extends Emitter<EngineEvents> {
   private shadowFrame = 0;
   private lastShadowCam: THREE.Vector3 | null = null;
 
-  render(t = this.timer.getElapsed()) {
+  render(t = this.timer.getElapsed(), dt = 1 / 60) {
+    this.sampleFrame(dt);
     // 阴影按需更新：只有相机真的移动（>1.2m）或外部请求时才重画。
     // 原来"每 3 帧无条件刷新"在站着不动时也在重算全部投射物，是纯浪费。
     if (this.renderer.shadowMap.enabled) {
@@ -445,6 +449,27 @@ export class Engine extends Emitter<EngineEvents> {
     this.shadowFrame = 0;
   }
 
+  private frameSamples: number[] = [];
+  /** 每帧耗时统计：采样 1 秒的窗口，给 governor 与调试面板用（不要在每帧打印） */
+  private sampleFrame(dt: number) {
+    this.frameSamples.push(dt * 1000);
+    const info = this.renderer.info;
+    (globalThis as any).__gzl1Stats = {
+      fps: Math.round(1000 / Math.max(1e-3, dt)),
+      calls: info.render.calls,
+      triangles: info.render.triangles,
+      geometries: info.memory.geometries,
+      textures: info.memory.textures,
+      programs: info.programs?.length ?? 0,
+    };
+  }
+
+  private framePercentiles(): { p50: number; p95: number; p99: number } {
+    const a = [...this.frameSamples].sort((x, y) => x - y);
+    const q = (p: number) => a[Math.min(a.length - 1, Math.floor(a.length * p))] ?? 0;
+    return { p50: q(0.5), p95: q(0.95), p99: q(0.99) };
+  }
+
   /** Dynamic resolution: drop render scale when sustained fps < 32, recover when > 55. */
   private governor(dt: number) {
     this.fpsAcc += dt;
@@ -454,7 +479,11 @@ export class Engine extends Emitter<EngineEvents> {
     this.fpsAcc = 0;
     this.fpsFrames = 0;
     this.emit('fps', fps);
-    if (fps < 32) {
+    const { p95, p99 } = this.framePercentiles();
+    (globalThis as any).__gzl1Frame = { fps: Math.round(fps), p50: +this.framePercentiles().p50.toFixed(1), p95: +p95.toFixed(1), p99: +p99.toFixed(1), scale: +this.dynamicScale.toFixed(2) };
+    this.frameSamples.length = 0;
+    // 平均 fps 会掩盖长帧：p95 > 33ms（≈30fps）就降档，p95 < 14ms 且连续 6 秒才升档
+    if (fps < 32 || p95 > 33) {
       this.lowFpsSeconds++;
       this.highFpsSeconds = 0;
     } else if (fps > 55) {

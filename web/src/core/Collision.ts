@@ -87,13 +87,19 @@ export class CollisionWorld {
       }
   }
 
+  /** 整份复制（含竖直范围）。场景之间搬碰撞时一律用它，别再手写只会搬 XZ 的循环。 */
+  copyFrom(src: CollisionWorld) {
+    for (const s of src.segments()) this.addSegment(s.ax, s.az, s.bx, s.bz, s.y0, s.y1);
+    for (const d of src.discs()) this.addDisc(d.x, d.z, d.r, d.y0, d.y1);
+  }
+
   /** Keep only segments matching predicate; rebuilds the spatial buckets. */
   filterSegments(predicate: (s: Seg) => boolean) {
     const kept = this.all.filter(predicate);
     const keepDiscs = this.discList.slice();
     this.clear();
-    for (const s of kept) this.addSegment(s.ax, s.az, s.bx, s.bz);
-    for (const d of keepDiscs) this.addDisc(d.x, d.z, d.r);
+    for (const s of kept) this.addSegment(s.ax, s.az, s.bx, s.bz, s.y0, s.y1);
+    for (const d of keepDiscs) this.addDisc(d.x, d.z, d.r, d.y0, d.y1);
   }
 
   /**
@@ -278,20 +284,40 @@ export class CollisionWorld {
   }
 
   /** True when the straight move from a to b crosses any wall (used to block tunnelling at speed). */
-  crosses(ax: number, az: number, bx: number, bz: number): boolean {
+  crosses(ax: number, az: number, bx: number, bz: number, radius = 0.3, feetY?: number, bodyH = 1.75): boolean {
     const r = Math.hypot(bx - ax, bz - az);
-    for (const d of this.nearDiscs((ax + bx) / 2, (az + bz) / 2, r / 2 + 1)) {
+    const y = feetY ?? 0;
+    for (const d of this.nearDiscs((ax + bx) / 2, (az + bz) / 2, r / 2 + radius + 1)) {
+      if (feetY !== undefined && !CollisionWorld.spans(d.y0, d.y1, y, bodyH)) continue;
       const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
       let t = len2 > 1e-9 ? ((d.x - ax) * dx + (d.z - az) * dz) / len2 : 0;
       t = t < 0 ? 0 : t > 1 ? 1 : t;
-      if (Math.hypot(ax + dx * t - d.x, az + dz * t - d.z) < d.r) return true;
+      if (Math.hypot(ax + dx * t - d.x, az + dz * t - d.z) < d.r + radius) return true;
     }
-    for (const s of this.near((ax + bx) / 2, (az + bz) / 2, r / 2 + 0.5)) {
+    for (const s of this.near((ax + bx) / 2, (az + bz) / 2, r / 2 + radius + 0.5)) {
       if (s.enabled === false) continue;
-      if (segIntersect(ax, az, bx, bz, s.ax, s.az, s.bx, s.bz)) return true;
+      if (feetY !== undefined && !CollisionWorld.spans(s.y0, s.y1, y, bodyH)) continue;
+      // 有半径时用「线段-胶囊」近似：把墙段向两侧各扩 radius 后求交
+      if (radius <= 1e-6 ? segIntersect(ax, az, bx, bz, s.ax, s.az, s.bx, s.bz)
+        : segNear(ax, az, bx, bz, s.ax, s.az, s.bx, s.bz, radius)) return true;
     }
     return false;
   }
+}
+
+/** 两线段最近距离小于 r（碰撞用：给墙加半径） */
+function segNear(p0x: number, p0z: number, p1x: number, p1z: number, q0x: number, q0z: number, q1x: number, q1z: number, r: number): boolean {
+  if (segIntersect(p0x, p0z, p1x, p1z, q0x, q0z, q1x, q1z)) return true;
+  const ptSeg = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz || 1;
+    let t = ((x - ax) * dx + (z - az) * dz) / len2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    return Math.hypot(x - (ax + dx * t), z - (az + dz * t));
+  };
+  return ptSeg(p0x, p0z, q0x, q0z, q1x, q1z) <= r
+    || ptSeg(p1x, p1z, q0x, q0z, q1x, q1z) <= r
+    || ptSeg(q0x, q0z, p0x, p0z, p1x, p1z) <= r
+    || ptSeg(q1x, q1z, p0x, p0z, p1x, p1z) <= r;
 }
 
 function segIntersect(p0x: number, p0z: number, p1x: number, p1z: number, q0x: number, q0z: number, q1x: number, q1z: number) {

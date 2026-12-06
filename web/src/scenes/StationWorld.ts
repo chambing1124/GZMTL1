@@ -171,7 +171,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     for (const seg of this.city.collisionWorld.segments()) {
       const mx = (seg.ax + seg.bx) / 2, mz = (seg.az + seg.bz) / 2;
       if (mx > this.origin.x - 5 && mx < this.origin.x + 85 && mz > this.origin.z - 60 && mz < this.origin.z + 40) continue;
-      this.collision.addSegment(seg.ax, seg.az, seg.bx, seg.bz);
+      this.collision.addSegment(seg.ax, seg.az, seg.bx, seg.bz, seg.y0, seg.y1);
     }
     this.hideCityNearStation();
     {
@@ -2499,6 +2499,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     const carInCrossing = this.crossings.some((cx) => this.traffic.some((c) => Math.abs(c.g.position.x - cx) < 8));
     const carApproaching = this.crossings.some((cx) => this.traffic.some((c) => c.v > 0.4 && (c.dir > 0 ? c.g.position.x < cx - 2 && cx - c.g.position.x < 22 : c.g.position.x > cx + 2 && c.g.position.x - cx < 22)));
     for (const w of this.streetWalkers) {
+      (w as any).__px = w.c.position.x; (w as any).__pz = w.c.position.z;
       const pedRed = ((this.signalT + (this.signals[w.crossIdx]?.offset ?? 0)) % 14) >= 8.4;
       if (w.cross && w.idx === 2 && (!pedRed || carInCrossing || carApproaching)) {
         const q = w.queue; const qx = q.x - w.c.position.x, qz = q.z - w.c.position.z, qd = Math.hypot(qx, qz);
@@ -2512,7 +2513,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
         if (dist < 0.22) { w.idx = (w.idx + 1) % w.points.length; w.wait = w.points.length === 3 && w.idx !== 0 ? 0.8 : 0; }
         else { const step = Math.min(dist, w.speed * dt) / Math.max(0.001, dist); w.c.position.x += dx * step; w.c.position.z += dz * step; w.c.rotation.y = Math.atan2(-dx, -dz); }
       }
-      w.c.stride = (w.c.stride ?? 0) + dt * 0.9;
+      {
+        const moved = Math.hypot(w.c.position.x - ((w as any).__px ?? w.c.position.x), w.c.position.z - ((w as any).__pz ?? w.c.position.z));
+        w.c.stride = (w.c.stride ?? 0) + moved;   // 步幅按真实位移推进：停下来脚也停
+      }
       // LOD：50m 外的行人间隔一帧更新、并停止投影，肉眼无差别但省下骨骼与阴影开销
       const farW = Math.hypot(w.c.position.x - this.ctx.player.position.x, w.c.position.z - this.ctx.player.position.z) > 50;
       if (farW) { if (w.c.mesh) w.c.mesh.castShadow = false; if (this.lodTick % 2 === 0) w.c.update(dt * 2); }

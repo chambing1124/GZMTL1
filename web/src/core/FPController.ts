@@ -96,10 +96,16 @@ export class FPController {
     const ox = this.position.x, oz = this.position.z;
     let nx = ox + this.velocity.x * dt;
     let nz = oz + this.velocity.z * dt;
-    if (this.collision && this.collision.crosses(ox, oz, nx, nz)) {
-      nx = ox;
-      nz = oz;
-      this.velocity.multiplyScalar(0.2);
+    if (this.collision) {
+      const fy = this.position.y;
+      if (this.collision.crosses(ox, oz, nx, nz, o.radius, fy, 1.75)) {
+        // Move and slide：先分别试 X / Z 两个分轴，能走的那一轴保留 → 贴着墙滑过去，而不是硬停
+        const blockX = this.collision.crosses(ox, oz, nx, oz, o.radius, fy, 1.75);
+        const blockZ = this.collision.crosses(ox, oz, ox, nz, o.radius, fy, 1.75);
+        if (!blockX) { nz = oz; this.velocity.z *= 0.35; }
+        else if (!blockZ) { nx = ox; this.velocity.x *= 0.35; }
+        else { nx = ox; nz = oz; this.velocity.multiplyScalar(0.15); }
+      }
     }
     this.position.x = nx;
     this.position.z = nz;

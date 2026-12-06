@@ -77,7 +77,7 @@ export default class CJCStationWorld implements GameScene<'stationworld'> {
       const group = new THREE.Group(); group.position.set(this.origin.x + 8, 0.45, this.origin.z); this.concourseGroup = group;
       for (const child of [...this.concourse.scene.children]) group.add(child);
       this.scene.add(group);
-      for (const seg of this.concourse.collisionWorld.segments()) this.collision.addSegment(seg.ax, seg.az, seg.bx, seg.bz);
+      for (const seg of this.concourse.collisionWorld.segments()) this.collision.addSegment(seg.ax, seg.az, seg.bx, seg.bz, seg.y0, seg.y1);
     } catch (e) { swallow('cjcsw.concourse', e); this.concourse = null; }
     this.buildStationV2();
     this.buildExitStreet(this.origin.x + 70, this.origin.z);
