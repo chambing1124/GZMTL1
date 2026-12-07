@@ -6,6 +6,7 @@ import { disposeObject } from '../core/Assets';
 import { dedupeMaterials, bakeStatic } from '../core/bake';
 import { applyStyle } from '../world/style';
 import { setGroupVisible } from '../core/visibility';
+import { DEFAULT_LOOK } from '../core/Engine';
 import { dressHall } from '../world/hallDressing';
 import { Character, outfitFor } from '../world/character';
 import { textBoard } from '../world/markers';
@@ -42,6 +43,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private deckY = -8.6;
   private groundStation = false;
   private arriveInCar = false;
+  /** 到站后先保持车内观感，下车再恢复站台 look */
+  private trainLook = false;
   private stationParams!: SceneParams['stationworld'];
   private stationName = { zh: '陈家祠站', en: 'Chen Clan Academy' };
   readonly id = 'stationworld' as const;
@@ -1955,6 +1958,40 @@ export default class StationWorld implements GameScene<'stationworld'> {
     });
   }
 
+  /** 到站后玩家在车厢里：给一个明确的「下车」交互点 */
+  private addLeaveTrain() {
+    this.ctx.interactor.add({
+      id: 'leave-train', kind: 'door',
+      position: new THREE.Vector3(this.origin.x - 18, this.deckY + 0.9, this.trainZ || (this.origin.z + 6.8)),
+      radius: 6.0,
+      label: () => '下车 · 到站台',
+      onActivate: () => {
+        if (this.carGroup) this.carGroup.visible = false;
+        if (this.trainRoot) this.trainRoot.visible = false;
+        this.trainState = 'waiting';
+        this.trainLook = false;
+        this.applyStationLook();
+        this.ctx.player.teleport(this.origin.x - 60, this.origin.z + 6, -Math.PI / 2, 0);
+        this.ctx.player.position.y = this.deckY;
+        this.ctx.ui.toast('已下车 · 站台', 'ok', 2200);
+      },
+    });
+  }
+
+  /** 站台/站厅的观感（黄昏逆光 + 分级 + ACES），下车后恢复 */
+  private applyStationLook() {
+    const { engine } = this.ctx;
+    engine.setCityPost(true); engine.setExposure(this.station === 'XMK' ? 0.72 : this.station === 'LSLY' ? 0.80 : this.station === 'TYXL' ? 0.82 : 0.84);
+    engine.setGrade(this.station === 'XMK'
+      ? { saturation: 1.04, contrast: 1.12, vignette: 0.20, tint: [1.0, 0.995, 0.985], shadowTint: [0.80, 0.89, 1.14], highlightTint: [1.08, 1.03, 0.95] }
+      : this.station === 'LSLY'
+        ? { saturation: 1.04, contrast: 1.10, vignette: 0.18, tint: [1.0, 0.995, 0.985], shadowTint: [0.80, 0.89, 1.14], highlightTint: [1.06, 1.02, 0.94] }
+      : this.station === 'TYXL'
+        ? { saturation: 1.0, contrast: 1.09, vignette: 0.17, tint: [1.01, 0.998, 1.01], shadowTint: [0.79, 0.87, 1.12], highlightTint: [1.02, 1.0, 1.0] }
+        : { saturation: 1.02, contrast: 1.06, vignette: 0.12, tint: [1.0, 1.0, 1.0], shadowTint: [0.82, 0.90, 1.10], highlightTint: [1.0, 1.0, 1.0] });   // 晴天中性光，去黄调
+    engine.setLook({ toneMapping: THREE.ACESFilmicToneMapping, exposure: this.station === 'XMK' ? 0.72 : this.station === 'LSLY' ? 0.80 : 0.84, bloom: { strength: 0.05, radius: 0.4, threshold: 1.2 } });
+  }
+
   enter() {
     this.ctx.player.ceilingAt = (x, z, y) => this.ceilingAt(x, z, y);
     if (this.station === 'LSLY') this.cleanLSLYOverlaps();
@@ -1969,6 +2006,32 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.guide = new Guide({ ui, scene: this.scene, player, input, arrows: { size: 0.6, step: 2.2, count: 18 } });
     this.guide.setGoals([]);
     this.arriveInCar = !!(this.stationParams as any).handoff;
+    // 到站换乘：用行驶中的那节车厢
+    // （load 是在 prepare 阶段跑的，那时 RideScene 还没 carryCar，takeCar() 必然为空；
+    //   真正能取到车厢的时机是 enter()）
+    if (this.arriveInCar) {
+      const carried = takeCar();
+      if (carried) {
+        this.carGroup?.removeFromParent();
+        carried.removeFromParent();
+        carried.position.set(this.origin.x - 18, this.deckY, this.trainZ || (this.origin.z + 6.8));
+        carried.rotation.set(0, 0, 0);
+        this.scene.add(carried);
+        this.carGroup = carried;
+        this.trainState = 'atPlatform';
+        if (this.trainRoot) this.trainRoot.visible = false;
+        setGroupVisible(this.carGroup, true);
+        console.warn('[station] 到站车厢：沿用行驶中的 ride car');
+        // 车内的观感要和行驶中一致：关掉城市后处理、用 DEFAULT_LOOK
+        try {
+          this.ctx.engine.setCityPost(false);
+          this.ctx.engine.setGrade({ saturation: 1.06, contrast: 1.08, vignette: 0.2, tint: [0.995, 1.0, 1.0] });
+          this.ctx.engine.setLook(DEFAULT_LOOK);
+          this.trainLook = true;
+        } catch (e) { swallow('station.trainLook', e); }
+        this.addLeaveTrain();
+      }
+    }
     player.collision = this.collision; player.bounds = null; player.opts.eyeHeight = 1.6;
     this.prevWalk = player.opts.walkSpeed; this.prevRun = player.opts.runSpeed; this.prevEye = player.opts.eyeHeight;
     // 站厅↔地面垂直交通：把原来的裸露坡道改成带侧墙的楼梯间（可见台阶 + 扶手）
@@ -2169,15 +2232,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     ui.showHud(true, 'walk'); this.setZone();
     ui.toast(this.stationName.zh + ' · 站台 → 站厅 → 出站', 'info', 5000);
     // XMK 是黄昏强逆光 + 大面灰白寺院：0.9 会整栋过曝，压到 0.72 才留得住瓦和木构的层次
-    engine.setCityPost(true); engine.setExposure(this.station === 'XMK' ? 0.72 : this.station === 'LSLY' ? 0.80 : this.station === 'TYXL' ? 0.82 : 0.84);
-    engine.setGrade(this.station === 'XMK'
-      ? { saturation: 1.04, contrast: 1.12, vignette: 0.20, tint: [1.0, 0.995, 0.985], shadowTint: [0.80, 0.89, 1.14], highlightTint: [1.08, 1.03, 0.95] }
-      : this.station === 'LSLY'
-        ? { saturation: 1.04, contrast: 1.10, vignette: 0.18, tint: [1.0, 0.995, 0.985], shadowTint: [0.80, 0.89, 1.14], highlightTint: [1.06, 1.02, 0.94] }
-      : this.station === 'TYXL'
-        ? { saturation: 1.0, contrast: 1.09, vignette: 0.17, tint: [1.01, 0.998, 1.01], shadowTint: [0.79, 0.87, 1.12], highlightTint: [1.02, 1.0, 1.0] }
-        : { saturation: 1.02, contrast: 1.06, vignette: 0.12, tint: [1.0, 1.0, 1.0], shadowTint: [0.82, 0.90, 1.10], highlightTint: [1.0, 1.0, 1.0] });   // 晴天中性光，去黄调
-    engine.setLook({ toneMapping: THREE.ACESFilmicToneMapping, exposure: this.station === 'XMK' ? 0.72 : this.station === 'LSLY' ? 0.80 : 0.84, bloom: { strength: 0.05, radius: 0.4, threshold: 1.2 } });
+    this.applyStationLook();
     // 扶梯：上行 / 下行两个独立交互点（不再用"切换方向"，避免只看到上行）
     {
       const ride = (down: boolean) => {
