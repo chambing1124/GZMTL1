@@ -386,8 +386,8 @@ export class RideScene implements GameScene<'ride'> {
         return mesh;
       };
       part(new THREE.BoxGeometry(GANGWAY + 0.1, 0.05, GANG_W + 0.1), dark, -0.02, 0);
-      // 连接处不再放整块侧板：留一个通透的贯通道（原来那块半透明色块正是玩家圈的"门板色块"）
-      if (false) for (const sz of [-1, 1]) part(new THREE.BoxGeometry(GANGWAY + 0.1, 1.95, 0.05), bellows, 0.975, sz * (GANG_W / 2 + 0.05));
+      // 两侧必须封死（否则从缝里能直接看到车外）；用不透光的深色风挡布，和车内同色
+      for (const sz of [-1, 1]) part(new THREE.BoxGeometry(GANGWAY + 0.1, 1.95, 0.05), bellowsSolid, 0.975, sz * (GANG_W / 2));
       part(new THREE.BoxGeometry(GANGWAY + 0.1, 0.05, GANG_W + 0.1), bellowsSolid, 1.95, 0);
       // gangway ceiling：补上两节车厢顶板之间那道缝（抬头不再直接看到外面）
       part(new THREE.BoxGeometry(GANGWAY + 0.24, 0.06, CAR.w + 0.16), wallM, CAR.h + 0.06, 0);
@@ -1164,6 +1164,12 @@ export class RideScene implements GameScene<'ride'> {
     const st = this.dest;
     if (st.explorable) {
       // 到站不切场景：留在车里，开门，等玩家按 E 下车（这样车厢全程是同一节）
+      if (this.placed !== this.stops.length - 1) { this.placed = this.stops.length - 1; this.placeStation(this.dest, this.D, this.plat); }
+      // 到站后车窗外应当是站台，而不是隧道壳：藏掉隧道/郊野，只留站台组
+      this.tunnel.visible = false;
+      this.open.visible = false;
+      this.stationGroup.visible = true;
+      if (this.sky) { this.sky.sun.visible = false; this.sky.hemi.visible = false; }
       this.doorTarget = 1;
       chime('arrive');
       announce(`${st.name.zh}到了。按 E 下车到站台。`, `Arrived at ${st.name.en}. Press E to step out.`);
