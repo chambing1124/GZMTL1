@@ -43,6 +43,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private deckY = -8.6;
   private groundStation = false;
   private arriveInCar = false;
+  /** 场景固定灯光（到站时压暗，让车厢内观感贴近行驶中；下车恢复） */
+  private stationLights: Array<{ l: THREE.Light; i: number }> = [];
   /** 到站后先保持车内观感，下车再恢复站台 look */
   private trainLook = false;
   private stationParams!: SceneParams['stationworld'];
@@ -1970,6 +1972,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
         if (this.trainRoot) this.trainRoot.visible = false;
         this.trainState = 'waiting';
         this.trainLook = false;
+        for (const e of this.stationLights) if ((e.l as unknown as { isLight?: boolean }).isLight) e.l.intensity = e.i;
         this.applyStationLook();
         this.ctx.player.teleport(this.origin.x - 60, this.origin.z + 6, -Math.PI / 2, 0);
         this.ctx.player.position.y = this.deckY;
@@ -2030,6 +2033,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
           this.trainLook = true;
         } catch (e) { swallow('station.trainLook', e); }
         this.addLeaveTrain();
+        for (const e of this.stationLights) if ((e.l as unknown as { isLight?: boolean }).isLight) e.l.intensity = e.i * 0.18;
       }
     }
     player.collision = this.collision; player.bounds = null; player.opts.eyeHeight = 1.6;
