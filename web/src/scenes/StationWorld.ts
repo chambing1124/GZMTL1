@@ -2032,6 +2032,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
           this.ctx.engine.setLook(DEFAULT_LOOK);
           this.trainLook = true;
         } catch (e) { swallow('station.trainLook', e); }
+        // 把玩家放进车厢本地中心（不依赖固定偏移），并同步 trainZ
+        this.trainZ = carried.position.z;
+        carried.updateMatrixWorld(true);
+        const c0 = new THREE.Vector3(0, 0, 0).applyMatrix4(carried.matrixWorld);
+        this.ctx.player.teleport(c0.x, c0.z, -Math.PI / 2, 0);
+        this.ctx.player.position.y = this.deckY;
         this.addLeaveTrain();
         for (const e of this.stationLights) if ((e.l as unknown as { isLight?: boolean }).isLight) e.l.intensity = e.i * 0.18;
       }
@@ -2234,6 +2240,19 @@ export default class StationWorld implements GameScene<'stationworld'> {
         },
       });
     }
+    (window as any).__gzl1CarDebug = () => {
+      const car = this.carGroup;
+      const pl = this.ctx.player.position;
+      const info: any = { scene: this.station, player: [+pl.x.toFixed(1), +pl.y.toFixed(2), +pl.z.toFixed(1)], trainZ: this.trainZ, deckY: this.deckY };
+      if (car) {
+        car.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(car);
+        info.car = { uuid: car.uuid.slice(0, 8), pos: [+car.position.x.toFixed(1), +car.position.y.toFixed(2), +car.position.z.toFixed(1)],
+          box: [[+b.min.x.toFixed(1), +b.min.y.toFixed(1), +b.min.z.toFixed(1)], [+b.max.x.toFixed(1), +b.max.y.toFixed(1), +b.max.z.toFixed(1)]],
+          inside: pl.x > b.min.x && pl.x < b.max.x && pl.z > b.min.z && pl.z < b.max.z, visible: car.visible };
+      }
+      return info;
+    };
     this.zone = 'station';
     ui.showHud(true, 'walk'); this.setZone();
     ui.toast(this.stationName.zh + ' · 站台 → 站厅 → 出站', 'info', 5000);
