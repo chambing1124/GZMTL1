@@ -24,6 +24,7 @@ import { h, clear } from '../ui/dom';
 import { ACCEL, BRAKE, HANDOFF_DIST, VMAX, clock, nextStop, terminusOf } from '../world/train';
 import { ESC, ESC_SPEED, HANDOVER_UP_X, RISE, STAIR_TOP_X, bandAt, bandWalls } from '../world/escalator';
 import { softenHall } from '../world/style';
+import { takeCar } from './carCarry';
 import { dressHall } from '../world/hallDressing';
 import { swallow } from '../core/log';
 import { Guide, NavGrid, type GuideGoal } from '../world/guide';
@@ -159,6 +160,8 @@ class PlatformScene implements GameScene<'platform'> {
   /** the concourse above, loaded when the player heads for the escalators */
   private concourse: Prepared<'concourse'> | null = null;
   private mergedConcourse: ConcourseScene | null = null;
+  /** 玩家上车后显示的车厢：行驶中用的那一节，避免到站后换成 kit 空壳（割裂 + 卡顿） */
+  private rideCar: { obj: THREE.Object3D; tr: Track } | null = null;
   private mergedFloor: THREE.Mesh[] = [];
   private concourseZone = false;
   private hintShown = false;
@@ -1053,6 +1056,10 @@ class PlatformScene implements GameScene<'platform'> {
       } else if (tr.state === 'arriving' || tr.state === 'departing') hum = Math.max(hum, (0.45 * tr.v) / VMAX);
     }
     if (carry) player.position.x += carry;
+    if (this.rideCar) {
+      const rc = this.rideCar, tr = rc.tr, dir = tr.side === 'N' ? -1 : 1;
+      rc.obj.position.set(tr.stop.x + tr.x + dir * -11.4, tr.stop.y, tr.stop.z);
+    }
     // escalators carry whoever stands on them
     const band = this.fallback ? null : bandAt(player.position.x, player.position.z);
     if (band?.dir) player.position.x += band.dir * ESC_SPEED * dt;
@@ -1214,8 +1221,28 @@ class PlatformScene implements GameScene<'platform'> {
     tr.ride = this.ctx.nav.prepare('ride', { from: this.station.key, to: tr.next.key, direction: tr.d });
   }
 
+  private attachRideCar(tr: Track) {
+    const carried = takeCar();
+    if (!carried) return;
+    const dir = tr.side === 'N' ? -1 : 1;
+    carried.rotation.y = dir < 0 ? Math.PI : 0;
+    carried.position.set(tr.stop.x + tr.x + dir * -11.4, tr.stop.y, tr.stop.z);
+    this.scene.add(carried);
+    if (tr.train) tr.train.visible = false;      // 外壳让位给真实车厢，避免双层几何打架
+    this.rideCar = { obj: carried, tr };
+  }
+
+  private detachRideCar() {
+    if (!this.rideCar) return;
+    const { obj, tr } = this.rideCar;
+    obj.removeFromParent();
+    if (tr.train) tr.train.visible = true;
+    this.rideCar = null;
+  }
+
   private board(tr: Track) {
     tr.aboard = true;
+    this.attachRideCar(tr);
     tr.offT = -1;
     if (tr.state === 'standing' || tr.state === 'closing') {
       tr.boardedT = tr.t;
@@ -1226,6 +1253,7 @@ class PlatformScene implements GameScene<'platform'> {
 
   private stepOff(tr: Track) {
     tr.aboard = false;
+    this.detachRideCar();
     tr.hold = false;
     tr.jump = false;
     tr.offT = tr.t;

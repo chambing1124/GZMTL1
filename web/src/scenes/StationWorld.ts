@@ -2145,8 +2145,25 @@ export default class StationWorld implements GameScene<'stationworld'> {
       if (this.carGroup) this.carGroup.removeFromParent();
       carried.removeFromParent();
       carried.position.set(this.origin.x - 18, this.deckY, this.trainZ || (this.origin.z + 11.2));
-      this.scene.add(carried); this.carGroup = carried; this.decorateCar(carried as THREE.Group);
+      this.scene.add(carried); this.carGroup = carried;   // 直接沿用行驶中的车厢，不再二次装饰（否则内饰会变）
       if (this.trainRoot) this.trainRoot.visible = false;
+    }
+    // 到站后玩家在车厢里：给一个明确的"下车"交互点，避免找不到车门
+    if (this.arriveInCar && carried) {
+      this.ctx.interactor.add({
+        id: 'leave-train', kind: 'door',
+        position: new THREE.Vector3(this.origin.x - 18, this.deckY + 0.9, (this.trainZ || this.origin.z)),
+        radius: 6.0,
+        label: () => '下车 · 到站台',
+        onActivate: () => {
+          if (this.carGroup) this.carGroup.visible = false;
+          if (this.trainRoot) this.trainRoot.visible = false;
+          this.trainState = 'waiting';
+          this.ctx.player.teleport(this.origin.x - 60, this.origin.z + 6, -Math.PI / 2, 0);
+          this.ctx.player.position.y = this.deckY;   // 站台层：heightAt 在个别位置会给出站厅标高
+          this.ctx.ui.toast('已下车 · 站台', 'ok', 2200);
+        },
+      });
     }
     this.zone = 'station';
     ui.showHud(true, 'walk'); this.setZone();

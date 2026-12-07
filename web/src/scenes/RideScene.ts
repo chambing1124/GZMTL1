@@ -384,7 +384,8 @@ export class RideScene implements GameScene<'ride'> {
         return mesh;
       };
       part(new THREE.BoxGeometry(GANGWAY + 0.1, 0.05, GANG_W + 0.1), dark, -0.02, 0);
-      for (const sz of [-1, 1]) part(new THREE.BoxGeometry(GANGWAY + 0.1, 1.95, 0.05), bellows, 0.975, sz * (GANG_W / 2 + 0.05));
+      // 连接处不再放整块侧板：留一个通透的贯通道（原来那块半透明色块正是玩家圈的"门板色块"）
+      if (false) for (const sz of [-1, 1]) part(new THREE.BoxGeometry(GANGWAY + 0.1, 1.95, 0.05), bellows, 0.975, sz * (GANG_W / 2 + 0.05));
       part(new THREE.BoxGeometry(GANGWAY + 0.1, 0.05, GANG_W + 0.1), bellowsSolid, 1.95, 0);
       const glow = new THREE.Mesh(new THREE.BoxGeometry(GANGWAY + 0.1, 0.02, GANG_W - 0.12), new THREE.MeshBasicMaterial({ color: 0xffe7bf }));
       glow.position.set(x, 0.03, 0); others.add(glow);
