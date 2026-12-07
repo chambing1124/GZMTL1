@@ -2177,6 +2177,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
       // 只有陈家祠有 1:1 宗祠场地；其它站不能跑到这里（否则会拿到 0.2 的兜底值）
       const terrace = this.station === 'CJC' ? this.cjcGround(px, pz) : null;
       if (terrace !== null) return terrace;
+      // 车内：高度固定为车厢地板（到站后玩家在车里，不能被他上方的站厅楼板"吸"上去）
+      if (Math.abs(pz - this.trainZ) < 1.9 && Math.abs(px - (this.origin.x - 18)) < 8.4) return this.deckY;
       // 站体三块区域，按**玩家所在高度**判定，避免上下两层互相抢：
       //   1) 站厅层（站厅包围盒内、且人已在 0.45 附近）→ 站厅地板
       //   2) 站体矩形内（人在站台深度）→ 站台标高
