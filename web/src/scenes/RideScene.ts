@@ -387,13 +387,23 @@ export class RideScene implements GameScene<'ride'> {
       // 连接处不再放整块侧板：留一个通透的贯通道（原来那块半透明色块正是玩家圈的"门板色块"）
       if (false) for (const sz of [-1, 1]) part(new THREE.BoxGeometry(GANGWAY + 0.1, 1.95, 0.05), bellows, 0.975, sz * (GANG_W / 2 + 0.05));
       part(new THREE.BoxGeometry(GANGWAY + 0.1, 0.05, GANG_W + 0.1), bellowsSolid, 1.95, 0);
+      // gangway ceiling：补上两节车厢顶板之间那道缝（抬头不再直接看到外面）
+      part(new THREE.BoxGeometry(GANGWAY + 0.24, 0.06, CAR.w + 0.16), wallM, CAR.h + 0.06, 0);
       const glow = new THREE.Mesh(new THREE.BoxGeometry(GANGWAY + 0.1, 0.02, GANG_W - 0.12), new THREE.MeshBasicMaterial({ color: 0xffe7bf }));
       glow.position.set(x, 0.03, 0); others.add(glow);
       for (const xx of [x - GANGWAY / 2, x + GANGWAY / 2]) {
         part(new THREE.BoxGeometry(0.08, 1.95, 0.08), steel, 0.98, -GANG_W / 2);
         part(new THREE.BoxGeometry(0.08, 1.95, 0.08), steel, 0.98, GANG_W / 2);
       }
-      for (let k = 0; k < 4; k++) part(new THREE.BoxGeometry(0.04, 1.96, GANG_W + 0.14), steel, 0.98, 0).position.set(x - GANGWAY / 2 + 0.15 + k * 0.3, 0.98, 0);
+      // 风挡肋条改成上下两条横梁：原来是一整块 1.96m 高的钢板横在贯通道里，
+      // 从车内看就是一块挡住的"色块"，人也过不去
+      for (let k = 0; k < 4; k++) {
+        const rx = x - GANGWAY / 2 + 0.15 + k * 0.3;
+        const barTop = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, GANG_W + 0.14), steel);
+        barTop.position.set(rx, 1.86, 0); others.add(barTop);
+        const barBot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, GANG_W + 0.14), steel);
+        barBot.position.set(rx, 0.06, 0); others.add(barBot);
+      }
     }
     // a light in each neighbouring car; the far cars glow from their light strips and the fill
     for (const off of CAR_OFFSETS) {
@@ -401,7 +411,9 @@ export class RideScene implements GameScene<'ride'> {
       pl.position.set(off, CAR.h - 0.15, 0);
       others.add(pl);
     }
-    this.scene.add(others);
+    // 整列编组挂到玩家所在车厢上：这样车厢之间的贯通道后面是下一节车厢，
+    // 而不是车站/轨道（只带一节车时，贯通口会直接看穿到外面）
+    car.add(others);
     void wallM;
     // collision: car ends around the gangway openings (solid at the two ends of the train), gangway sides
     const hw = CAR.w / 2;
