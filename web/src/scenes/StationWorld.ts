@@ -2032,13 +2032,19 @@ export default class StationWorld implements GameScene<'stationworld'> {
           this.ctx.engine.setLook(DEFAULT_LOOK);
           this.trainLook = true;
         } catch (e) { swallow('station.trainLook', e); }
-        // 把玩家放进车厢本地中心（不依赖固定偏移），并同步 trainZ
         this.trainZ = carried.position.z;
+        const onFoot = !!(this.stationParams as any).onFoot;
         carried.updateMatrixWorld(true);
-        const c0 = new THREE.Vector3(0, 0, 0).applyMatrix4(carried.matrixWorld);
-        this.ctx.player.teleport(c0.x, c0.z, -Math.PI / 2, 0);
-        this.ctx.player.position.y = this.deckY;
-        this.addLeaveTrain();
+        if (onFoot) {
+          // 已经在车外：落在站台，车就在旁边（同一节车厢，不再出现"第二辆车"）
+          this.ctx.player.teleport(this.origin.x - 60, this.origin.z + 6, -Math.PI / 2, 0);
+          this.ctx.player.position.y = this.deckY;
+        } else {
+          const c0 = new THREE.Vector3(0, 0, 0).applyMatrix4(carried.matrixWorld);
+          this.ctx.player.teleport(c0.x, c0.z, -Math.PI / 2, 0);
+          this.ctx.player.position.y = this.deckY;
+          this.addLeaveTrain();
+        }
         for (const e of this.stationLights) if ((e.l as unknown as { isLight?: boolean }).isLight) e.l.intensity = e.i * 0.18;
       }
     }

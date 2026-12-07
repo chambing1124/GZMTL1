@@ -112,6 +112,8 @@ export class RideScene implements GameScene<'ride'> {
   private get useWorld() { return this.dest.explorable && this.dest.key !== 'XL'; }
   private carGroup: THREE.Group | null = null;
   private handingOff = false;
+  /** 玩家按 E 下车：只有这一刻才交接场景 */
+  private exiting = false;
   private approachCalled = false;
   private jumping = false;
   private jumpPending = false;
@@ -1039,6 +1041,7 @@ export class RideScene implements GameScene<'ride'> {
         blink: false,
         before: () => {
           if (this.carGroup) carryCar(this.carGroup);
+          (p.params as any).onFoot = true;   // 玩家已经下车，落地在站台而不是车厢里
           (p.params as any).handoff = { pose: this.pose(), remaining: Math.max(0, this.D - this.s), v: this.phase === 'run' ? this.v : 0, jump: this.jumpQueued };
         },
       })
@@ -1100,7 +1103,7 @@ export class RideScene implements GameScene<'ride'> {
         }
         if (this.stripAt !== si) this.refreshStrip();
         this.updatePis();
-        if (this.useWorld && this.D - this.s <= HANDOFF_DIST) this.tryHandoff();
+        // 到站不再自动切场景：停稳后由玩家自己按 E 下车（见 arrive() 的出口交互）
         if (this.D - this.s < 0.03) this.arrive();
         break;
       }
@@ -1110,8 +1113,9 @@ export class RideScene implements GameScene<'ride'> {
         if (this.useWorld && !this.handingOff && !this.left) {
           const ps = this.prep?.state;
           const now = performance.now();
-          if (ps === 'ready') this.tryHandoff();
-          else if (!this.ctx.ui.modalOpen && now >= this.retryAt && (ps !== 'loading' || now - this.stoppedAt > 8000)) this.fallbackPlatform();
+          // 玩家按了 E（this.exiting）才交接；否则就停在站里等
+          if (this.exiting && ps === 'ready') this.tryHandoff();
+          else if (this.exiting && !this.ctx.ui.modalOpen && now >= this.retryAt && (ps !== 'loading' || now - this.stoppedAt > 8000)) this.fallbackPlatform();
         }
         break;
     }
@@ -1159,11 +1163,21 @@ export class RideScene implements GameScene<'ride'> {
     this.refreshStrip();
     const st = this.dest;
     if (st.explorable) {
-      // normally handed over 150 m out; the 'arrived' phase keeps trying (see update)
+      // 到站不切场景：留在车里，开门，等玩家按 E 下车（这样车厢全程是同一节）
+      this.doorTarget = 1;
+      chime('arrive');
+      announce(`${st.name.zh}到了。按 E 下车到站台。`, `Arrived at ${st.name.en}. Press E to step out.`);
+      const pl = this.ctx.player.position;
+      this.ctx.interactor.add({
+        id: 'ride-exit', kind: 'door',
+        position: new THREE.Vector3(pl.x, pl.y + 0.9, pl.z),
+        radius: 6.0,
+        label: () => 'E 下车 · 站台',
+        onActivate: () => { this.exiting = true; },
+      });
       this.ctx.store.setLocation({ scene: 'ride', station: st.key, direction: this.dir });
       return;
     }
-    this.doorTarget = 1;
     chime('arrive');
     announce(`${st.name.zh}到了，本站暂不开放出站探索。请在线路图上选择下一个目的地。`, `We are now at ${st.name.en}. Please choose your next destination on the line map.`);
     this.arriveTimer = window.setTimeout(() => {
