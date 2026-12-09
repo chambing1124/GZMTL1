@@ -121,6 +121,33 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
     site.position.set(sx, .18, sz);
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     host.scene.add(site);
+    // 按包围盒找门扇（GateTile 不是门板）：薄、宽 0.6~2.8、高 1.8~4.6，位于门洞附近
+    {
+      const leaves: Array<{ m: THREE.Mesh; bb: THREE.Box3 }> = [];
+      site.updateMatrixWorld(true);
+      site.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !m.geometry) return;
+        const bb = new THREE.Box3().setFromObject(m);
+        const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y, d = bb.max.z - bb.min.z;
+        if (w < 0.6 || w > 2.8 || h < 1.8 || h > 4.6 || d > 0.5) return;
+        const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+        if (Math.abs(cx - (sx + 0)) > 3.0 && Math.abs(cx - sx) > 3.0) return;
+        if (cz < gateZ - 1.2 || cz > gateZ + 1.2) return;
+        leaves.push({ m, bb });
+      });
+      console.warn('[cjc] 门扇候选:', leaves.length);
+      let k = 0;
+      for (const { m, bb } of leaves) {
+        const pivot = new THREE.Vector3(k % 2 ? bb.max.x : bb.min.x, bb.min.y, (bb.min.z + bb.max.z) / 2);
+        const hinge = new THREE.Group();
+        hinge.position.copy(pivot);
+        site.add(hinge);
+        hinge.attach(m);
+        hinge.rotation.y = (k % 2 ? -1 : 1) * 1.9;
+        k++;
+      }
+    }
     // 大门两扇门板转开（原来门是关着的、碰撞却留了洞，走过去像"穿门"）
     {
       const bbAll = new THREE.Box3().setFromObject(site);
