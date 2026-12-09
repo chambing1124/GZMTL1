@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1200" viewBox="0 0 2300 1200">
+<defs><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.16"/></filter></defs>
+<rect width="2300" height="1200" fill="#f7f7f5"/>
+<text x="1150" y="56" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="30" font-weight="700" fill="#1a202c">广州地铁 1 号线 · 玩家主线（通勤 — 探索 — 返程）</text>
+<text x="1150" y="88" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="16" fill="#718096">核心判据：玩家看到的场景，必须就是他下一步进入的场景</text>
+<rect x="970" y="556" width="360" height="116" rx="22" fill="#1a202c" filter="url(#sh)"/>
+<text x="1150" y="602" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="27" font-weight="700" fill="#fff">一次完整通勤</text>
+<text x="1150" y="638" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#a0aec0">站台 → 站厅 → 闸机 → 街区 → 回程</text>
+<path d="M 970 614 C 850 614, 850 420, 850 420" stroke="#2b6cb0" stroke-width="3.4" fill="none" opacity="0.82"/>
+<rect x="650" y="389" width="200" height="62" rx="14" fill="#2b6cb0" filter="url(#sh)"/>
+<text x="750" y="417" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="21" font-weight="700" fill="#fff">1 乘车 → 到站</text>
+<text x="750" y="441" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#eaf2ff" opacity="0.92">不按 E，直接走下车</text>
+<path d="M 650 420 C 668 420, 598 369, 616 369" stroke="#2b6cb0" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="369" r="3.4" fill="#2b6cb0" opacity="0.85"/>
+<text x="608" y="374.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">车厢内自由走动、看窗外</text>
+<path d="M 650 420 C 668 420, 598 403, 616 403" stroke="#2b6cb0" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="403" r="3.4" fill="#2b6cb0" opacity="0.85"/>
+<text x="608" y="408.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">距站 150m 提前交接：减速 / 停车 / 开门都在真站台里发生</text>
+<path d="M 650 420 C 668 420, 598 437, 616 437" stroke="#2b6cb0" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="437" r="3.4" fill="#2b6cb0" opacity="0.85"/>
+<text x="608" y="442.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">停稳自动开门 → 走出车门即站台（无 E）</text>
+<path d="M 650 420 C 668 420, 598 471, 616 471" stroke="#2b6cb0" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="471" r="3.4" fill="#2b6cb0" opacity="0.85"/>
+<text x="608" y="476.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">玩家看到的站台 = 下一步脚下的站台</text>
+<path d="M 970 614 C 850 614, 850 614, 850 614" stroke="#2f855a" stroke-width="3.4" fill="none" opacity="0.82"/>
+<rect x="650" y="583" width="200" height="62" rx="14" fill="#2f855a" filter="url(#sh)"/>
+<text x="750" y="611" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="21" font-weight="700" fill="#fff">2 站台 → 站厅</text>
+<text x="750" y="635" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#eaf2ff" opacity="0.92">同一场景内换层</text>
+<path d="M 650 614 C 668 614, 598 563, 616 563" stroke="#2f855a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="563" r="3.4" fill="#2f855a" opacity="0.85"/>
+<text x="608" y="568.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">扶梯上行，高度连续 −8.6 → 0.45</text>
+<path d="M 650 614 C 668 614, 598 597, 616 597" stroke="#2f855a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="597" r="3.4" fill="#2f855a" opacity="0.85"/>
+<text x="608" y="602.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">地面站厅：站务 / 问询工作人员可对话</text>
+<path d="M 650 614 C 668 614, 598 631, 616 631" stroke="#2f855a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="631" r="3.4" fill="#2f855a" opacity="0.85"/>
+<text x="608" y="636.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">换层只做高度与可见性，不切场景</text>
+<path d="M 650 614 C 668 614, 598 665, 616 665" stroke="#2f855a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="665" r="3.4" fill="#2f855a" opacity="0.85"/>
+<text x="608" y="670.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">站厅导视与出口方向一致</text>
+<path d="M 970 614 C 850 614, 850 808, 850 808" stroke="#b7791f" stroke-width="3.4" fill="none" opacity="0.82"/>
+<rect x="650" y="777" width="200" height="62" rx="14" fill="#b7791f" filter="url(#sh)"/>
+<text x="750" y="805" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="21" font-weight="700" fill="#fff">3 闸机 → 出口</text>
+<text x="750" y="829" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#eaf2ff" opacity="0.92">E 出站，但要看得到外面</text>
+<path d="M 650 808 C 668 808, 598 757, 616 757" stroke="#b7791f" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="757" r="3.4" fill="#b7791f" opacity="0.85"/>
+<text x="608" y="762.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">闸机前按 E：门开、玩家走过去</text>
+<path d="M 650 808 C 668 808, 598 791, 616 791" stroke="#b7791f" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="791" r="3.4" fill="#b7791f" opacity="0.85"/>
+<text x="608" y="796.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">出口 = 玻璃门 + 门后街区实景</text>
+<path d="M 650 808 C 668 808, 598 825, 616 825" stroke="#b7791f" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="825" r="3.4" fill="#b7791f" opacity="0.85"/>
+<text x="608" y="830.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">禁止用黑色色块敷衍出口</text>
+<path d="M 650 808 C 668 808, 598 859, 616 859" stroke="#b7791f" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="616" cy="859" r="3.4" fill="#b7791f" opacity="0.85"/>
+<text x="608" y="864.5" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">出站即入街区，无加载黑屏</text>
+<path d="M 1330 614 C 1450 614, 1450 369, 1450 369" stroke="#9b2c2c" stroke-width="3.4" fill="none" opacity="0.82"/>
+<rect x="1450" y="338" width="200" height="62" rx="14" fill="#9b2c2c" filter="url(#sh)"/>
+<text x="1550" y="366" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="21" font-weight="700" fill="#fff">4 街区探索</text>
+<text x="1550" y="390" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#eaf2ff" opacity="0.92">本站人文的主战场</text>
+<path d="M 1650 369 C 1632 369, 1702 301, 1684 301" stroke="#9b2c2c" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="301" r="3.4" fill="#9b2c2c" opacity="0.85"/>
+<text x="1692" y="306.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">路线指引：地面箭头 / 导航持续指向地标</text>
+<path d="M 1650 369 C 1632 369, 1702 335, 1684 335" stroke="#9b2c2c" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="335" r="3.4" fill="#9b2c2c" opacity="0.85"/>
+<text x="1692" y="340.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">3 类店铺：非遗 · 人文历史 · 特色饮食</text>
+<path d="M 1650 369 C 1632 369, 1702 369, 1684 369" stroke="#9b2c2c" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="369" r="3.4" fill="#9b2c2c" opacity="0.85"/>
+<text x="1692" y="374.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">每家店配图文面板，讲清本站特色</text>
+<path d="M 1650 369 C 1632 369, 1702 403, 1684 403" stroke="#9b2c2c" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="403" r="3.4" fill="#9b2c2c" opacity="0.85"/>
+<text x="1692" y="408.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">地标可进入参观 + 讲解员讲历史</text>
+<path d="M 1650 369 C 1632 369, 1702 437, 1684 437" stroke="#9b2c2c" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="437" r="3.4" fill="#9b2c2c" opacity="0.85"/>
+<text x="1692" y="442.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">天环 = 商场内部，店员售卖非遗商品</text>
+<path d="M 1330 614 C 1450 614, 1450 597, 1450 597" stroke="#553c9a" stroke-width="3.4" fill="none" opacity="0.82"/>
+<rect x="1450" y="566" width="200" height="62" rx="14" fill="#553c9a" filter="url(#sh)"/>
+<text x="1550" y="594" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="21" font-weight="700" fill="#fff">5 回程 → 上车</text>
+<text x="1550" y="618" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#eaf2ff" opacity="0.92">闭环回到列车</text>
+<path d="M 1650 597 C 1632 597, 1702 529, 1684 529" stroke="#553c9a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="529" r="3.4" fill="#553c9a" opacity="0.85"/>
+<text x="1692" y="534.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">指引回地铁口 → E 进站（站厅与出站时一致）</text>
+<path d="M 1650 597 C 1632 597, 1702 563, 1684 563" stroke="#553c9a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="563" r="3.4" fill="#553c9a" opacity="0.85"/>
+<text x="1692" y="568.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">闸机 E 开门 → 扶梯下行 → 站台</text>
+<path d="M 1650 597 C 1632 597, 1702 597, 1684 597" stroke="#553c9a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="597" r="3.4" fill="#553c9a" opacity="0.85"/>
+<text x="1692" y="602.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">双向指示牌：西朗 / 广州东站</text>
+<path d="M 1650 597 C 1632 597, 1702 631, 1684 631" stroke="#553c9a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="631" r="3.4" fill="#553c9a" opacity="0.85"/>
+<text x="1692" y="636.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">倒计时 ≤60s → 列车由远及近驶入</text>
+<path d="M 1650 597 C 1632 597, 1702 665, 1684 665" stroke="#553c9a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="665" r="3.4" fill="#553c9a" opacity="0.85"/>
+<text x="1692" y="670.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">停稳开门 → 直接走进去，去下一站</text>
+<path d="M 1330 614 C 1450 614, 1450 842, 1450 842" stroke="#0f6f7a" stroke-width="3.4" fill="none" opacity="0.82"/>
+<rect x="1450" y="811" width="200" height="62" rx="14" fill="#0f6f7a" filter="url(#sh)"/>
+<text x="1550" y="839" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="21" font-weight="700" fill="#fff">6 沉浸感红线</text>
+<text x="1550" y="863" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="13" fill="#eaf2ff" opacity="0.92">唯一判据</text>
+<path d="M 1650 842 C 1632 842, 1702 757, 1684 757" stroke="#0f6f7a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="757" r="3.4" fill="#0f6f7a" opacity="0.85"/>
+<text x="1692" y="762.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">看到的场景 = 下一步进入的场景</text>
+<path d="M 1650 842 C 1632 842, 1702 791, 1684 791" stroke="#0f6f7a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="791" r="3.4" fill="#0f6f7a" opacity="0.85"/>
+<text x="1692" y="796.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">车厢全程同一实例（行驶中即到站后）</text>
+<path d="M 1650 842 C 1632 842, 1702 825, 1684 825" stroke="#0f6f7a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="825" r="3.4" fill="#0f6f7a" opacity="0.85"/>
+<text x="1692" y="830.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">高度连续、光照一致、无黑块</text>
+<path d="M 1650 842 C 1632 842, 1702 859, 1684 859" stroke="#0f6f7a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="859" r="3.4" fill="#0f6f7a" opacity="0.85"/>
+<text x="1692" y="864.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">不允许「卡一下加载出另一个场景」</text>
+<path d="M 1650 842 C 1632 842, 1702 893, 1684 893" stroke="#0f6f7a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="893" r="3.4" fill="#0f6f7a" opacity="0.85"/>
+<text x="1692" y="898.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">载入藏在交互背后：后台 prepare + 遮罩</text>
+<path d="M 1650 842 C 1632 842, 1702 927, 1684 927" stroke="#0f6f7a" stroke-width="1.6" fill="none" opacity="0.5"/>
+<circle cx="1684" cy="927" r="3.4" fill="#0f6f7a" opacity="0.85"/>
+<text x="1692" y="932.5" text-anchor="start" font-family="Microsoft YaHei,sans-serif" font-size="15.5" fill="#2d3748">HUD 克制：只留目标、距离、E 提示</text>
+<text x="2274" y="1182" text-anchor="end" font-family="Microsoft YaHei,sans-serif" font-size="12" fill="#a0aec0">按玩法规格重绘 · 2026-12-08</text>
+</svg>
