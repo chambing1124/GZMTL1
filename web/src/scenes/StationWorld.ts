@@ -2033,6 +2033,11 @@ export default class StationWorld implements GameScene<'stationworld'> {
       //   2) 站体矩形内（人在站台深度）→ 站台标高
       //   3) 站台与站厅之间 → 坡道
       //   4) 其余 → 地面 0.18
+      const je = (this as any).journeyExit as { x: number; dir: 1 | -1 } | undefined;
+      if (je && Math.abs(pz - this.origin.z) < 2.2) {
+        const t = ((px - (je.x - je.dir * 11)) * je.dir) / 11;
+        if (t >= 0 && t <= 1) return this.deckY + (0.45 - this.deckY) * t;
+      }
       const jb = (this as any).journeyBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
       if (jb && px > jb.minX && px < jb.maxX && pz > jb.minZ && pz < jb.maxZ) return this.deckY;
       const dx = px - this.origin.x;
@@ -2254,6 +2259,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.box(0.5, 4.6, 22, cx - dir * 75, this.deckY + 2.3, this.origin.z, shellM, false); // 端墙
       // 终点站台出口：端墙上的门洞 + 上行楼梯 + 导视牌（M2 的"往站厅"入口）
       const exitX = cx + dir * 68;
+      (this as any).journeyExit = { x: exitX, dir };
+      const stairM = new THREE.MeshStandardMaterial({ color: 0x8a8d8a, roughness: 0.78 });
+      for (let i = 0; i < 22; i++) {
+        const sx2 = exitX - dir * (11 - i * 0.5);
+        const sy = this.deckY + (i + 1) * 0.41;
+        this.box(0.5, 0.41, 4.2, sx2, sy - 0.205, this.origin.z, stairM, false);
+      }
       this.box(3.0, 3.6, 0.2, exitX - dir * 11, this.deckY + 1.8, this.origin.z - 2.6, shellM, false);
       this.box(3.0, 3.6, 0.2, exitX - dir * 11, this.deckY + 1.8, this.origin.z + 2.6, shellM, false);
       this.box(3.0, 0.3, 5.4, exitX - dir * 11, this.deckY + 3.7, this.origin.z, shellM, false);
@@ -2268,8 +2280,6 @@ export default class StationWorld implements GameScene<'stationworld'> {
         this.scene.add(l);
       }
     }
-    (this as any).savedHeightAt = this.ctx.player.heightAt;
-    this.ctx.player.heightAt = () => this.deckY;      // 车内：地板固定
     (this as any).savedCollision = this.ctx.player.collision;
     this.ctx.player.collision = new CollisionWorld(4); // 途中不撞站体
     (svc as unknown as { journeyOwned?: boolean }).journeyOwned = true;
@@ -2306,7 +2316,6 @@ export default class StationWorld implements GameScene<'stationworld'> {
           j.svc.stop = j.x1;
           j.svc.distance = 0;
           j.svc.suspended = false;
-          if ((this as any).savedHeightAt) this.ctx.player.heightAt = (this as any).savedHeightAt;
           if ((this as any).savedCollision) this.ctx.player.collision = (this as any).savedCollision;
           j.svc.phase = 'open';
           j.svc.timer = 40;
