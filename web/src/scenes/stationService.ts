@@ -21,7 +21,7 @@ export class StationService {
   private ride: Prepared<'ride'> | null = null;
   private swapping = false;
 
-  constructor(readonly dir: 1 | -1, readonly stop: number, readonly z: number, readonly floor: number,
+  constructor(readonly dir: 1 | -1, public stop: number, readonly z: number, readonly floor: number,
     readonly from: string, readonly to: string | undefined, public car: THREE.Group, readonly ctx: SceneContext,
     private readonly screens: { obj: THREE.Object3D; base: number; slide: number }[]) {
     this.timer = dir === 1 ? 18 : 36;
@@ -81,6 +81,7 @@ export class StationService {
   }
 
   update(dt: number, oldZ: number, oldX = this.ctx.player.position.x) {
+    if (this.suspended) return;   // 同场景行驶接管后，服务不再写车厢位置（否则会被 distance≤150 钳死在半路）
     const p = this.ctx.player.position;
     const underground = p.y < this.floor + 4;
     const before = this.distance;

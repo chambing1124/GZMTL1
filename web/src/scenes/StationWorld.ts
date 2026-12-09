@@ -2263,8 +2263,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
         const step = j.v * dt;
         const remain = Math.abs(j.x1 - j.car.position.x);
         const move = Math.min(step, remain);
+        const beforeX = j.car.position.x;
         j.car.position.x += j.dir * move;
-        this.ctx.player.position.x += j.dir * move;
+        const afterX = j.car.position.x;
         this.ctx.player.position.y = this.deckY;
         this.ctx.player.syncView();
         this.ctx.player.position.x = j.car.position.x + j.lx;
@@ -2276,6 +2277,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
           // 到站：登记终点站台（高度/碰撞），开门并交回服务自己走开门动画
           (this as any).journeyBox = { minX: j.x1 - 70, maxX: j.x1 + 70, minZ: this.origin.z - 11, maxZ: this.origin.z + 11 };
           j.svc.onDepart = undefined;
+          // 把服务的停靠点搬到终点，否则恢复更新后会把车厢瞬移回起点站台
+          j.svc.stop = j.x1;
+          j.svc.distance = 0;
           j.svc.suspended = false;
           if ((this as any).savedHeightAt) this.ctx.player.heightAt = (this as any).savedHeightAt;
           if ((this as any).savedCollision) this.ctx.player.collision = (this as any).savedCollision;
