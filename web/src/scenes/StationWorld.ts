@@ -1938,6 +1938,16 @@ export default class StationWorld implements GameScene<'stationworld'> {
     player.opts.walkSpeed = 3.0; player.opts.runSpeed = 6.0; player.heightAt = (px, pz, py) => {
       if (Math.abs(pz - this.origin.z) <= 2.2 && px >= this.origin.x && px <= this.origin.x + 11 && (px > this.origin.x + 6.8 || (py ?? 0) < -0.5))
         return this.deckY + (0.45 - this.deckY) * (px - this.origin.x) / 11;
+      // 终点站（同场景行驶）：楼梯段插值 + 站台平层（M2）
+      {
+        const jeD = (this as any).journeyExit as { x: number; dir: 1 | -1 } | undefined;
+        if (jeD && Math.abs(pz - this.origin.z) < 2.4) {
+          const td = ((px - (jeD.x - jeD.dir * 11)) * jeD.dir) / 11;
+          if (td >= 0 && td <= 1) return this.deckY + (0.45 - this.deckY) * td;
+        }
+        const jbD = (this as any).journeyBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
+        if (jbD && px > jbD.minX && px < jbD.maxX && pz > jbD.minZ && pz < jbD.maxZ) return this.deckY;
+      }
       if ((py ?? 0) < -2 && (this.services.some(service => service.occupied) || (px < this.origin.x && px > this.origin.x - 147 && Math.abs(pz - this.origin.z) < 9))) return this.deckY;
       const pads = (this as any).xmkPads as Array<{ x: number; z: number; hw: number; hd: number; y: number }> | undefined;
       if (pads) {
@@ -2037,6 +2047,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       if (je && Math.abs(pz - this.origin.z) < 2.2) {
         const t = ((px - (je.x - je.dir * 11)) * je.dir) / 11;
         if (t >= 0 && t <= 1) return this.deckY + (0.45 - this.deckY) * t;
+      } else if (je && Math.abs(px - (je.x - je.dir * 6)) < 20) {
       }
       const jb = (this as any).journeyBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
       if (jb && px > jb.minX && px < jb.maxX && pz > jb.minZ && pz < jb.maxZ) return this.deckY;
