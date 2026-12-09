@@ -8,6 +8,9 @@ import * as THREE from 'three';
  */
 export function setGroupVisible(group: THREE.Object3D | null, visible: boolean): void {
   if (!group) return;
+  // A hidden parent also hides all its lights, regardless of each light.visible.
+  // Mesh visibility below carries the switch; keep the container resident.
+  group.visible = true;
   group.traverse((o) => {
     const l = o as THREE.Light & { isLight?: boolean };
     if (l.isLight) {

@@ -49,12 +49,15 @@ function carGeo(color: number, kind: 'sedan' | 'suv' | 'van' = 'sedan') {
   g2.userData.tailMats = [tailMat]; g2.userData.turnL = turnLmat; g2.userData.turnR = turnRmat;
   if (kind === 'suv') { const rail = new THREE.Mesh(new THREE.BoxGeometry(dims.cw * 0.9, 0.05, 0.06), new THREE.MeshStandardMaterial({ color: 0x34393a, roughness: 0.6 })); rail.position.set(0, dims.cy + dims.ch / 2 + 0.04, 0); g2.add(rail); }
   g2.traverse((o) => { const mm = o as THREE.Mesh; if (mm.isMesh) { mm.castShadow = true; mm.receiveShadow = true; } });
+  mesh.name = 'body';
+  glass.name = 'windows';
+  for (const part of g2.children) part.castShadow = part === mesh;
   return g2;
 }
 
 export function addParkedCars(scene: THREE.Scene, points: Array<[number, number, number]>) {
   const colors = [0x8b2f2b, 0x263b4a, 0xd7d3c8, 0x31383b, 0x5d6b4a];
-  points.forEach(([x, z, rot], i) => { const c = carGeo(colors[i % colors.length], (['sedan', 'suv', 'van'] as const)[i % 3]); c.position.set(x, 0.02, z); c.rotation.y = rot; scene.add(c); });
+  points.forEach(([x, z, rot], i) => { const c = carGeo(colors[i % colors.length], (['sedan', 'suv', 'van'] as const)[i % 3]); c.position.set(x, 0.22, z); c.rotation.y = rot; scene.add(c); });
 }
 
 export function addCrosswalk(scene: THREE.Scene, ex: number, ez: number, roadWidth = 14) {
@@ -69,7 +72,7 @@ export function addManholes(scene: THREE.Scene, ex: number, ez: number) {
   const geo = new THREE.CylinderGeometry(0.38, 0.38, 0.025, 18);
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x2e3232, roughness: 0.5, metalness: 0.55 }), 8);
   const m = new THREE.Matrix4();
-  for (let i = 0; i < 8; i++) { m.makeTranslation(ex + 8 + i * 12, 0.02, ez + (i % 2 ? 2.6 : -2.4)); mesh.setMatrixAt(i, m); }
+  for (let i = 0; i < 8; i++) { m.makeTranslation(ex + 8 + i * 12, 0.211, ez + (i % 2 ? 2.6 : -2.4)); mesh.setMatrixAt(i, m); }
   mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; scene.add(mesh);
 }
 
@@ -94,7 +97,9 @@ export function addMovingCars(scene: THREE.Scene, ex: number, ez: number, roadWi
   for (let i = 0; i < count; i++) {
     const g = carGeo(colors[i % colors.length], (['sedan', 'suv', 'van'] as const)[i % 3]);
     const dir = i % 2 ? 1 : -1;
-    g.position.set(ex + 24 + i * 27, 0.02, ez + (dir > 0 ? -1 : 1) * (roadWidth * 0.24));
+    g.name = 'moving-car';
+    for (const light of [...g.userData.tailMats, g.userData.turnL, g.userData.turnR]) light.userData.animated = true;
+    g.position.set(ex + 24 + i * 27, 0.22, ez + (dir > 0 ? -1 : 1) * (roadWidth * 0.24));
     g.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
     scene.add(g); out.push({ g, dir, speed: 3.6 + i * 0.45, min: ex + 8, max: ex + 260, turn: 0, v: 0 });
   }

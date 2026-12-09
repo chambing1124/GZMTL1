@@ -74,7 +74,9 @@ export function applyStyle(root: THREE.Object3D): StyleReport {
       if (!mat || seen.has(mat)) continue;
       seen.add(mat);
       rep.materials++;
-      const transparent = mat.transparent || (mat.opacity !== undefined && mat.opacity < 1);
+      if (!mat.isMeshStandardMaterial) continue;
+      const glass = mat.userData.cityClass === 'glass';
+      const transparent = glass || mat.transparent || (mat.opacity !== undefined && mat.opacity < 1);
       if (mat.envMapIntensity !== STYLE.envMapIntensity && !transparent) {
         mat.envMapIntensity = STYLE.envMapIntensity;
         rep.envFixed++;

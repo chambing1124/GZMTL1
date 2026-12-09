@@ -13,12 +13,13 @@ export function openMenu(
     api: ApiClient;
     station: Station;
     shop: Shop;
+    goods?: boolean;
     rates: Record<string, number>;
     /** called after the coins are spent, so the restaurant can serve the dishes */
     onOrder?: (order: Order, paid: number) => void;
   },
 ) {
-  const dishes = o.shop.products.filter((p) => (p.kind ?? 'goods') === 'dish');
+  const dishes = o.shop.products.filter((p) => (p.kind ?? 'goods') === (o.goods ? 'goods' : 'dish'));
   const qty = new Map<string, number>();
   let receipt: Order | null = null;
   let paid = 0;
@@ -69,10 +70,10 @@ export function openMenu(
     );
     const sum = total();
     return ui.panel(
-      { zh: `${o.shop.name.zh} · 菜单`, en: `${o.shop.name.en} · Menu` },
+      { zh: o.goods ? '天环 · 非遗专柜' : `${o.shop.name.zh} · 菜单`, en: o.goods ? 'Parc Central · Heritage Crafts' : `${o.shop.name.en} · Menu` },
       [
         h('div.disclosure', h('span.chip', t('sponsored')), i18n.lang === 'zh' ? '演示菜单：用游戏币结算，不涉及真实支付。' : 'Demo menu: paid with game coins, no real money involved.'),
-        h('div.section-label', t('menu')),
+        h('div.section-label', t(o.goods ? 'products' : 'menu')),
         list,
         h(
           'div.order-bar',
@@ -98,7 +99,7 @@ export function openMenu(
                   }
                   paid = sum;
                   receipt = order;
-                  message = i18n.lang === 'zh' ? '游戏币已扣除，服务员马上上菜。' : 'Coins spent. Your server will bring the dishes over.';
+                  message = o.goods ? (i18n.lang === 'zh' ? '已用游戏币购得非遗手信。' : 'Souvenir purchased with game coins.') : i18n.lang === 'zh' ? '游戏币已扣除，服务员马上上菜。' : 'Coins spent. Your server will bring the dishes over.';
                   o.onOrder?.(order, sum);
                   o.api.track('buy_click', { stationKey: o.station.key, id: 'order_' + o.shop.id });
                   ui.toast(t('orderPlaced'), 'ok');

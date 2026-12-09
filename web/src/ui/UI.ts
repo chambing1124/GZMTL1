@@ -150,6 +150,7 @@ export class UI {
   }
 
   private updatePause(locked: boolean) {
+    this.root.classList.toggle('controls-paused', !locked && !this.input.isTouch);
     const walking = !this.hudEl.classList.contains('hidden') && this.root.dataset.mode === 'walk';
     const show = walking && !locked && !this.input.isTouch && this.modals.length === 0;
     this.pauseEl.textContent = t('paused');

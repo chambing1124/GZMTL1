@@ -4,7 +4,7 @@ import type { UI } from '../UI';
 import type { InfoPoint, Memory, Station } from '../../api/types';
 
 /** Museum-label style culture card. Shows the primary language first and the other below. */
-export function openInfo(ui: UI, o: { point: InfoPoint | Memory | { title: any; body: any; era?: string; year?: string }; station?: Station; kicker?: string }) {
+export function openInfo(ui: UI, o: { point: InfoPoint | Memory | { title: any; body: any; era?: string; year?: string }; station?: Station; kicker?: string; image?: string }) {
   return ui.modal((close) => {
     const p = o.point as any;
     const [ta, tb] = i18n.both(p.title);
@@ -21,7 +21,7 @@ export function openInfo(ui: UI, o: { point: InfoPoint | Memory | { title: any; 
         h('h2.paper-title', ta),
         h('div.paper-sub', tb),
       ),
-      h('div.paper-body', paras(ba), bb ? h('div.alt', paras(bb)) : null),
+      h('div.paper-body', o.image ? h('img', { src: o.image, alt: ta, style: { maxWidth: '100%' } }) : null, paras(ba), bb ? h('div.alt', paras(bb)) : null),
       h(
         'footer.paper-foot',
         h('span', o.kicker ?? (o.station ? `${o.station.name.zh} · ${o.station.name.en}` : t('memories'))),

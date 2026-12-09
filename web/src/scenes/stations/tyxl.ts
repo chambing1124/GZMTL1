@@ -10,6 +10,7 @@ export interface TyxlHost {
   readonly collision: CollisionWorld;
   readonly ctx: SceneContext;
   /** 记录天环的舱体/扶梯布局（heightAt 会用） */
+  registerClerk(at: THREE.Vector3, id: number): void;
   setTianhe(state: unknown): void;
 }
 
@@ -151,7 +152,7 @@ export async function buildTianhePlaza(host: TyxlHost, lx: number, ez: number, f
                   npc.rotation.y = Math.atan2(Math.cos(th + a), Math.sin(th + a));
                   npc.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.castShadow = true; });
                   host.scene.add(npc);
-                  nClerk++;
+                  host.registerClerk(npc.position, nClerk++);
                 }
               }
             }

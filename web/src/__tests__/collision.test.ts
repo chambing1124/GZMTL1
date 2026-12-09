@@ -4,6 +4,35 @@ import { CollisionWorld } from '../core/Collision.ts';
 
 const approx = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
 
+test('动态行人与车辆只阻挡所在楼层', () => {
+  const world = new CollisionWorld();
+  world.setDynamic([{ x: 0, z: 0, r: 0.34, y0: 0.18, y1: 1.98 }]);
+  assert.equal(world.resolve({ x: 0.2, y: -8.6, z: 0 }, 0.3), false);
+  assert.equal(world.resolve({ x: 0.2, y: 0.18, z: 0 }, 0.3), true);
+  world.setDynamic([]);
+  assert.equal(world.resolve({ x: 0.2, y: 0.18, z: 0 }, 0.3), false);
+});
+
+test('copyFrom 保留墙段和圆障碍的高度范围', () => {
+  const source = new CollisionWorld();
+  source.addSegment(-5, 0, 5, 0, -9, -4);
+  source.addDisc(10, 0, 1, 0, 2);
+  const target = new CollisionWorld();
+  target.copyFrom(source);
+  assert.equal(target.resolve({ x: 0, y: 0.18, z: 0.1 }, 0.3), false);
+  assert.equal(target.resolve({ x: 0, y: -8.6, z: 0.1 }, 0.3), true);
+  assert.equal(target.resolve({ x: 10.5, y: -8.6, z: 0 }, 0.3), false);
+  assert.equal(target.resolve({ x: 10.5, y: 0.18, z: 0 }, 0.3), true);
+});
+
+test('crosses 同时考虑玩家半径和所处楼层', () => {
+  const world = new CollisionWorld();
+  world.addSegment(-5, 0, 5, 0, -9, -4);
+  assert.equal(world.crosses(0, 1, 0, 0.2, 0, -8.6), false);
+  assert.equal(world.crosses(0, 1, 0, 0.2, 0.3, -8.6), true);
+  assert.equal(world.crosses(0, 1, 0, 0.2, 0.3, 0.18), false);
+});
+
 test('cutRect 只剪掉矩形内的部分，墙的两端保留', () => {
   const w = new CollisionWorld(6);
   w.addSegment(0, 0, 100, 0);            // 一条横穿矩形 (40..60) 的长墙

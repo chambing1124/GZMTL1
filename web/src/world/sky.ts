@@ -141,7 +141,7 @@ export class Sky {
           float h = d.y;
           // blue gradient: pale near the horizon, deeper towards the zenith
           vec3 c = mix(uHorizon, uZenith, pow(smoothstep(0.0, 0.62, h), 0.75));
-          c = mix(c, uGround, smoothstep(0.0, -0.2, h));
+          c = mix(c, uGround, (1.0 - smoothstep(-0.2, 0.0, h)));
           float s = max(dot(d, normalize(uSun)), 0.0);
           // thin clouds on a plane above the city, stretched along the wind, fading out at the horizon
           if (h > 0.0 && uClouds > 0.0) {
@@ -187,7 +187,7 @@ export class Sky {
   }
 
   /** withEnv = false skips the sky-dome PMREM (the caller supplies its own environment, e.g. an HDRI). */
-  addTo(scene: THREE.Scene, renderer: THREE.WebGLRenderer, withEnv = true) {
+  addTo(scene: THREE.Scene, renderer: THREE.WebGLRenderer, withEnv = true, size = 256) {
     scene.add(this.dome, this.sun, this.target, this.hemi);
     scene.fog = new THREE.Fog(this.opts.horizon, this.opts.fogNear, this.opts.fogFar);
     scene.background = new THREE.Color(this.opts.horizon);
@@ -198,7 +198,7 @@ export class Sky {
     const dome = this.dome.clone();
     (dome.material as THREE.ShaderMaterial) = (this.dome.material as THREE.ShaderMaterial).clone();
     envScene.add(dome);
-    this.environmentTarget = pmrem.fromScene(envScene, 0.02, 1, 2000);
+    this.environmentTarget = pmrem.fromScene(envScene, 0.02, 1, 2000, { size });
     this.envMap = this.environmentTarget.texture;
     this.envMap.userData.shared = true;
     (dome.material as THREE.Material).dispose();

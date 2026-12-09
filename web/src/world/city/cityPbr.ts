@@ -50,7 +50,6 @@ function glassNormalTexture() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.NoColorSpace;
   t.needsUpdate = true;
-  t.userData.shared = true;
   return t;
 }
 
@@ -86,13 +85,12 @@ export function applyCityPbr(root: THREE.Object3D, pbr: CityPbr) {
     const mm = mesh.material as THREE.Material | THREE.Material[];
     const mats = Array.isArray(mm) ? mm : [mm];
     const next = mats.map((mat) => {
-      if (!(mat as THREE.MeshStandardMaterial).isMeshStandardMaterial || seen.has(mat)) return mat;
-      seen.add(mat);
+      if (!(mat as THREE.MeshStandardMaterial).isMeshStandardMaterial) return mat;
       const m = mat as THREE.MeshStandardMaterial;
       const cls = (m.userData.cityClass as CityClass) ?? cityClass(m.name);
 
       if (cls === 'glass' || /^glass/.test(m.name)) {
-        const key = m.name || 'glass';
+        const key = m.uuid;
         let gm = glassCache.get(key);
         if (!gm) {
           gm = new THREE.MeshPhysicalMaterial({
@@ -114,6 +112,8 @@ export function applyCityPbr(root: THREE.Object3D, pbr: CityPbr) {
         return gm;
       }
 
+      if (seen.has(mat)) return mat;
+      seen.add(mat);
       const useBrick = cls === 'concrete' && /brick/i.test(m.name);
       const set = useBrick ? pbr.brick : cls === 'concrete' ? pbr.concrete : cls === 'road' && /asphalt/i.test(m.name) ? pbr.asphalt : null;
       if (set) {

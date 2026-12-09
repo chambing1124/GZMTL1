@@ -11,6 +11,7 @@ import { DEFAULT_LOOK } from '../core/Engine';
 import { Beacon, textBoard } from '../world/markers';
 import { NpcFigure } from '../world/npc';
 import { Character, outfitFor } from '../world/character';
+import { CrowdAnimationSystem, syncWalkMotion } from '../systems/CrowdAnimationSystem';
 import { BANDS, ESC, ESC_SPEED, HANDOVER_DOWN_X, RISE, bandAt, bandWalls } from '../world/escalator';
 import { openExitBoard } from '../ui/panels/exitBoard';
 import { chime } from '../world/audio';
@@ -75,6 +76,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
   private beacons: Beacon[] = [];
   private npcs: NpcFigure[] = [];
   private people: Array<{ c: Character; path?: Array<[number, number]>; leg: number }> = [];
+  private readonly crowdAnimation = new CrowdAnimationSystem();
   private steps: Array<{ tex: THREE.Texture; dir: number }> = [];
   private flaps: Array<{ obj: THREE.Object3D; z: number; open: number; side: number; pass: number }> = [];
   /** gate passages between the cabinets; `until` = open for the player until then (performance.now ms) */
@@ -87,7 +89,48 @@ export class ConcourseScene implements GameScene<'concourse'> {
   private grid: NavGrid | null = null;
   private guide: Guide | null = null;
 
-  constructor(private readonly ctx: SceneContext) {}
+  constructor(private readonly ctx: SceneContext, private readonly embedded = false) {}
+
+  connectHall(group: THREE.Group, collision: CollisionWorld, inStation: () => boolean, onExit: (at: THREE.Vector3, ref: string) => void) {
+    const offset = group.position;
+    for (const seg of this.collision.segments()) {
+      const gate = Math.abs(seg.ax - GATE_X) <= 1 && Math.abs(seg.bx - GATE_X) <= 1;
+      const sideWall = seg.az === seg.bz && (seg.az === HALL.z0 || seg.az === HALL.z1);
+      const endWall = seg.ax === HALL.x1 && seg.bx === HALL.x1;
+      if (!gate && !sideWall && !endWall) continue;
+      collision.addSegment(seg.ax + offset.x, seg.az + offset.z, seg.bx + offset.x, seg.bz + offset.z, 0, 3);
+    }
+    this.passages.forEach((pass, i) => {
+      const x = offset.x + GATE_X;
+      const barrier = collision.addSegment(x, offset.z + pass.z0, x, offset.z + pass.z1, 0, 3);
+      this.embeddedGates.push({ pass: i, barrier });
+    });
+    for (const it of this.items) {
+      if (!it.id.startsWith('gate-') && it.kind !== 'talk' && it.kind !== 'exit') continue;
+      const position = it.position.clone().add(offset);
+      const slot = this.slots.find(s => it.id === 'exit-' + s.exit.ref);
+      if (it.kind === 'exit' && (!slot || slot.exit.status !== 'open' || !slot.exit.scene)) continue;
+      this.ctx.interactor.add({ ...it, position, needsFacing: false,
+        enabled: () => inStation() && Math.abs(this.ctx.player.position.y - offset.y) < 2 && (it.enabled?.() ?? true),
+        label: it.id.startsWith('gate-') ? () => this.ctx.player.position.x < offset.x + GATE_X ? '刷卡出闸' : '刷卡进闸' : it.label,
+        onActivate: slot ? () => onExit(position, slot.exit.ref) : it.onActivate });
+    }
+    this.hallOffset = offset.x;
+    const exit = this.items.find(it => it.kind === 'exit');
+    return exit ? { ref: exit.id.slice(5), position: exit.position.clone().add(offset) } : null;
+  }
+  private hallOffset = 0;
+  private embeddedGates: { pass: number; barrier: ReturnType<CollisionWorld['addSegment']> }[] = [];
+  updateEmbeddedGates(dt: number) {
+    const now = performance.now();
+    for (const g of this.embeddedGates) g.barrier.enabled = now >= this.passages[g.pass].until;
+    for (const f of this.flaps) {
+      const target = now < this.passages[f.pass].until ? 1 : 0;
+      f.open += (target - f.open) * Math.min(1, dt * 8);
+      f.obj.scale.z = 1 - 0.85 * f.open;
+      f.obj.position.z = f.z + f.side * 0.22 * f.open;
+    }
+  }
 
   async load(p: SceneParams['concourse'], progress: ProgressFn) {
     this.params = p;
@@ -382,8 +425,9 @@ export class ConcourseScene implements GameScene<'concourse'> {
     const g = new THREE.Group();
     g.name = 'exits';
     const W = 3.2; // passage width
-    exits.forEach((e, i) => {
-      const [x, z, nx, nz] = SLOTS[i];
+    const visibleExits = this.embedded ? exits.filter(e => e.scene && e.status === 'open').slice(0, 1) : exits;
+    visibleExits.forEach((e, i) => {
+      const [x, z, nx, nz] = this.embedded ? [HALL.x1, 0, -1, 0] : SLOTS[i];
       this.slots.push({ exit: e, x, z, nx, nz });
     });
     // walls with openings: north / south walls along x from GATE_X - 30 to HALL.x1, east wall along z
@@ -422,18 +466,28 @@ export class ConcourseScene implements GameScene<'concourse'> {
         const gw = new THREE.BoxGeometry(wide, hgt, d1 - d0);
         this.put(m, gw, cx, y0 + hgt / 2, cz, ry);
       };
-      // side walls and ceiling of the passage
+      const length = this.embedded ? 1.5 : 8;
       for (const side of [-1, 1]) {
-        const [cx, cz] = along(4);
+        const [cx, cz] = along(length / 2);
         const sx = cx + (s.nz !== 0 ? side * (W / 2 + 0.1) : 0), sz = cz + (s.nx !== 0 ? side * (W / 2 + 0.1) : 0);
-        this.put(wall, new THREE.BoxGeometry(0.2, HALL.h, 8), sx, HALL.h / 2, sz, ry);
+        this.put(wall, new THREE.BoxGeometry(0.2, HALL.h, length), sx, HALL.h / 2, sz, ry);
         const [ax, az] = [s.x + (s.nz !== 0 ? side * (W / 2) : 0), s.z + (s.nx !== 0 ? side * (W / 2) : 0)];
-        this.collision.addSegment(ax, az, ax + ox * 8, az + oz * 8);
+        this.collision.addSegment(ax, az, ax + ox * length, az + oz * length);
       }
-      corridor(dark, 0, 8, HALL.h - 0.05, 0.1, W + 0.4);
+      corridor(dark, 0, length, HALL.h - 0.05, 0.1, W + 0.4);
       // stair up and away, then darkness (the street scene takes over from here)
-      for (let k = 0; k < 10; k++) corridor(stairM, 2.5 + k * 0.32, 2.5 + (k + 1) * 0.32, 0, 0.16 * (k + 1), W);
-      corridor(dark, 6.2, 8, 0, HALL.h, W + 0.4);
+      if (!this.embedded) for (let k = 0; k < 10; k++) corridor(stairM, 2.5 + k * 0.32, 2.5 + (k + 1) * 0.32, 0, 0.16 * (k + 1), W);
+      if (this.embedded && open) {
+        const glass = new THREE.MeshStandardMaterial({ color: 0xc8e5e8, transparent: true, opacity: 0.16, depthWrite: false, roughness: 0.18 });
+        corridor(glass, 0.20, 0.25, 0, HALL.h, W);
+        for (const side of [-1, 1]) {
+          this.box(shutter, s.x + 0.22, 0, s.z + side * (W / 2 - 0.06), 0.14, HALL.h, 0.12);
+          this.box(shutter, s.x + 0.28, 0.86, s.z + side * 0.16, 0.08, 0.68, 0.04);
+        }
+        corridor(shutter, 0.15, 0.3, 2.8, 0.12, W);
+        corridor(stairM, 0, length, -0.26, 0.26, W);
+        corridor(dark, 0.18, 0.28, 1.15, 0.07, W);
+      } else corridor(dark, 6.2, 8, 0, HALL.h, W + 0.4);
       const [ex, ez] = along(2.4);
       this.collision.addSegment(ex - (s.nz !== 0 ? W / 2 : 0), ez - (s.nx !== 0 ? W / 2 : 0), ex + (s.nz !== 0 ? W / 2 : 0), ez + (s.nx !== 0 ? W / 2 : 0));
       if (!open) {
@@ -490,7 +544,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
 
   /** inside the fare gates (paid area: platforms side) */
   private paid() {
-    return this.ctx.player.position.x < GATE_X;
+    return this.ctx.player.position.x < GATE_X + this.hallOffset;
   }
 
   private tap(i: number) {
@@ -787,6 +841,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
     }
     for (const n of this.npcs) n.update(time, n.position.distanceTo(player.position) < 5 ? player.position : undefined);
     for (const q of this.people) {
+      const oldX = q.c.position.x, oldZ = q.c.position.z;
       if (q.path) {
         const [tx, tz] = q.path[q.leg];
         const dx = tx - q.c.position.x, dz = tz - q.c.position.z, d = Math.hypot(dx, dz);
@@ -801,8 +856,11 @@ export class ConcourseScene implements GameScene<'concourse'> {
           q.c.rotation.y += dy * Math.min(1, dt * 6);
         }
       }
-      if (Math.abs(q.c.position.x - player.position.x) < 40) q.c.update(dt);
-      else q.c.ensurePosed();
+      // Preserve the configured route speed; Character.speed is also the animation input.
+      const routeSpeed = q.c.speed;
+      syncWalkMotion(q.c, oldX, oldZ, dt);
+      this.crowdAnimation.update(q.c, dt, player.position);
+      q.c.speed = routeSpeed;
     }
     const cam = engine.camera.position;
     for (const b of this.beacons) b.update(time, cam);

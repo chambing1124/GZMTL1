@@ -17,9 +17,23 @@ export function wallPanel(w: number, h: number, d: number, m: THREE.Material) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); return mesh;
 }
 
-export function windowUnit(w: number, h: number, p: KitPalette, lit = false) {
+export interface FacadeMaps {
+  map?: THREE.Texture;
+  rough?: THREE.Texture;
+  normal?: THREE.Texture;
+  glass?: THREE.Texture;
+}
+
+function windowGlass(color: number, normal?: THREE.Texture) {
+  const pane = new THREE.MeshStandardMaterial({ color, roughness: 0.11, metalness: 0.36,
+    normalMap: normal ?? null, normalScale: new THREE.Vector2(0.23, 0.23), envMapIntensity: 1.35 });
+  pane.userData.cityClass = 'glass';
+  return pane;
+}
+
+export function windowUnit(w: number, h: number, p: KitPalette, lit = false, normal?: THREE.Texture) {
   const g = new THREE.Group();
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, h, w), lit ? new THREE.MeshStandardMaterial({ color: p.lit, emissive: p.lit, emissiveIntensity: 0.55, roughness: 0.5 }) : new THREE.MeshStandardMaterial({ color: p.glass, roughness: 0.08, metalness: 0.35, envMapIntensity: 1.4 }));
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, h, w), lit ? new THREE.MeshStandardMaterial({ color: p.lit, emissive: p.lit, emissiveIntensity: 0.55, roughness: 0.5 }) : windowGlass(p.glass, normal));
   back.position.set(-0.36, h / 2, 0); g.add(back);
   const reveal = std(p.wall, 0.9);
   for (const y of [0, h]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, w + 0.2), reveal); r.position.set(-0.18, y, 0); g.add(r); }
@@ -31,10 +45,13 @@ export function windowUnit(w: number, h: number, p: KitPalette, lit = false) {
   return g;
 }
 
-export function storefront(width: number, p: KitPalette, text: string, sub: string) {
+export function storefront(width: number, p: KitPalette, text: string, sub: string, normal?: THREE.Texture) {
   const g = new THREE.Group();
   const frame = std(p.frame, 0.5, 0.4);
-  const glass = new THREE.MeshStandardMaterial({ color: 0xd8edf0, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.3, envMapIntensity: 1.5 });
+  const glass = windowGlass(0xc9dce4, normal);
+  glass.transparent = true;
+  glass.opacity = 0.36;
+  glass.depthWrite = false;
   for (let i = 0; i < 3; i++) {
     const z = -width / 2 + 1.2 + i * (width - 2.4) / 2;
     const warm = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshBasicMaterial({ color: p.lit }));
@@ -57,7 +74,7 @@ export function awning(width: number, p: KitPalette) {
 export function shopSign(width: number, p: KitPalette, text: string, sub: string) {
   const map = textBoard([{ text, size: 42, color: p.signFg, weight: 700 }, { text: sub, size: 16, color: p.signFg }], 768, 150, p.signBg);
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(width, 0.62), new THREE.MeshStandardMaterial({ map, roughness: 0.55 }));
-  sign.rotation.y = Math.PI / 2; sign.position.set(0.3, 3.25, 0); return sign;
+  sign.rotation.y = Math.PI / 2; sign.position.set(0.3, 0, 0); return sign;
 }
 
 export function parapet(width: number, p: KitPalette) {
@@ -105,13 +122,24 @@ export function manhole(r = 0.38) {
 }
 
 /** Assemble one original block from the kit; front face at local x=0, street on +x. */
-export function buildStationBlock(pack: StationPack, maps?: { map?: THREE.Texture; rough?: THREE.Texture }): THREE.Group {
+export function buildStationBlock(pack: StationPack, maps: FacadeMaps = {}): THREE.Group {
   const g = new THREE.Group();
-  const wall = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, map: maps?.map ?? null, roughnessMap: maps?.rough ?? null });
-  const wall2 = new THREE.MeshStandardMaterial({ color: pack.palette.wall2, roughness: 0.9, map: maps?.map ?? null, roughnessMap: maps?.rough ?? null });
+  const wall = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(pack.palette.wall).lerp(new THREE.Color(0xffffff), pack.key === 'DSK' ? 0.78 : 0.65),
+    vertexColors: true, roughness: 0.94, map: maps.map ?? null, normalMap: maps.normal ?? null,
+    normalScale: new THREE.Vector2(0.42, 0.42), roughnessMap: maps.rough ?? null,
+  });
+  wall.name = 'masonry';
+  wall.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>',
+      '#include <roughnessmap_fragment>\nroughnessFactor = 0.75 + 0.20 * roughnessFactor;');
+  };
+  const wall2 = wall.clone();
+  wall2.onBeforeCompile = wall.onBeforeCompile;
+  wall2.color.setHex(pack.palette.wall2).lerp(new THREE.Color(0xffffff), 0.45);
   const h = pack.floors * 3.05 + 3.4;
   const depth = 9, z = 0;
-  const body = new THREE.Mesh(new THREE.BoxGeometry(depth, h, 12), wall); body.position.set(-depth / 2 - 0.45, h / 2, z); g.add(body);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(depth, h, 12, 1, Math.ceil(h / 0.9), 1), wall); body.position.set(-depth / 2 - 0.45, h / 2, z); g.add(body);
   // perforated facade skin: panels leave real openings around the window units
   for (let f = 0; f < pack.floors; f++) {
     const y = 3.7 + f * 3.05;
@@ -132,17 +160,49 @@ export function buildStationBlock(pack: StationPack, maps?: { map?: THREE.Textur
     const band = floorBand(11.9, pack.palette); band.position.set(0.04, y - 1.35, z); g.add(band);
     for (let c = 0; c < pack.cols; c++) {
       const zz = -4.9 + c * (9.8 / Math.max(1, pack.cols - 1));
-      const win = windowUnit(1.75, 1.6, pack.palette, (f * pack.cols + c) % 5 === 0);
+      const win = windowUnit(1.75, 1.6, pack.palette, (f * pack.cols + c) % 5 === 0, maps.glass);
       win.position.set(0.02, y, zz); g.add(win);
+      if (pack.balcony && f > 0 && c === (f % 2 ? 0 : pack.cols - 1)) {
+        const rail = std(pack.palette.frame, 0.48, 0.6);
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 2.55), wall2);
+        slab.position.set(0.5, y - 0.28, zz);
+        g.add(slab);
+        for (const dy of [0.18, 0.72]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 2.5), rail);
+          bar.position.set(1, y + dy, zz);
+          g.add(bar);
+        }
+        for (const dz of [-1.2, -0.6, 0, 0.6, 1.2]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.96, 0.045), rail);
+          post.position.set(1, y + 0.25, zz + dz);
+          g.add(post);
+        }
+      }
       if ((f + c) % 3 === 0) { const ac = acUnit(pack.palette); ac.position.set(0.36, y - 0.65, zz + 0.25); g.add(ac); }
     }
   }
   // 两侧端头封板：立面皮到体块之间有 0.45m 空腔，不封侧面会从缝里漏出天空
   for (const sz of [-1, 1]) {
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(depth + 0.2, h, 0.08), wall);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(depth + 0.2, h, 0.08, 1, Math.ceil(h / 0.9), 1), wall);
     cap.position.set(-depth / 2 - 0.4, h / 2, sz * 6.02); cap.castShadow = true; g.add(cap);
   }
-  const store = storefront(10.6, pack.palette, pack.store, pack.storeSub); store.position.set(0.02, 0, z); g.add(store);
+  if (pack.key === 'CJC') {
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.36, 12), wall2);
+    lintel.position.set(1, 3.24, 0);
+    g.add(lintel);
+    for (const z of [-5.5, 0, 5.5]) {
+      const column = new THREE.Mesh(new THREE.BoxGeometry(0.42, 3.1, 0.42, 1, 4, 1), wall);
+      column.name = 'arcade-column';
+      column.position.set(1.84, 1.55, z);
+      g.add(column);
+      for (const y of [0.17, 2.93]) {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.34, 0.58), wall2);
+        cap.position.set(1.84, y, z);
+        g.add(cap);
+      }
+    }
+  }
+  const store = storefront(10.6, pack.palette, pack.store, pack.storeSub, maps.glass); store.position.set(0.02, 0, z); g.add(store);
   const awn = awning(10.4, pack.palette); awn.position.set(0.02, 0, z); g.add(awn);
   const sign = shopSign(5.4, pack.palette, pack.store, pack.storeSub); sign.position.set(0.3, 3.3, z); g.add(sign);
   const par = parapet(12, pack.palette); par.position.set(0.02, h + 0.25, z); g.add(par);
@@ -151,7 +211,25 @@ export function buildStationBlock(pack: StationPack, maps?: { map?: THREE.Textur
   const ru2 = roofUnit(pack.palette, 1.2, 1.0); ru2.position.set(-5.0, h + 0.55, 2.2); g.add(ru2);
   const walk = sidewalk(18, 2.0, pack.palette); walk.rotation.y = Math.PI / 2; walk.position.set(1.7, 0, z); g.add(walk);
   const mh = manhole(); mh.position.set(1.0, 0, 2.5); g.add(mh);
-  g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  g.traverse(o => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.castShadow = !o.material.transparent;
+    o.receiveShadow = true;
+    if (o.material !== wall && o.material !== wall2) return;
+    const { position, normal, uv } = o.geometry.attributes;
+    const colors = new Float32Array(position.count * 3);
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i) + o.position.x;
+      const y = position.getY(i) + o.position.y;
+      const z = position.getZ(i) + o.position.z;
+      const damp = 1 - THREE.MathUtils.smoothstep(y, 0, 1.8);
+      const shade = 1 - damp * (0.32 + 0.07 * Math.sin(2 * x + z)) - 0.24 * Math.max(0, -normal.getY(i));
+      colors.set([shade, shade, shade * (1 - 0.06 * damp)], i * 3);
+      // Project in metres, so narrow piers and full walls share the same brick scale.
+      uv.setXY(i, (Math.abs(normal.getX(i)) > 0.5 ? z : x) / 9, (Math.abs(normal.getY(i)) > 0.5 ? z : y) / 9);
+    }
+    o.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  });
   return g;
 }
 

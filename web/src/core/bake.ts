@@ -14,7 +14,7 @@ export function dedupeMaterials(root: THREE.Object3D): number {
     if (!mesh.isMesh) return;
     const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     const out = list.map((mat) => {
-      if (!mat) return mat;
+      if (!mat || mat.userData.animated) return mat;
       const key = materialKey(mat);
       const hit = canon.get(key);
       if (hit && hit !== mat) { reused++; return hit; }
@@ -36,6 +36,8 @@ function materialKey(mat: THREE.Material): string {
     m.emissive ? m.emissive.getHexString() : '',
     m.emissiveIntensity ?? '',
     m.roughness ?? '',
+    m.envMapIntensity ?? '', m.bumpScale ?? '', m.normalScale?.toArray().join(',') ?? '',
+    t(m.bumpMap), t(m.alphaMap),
     m.metalness ?? '',
     m.opacity,
     m.transparent ? 1 : 0,
@@ -54,12 +56,12 @@ function materialKey(mat: THREE.Material): string {
  * after baking a station is ~1 draw call per material, which keeps integrated GPUs well above 30 fps.
  * Meshes for which `keep(obj)` returns true (animated doors, anchors, colliders) are left untouched.
  */
-export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => boolean, chunk = 0): { merged: THREE.Group; removed: number } {
+export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => boolean, chunk = 0, regionFor?: (bounds: THREE.Box3) => string): { merged: THREE.Group; removed: number } {
   root.updateMatrixWorld(true);
   // 分组键：材质 + 空间块。全场合批会把整条街/整座城合成几个超大网格，
   // 包围盒大到视锥剔除永远命中，镜头只看得见一条街也要提交全部三角形。
   // chunk > 0 时按 chunk 米切块，块级包围盒可被正常剔除。
-  const byKey = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
+  const byKey = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[]; cast: boolean; receive: boolean }>();
   const victims: THREE.Object3D[] = [];
   const keepSet = new Set<THREE.Object3D>();
   root.traverse((o) => {
@@ -88,7 +90,7 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
         part.applyMatrix4(m4);
         // determinant < 0 flips winding: fix so back-face culling still works
         if (m4.determinant() < 0) flipWinding(part);
-        part = normalizeAttributes(part);
+        part = normalizeAttributes(part, mat.vertexColors);
         let cx = 0, cz = 0;
         if (chunk > 0) {
           part.computeBoundingBox();
@@ -96,9 +98,13 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
           cx = Math.floor(((bb.min.x + bb.max.x) / 2) / chunk);
           cz = Math.floor(((bb.min.z + bb.max.z) / 2) / chunk);
         }
-        const key = chunk > 0 ? mat.uuid + '|' + cx + '|' + cz : mat.uuid;
+        let region = '';
+        if (regionFor) { part.computeBoundingBox(); region = regionFor(part.boundingBox!); }
+        const key = (chunk > 0 ? mat.uuid + '|' + cx + '|' + cz : mat.uuid) + '|' + region;
         let bucket = byKey.get(key);
-        if (!bucket) byKey.set(key, (bucket = { mat, geos: [] }));
+        if (!bucket) byKey.set(key, (bucket = { mat, geos: [], cast: false, receive: false }));
+        bucket.cast ||= mesh.castShadow;
+        bucket.receive ||= mesh.receiveShadow;
         bucket.geos.push(part);
       }
     }
@@ -107,13 +113,15 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
   for (const v of victims) v.parent?.remove(v);
   const merged = new THREE.Group();
   merged.name = 'baked_static';
-  for (const [, { mat, geos }] of byKey) {
+  for (const [, { mat, geos, cast, receive }] of byKey) {
     const g = mergeGeometries(geos, false);
     if (!g) continue;
     g.computeBoundingBox();
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'baked_' + (mat.name || 'mat');
+    mesh.castShadow = cast;
+    mesh.receiveShadow = receive;
     mesh.matrixAutoUpdate = false;
     merged.add(mesh);
     for (const x of geos) x.dispose();
@@ -158,13 +166,16 @@ function flipWinding(g: THREE.BufferGeometry) {
   }
 }
 
-/** mergeGeometries needs identical attribute sets: keep position/normal/uv/uv1, add missing ones. */
-function normalizeAttributes(g: THREE.BufferGeometry): THREE.BufferGeometry {
+/** mergeGeometries needs identical attribute sets: keep position/normal/uv and material-dependent colors, add missing ones. */
+function normalizeAttributes(g: THREE.BufferGeometry, vertexColors: boolean): THREE.BufferGeometry {
   const n = g.attributes.position.count;
-  for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'uv1'].includes(name)) g.deleteAttribute(name);
+  const keep = vertexColors ? ['position', 'normal', 'uv', 'color'] : ['position', 'normal', 'uv'];
+  for (const name of Object.keys(g.attributes)) if (!keep.includes(name)) g.deleteAttribute(name);
+  if (vertexColors && !g.attributes.color) {
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+  }
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
-  if (g.attributes.uv1) g.deleteAttribute('uv1');
   if (!g.index) {
     const ix = new Uint32Array(n);
     for (let i = 0; i < n; i++) ix[i] = i;

@@ -14,7 +14,7 @@ import { buildLandmarks } from '../world/city/landmarks';
 import { Sky, DUSK_SKY, CITY_DUSK } from '../world/sky';
 import { DaySky, GTA_DAY, GTA_LOOK, loadDayEnv } from '../world/daySky';
 import { applyCityProfile } from '../world/city/cityMaterials';
-import { applyCityPbr, loadCityPbr } from '../world/city/cityPbr';
+import { applyCityPbr, loadCityPbr, type CityPbr } from '../world/city/cityPbr';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { DEFAULT_LOOK } from '../core/Engine';
 import { DUSK, DUSK_LOOK, bindDuskEnv, loadDuskEnv, tickWater } from '../world/dusk';
@@ -38,6 +38,7 @@ export class CityScene implements GameScene<'city'> {
   spawnWorld = new THREE.Vector3();
   get collisionWorld() { return this.collision; }
   private sky!: Sky | DaySky;
+  streetPbr: CityPbr | null = null;
   private lightMode?: 'day'|'dusk';
   private hdr:THREE.Texture|null=null;
   private dayHdr:THREE.Texture|null=null;
@@ -64,7 +65,7 @@ export class CityScene implements GameScene<'city'> {
   /** city NPCs (item 7: Chen Hall guide and tourists) */
   private npcs: NpcFigure[] = [];
 
-  constructor(private readonly ctx: SceneContext) {}
+  constructor(private readonly ctx: SceneContext, private readonly embeddedSky?: Sky) {}
 
   async load(p: SceneParams['city'], progress: ProgressFn) {
     this.params = p;
@@ -76,14 +77,21 @@ export class CityScene implements GameScene<'city'> {
     const tile={...source,buildings:plan.buildings};
     this.tile={...tile,areas:[...tile.areas,...plan.gardens.map((g,i)=>({...g,id:-i-1,kind:'grass',name:''}))]};
     const pbr = await loadCityPbr(assets).catch(() => null);
+    this.streetPbr = pbr;
     this.templeGate = await assets.gltf('/assets/export/guangxiao/guangxiao_gate.glb').then((g) => g.scene).catch(() => null);
     progress(0.12);
 
-    // dusk HDRI as the environment so glass reflects the actual sunset; the sky dome is only the
-    // visible backdrop (its colours match the HDRI). Falls back to the dome's own PMREM if the file fails.
-    this.hdr=await loadDuskEnv(engine.renderer).catch(()=>null);
-    this.dayHdr=await loadDayEnv(engine.renderer).catch(()=>null);
-    this.setLighting(this.lookFor(this.ctx.store.settings.cityLook),false);
+    if (this.embeddedSky) {
+      this.sky = this.embeddedSky;
+      this.lightMode = this.ctx.store.settings.cityLook === 'dusk' ? 'dusk' : 'day';
+      this.sky.addTo(this.scene, engine.renderer, true, 128);
+    } else {
+      [this.hdr, this.dayHdr] = await Promise.all([
+        loadDuskEnv(engine.renderer).catch(() => null),
+        loadDayEnv(engine.renderer).catch(() => null),
+      ]);
+      this.setLighting(this.lookFor(this.ctx.store.settings.cityLook), false);
+    }
 
     const lm = await buildLandmarks({ assets, station: this.station, tile, collision: this.collision });
     const builder = new TileBuilder(assets, engine.maxAnisotropy);

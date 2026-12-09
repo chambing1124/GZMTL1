@@ -4,9 +4,12 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
+import { HalfResolutionSSAOPass } from './HalfResolutionSSAOPass';
+import { applyRenderBudget } from './renderBudget';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { Emitter } from './events';
 import { LiteBloomPass } from './bloom';
+import { PerformanceMonitor, ResolutionGovernor } from './PerformanceMonitor';
 
 import { detectQuality, type Quality } from './quality';
 export type { Quality };
@@ -25,7 +28,7 @@ export const QUALITY: Record<Quality, QualityPreset> = {
   // 是这类机器掉帧的主因。高画质保留后处理与阴影，但把 DPR / MSAA / 阴影贴图压到合理区间。
   low: { maxPixelRatio: 0.85, shadows: false, shadowMapSize: 512, post: false, msaa: 0, anisotropy: 2 },
   medium: { maxPixelRatio: 1.0, shadows: true, shadowMapSize: 1024, post: true, msaa: 0, anisotropy: 4 },
-  high: { maxPixelRatio: 1.25, shadows: true, shadowMapSize: 1536, post: true, msaa: 0, anisotropy: 8 },
+  high: { maxPixelRatio: 1.0, shadows: true, shadowMapSize: 1536, post: true, msaa: 0, anisotropy: 4 },
 };
 
 /**
@@ -169,18 +172,21 @@ export class Engine extends Emitter<EngineEvents> {
   private grade: GradeOptions = {};
   private gradePass: ShaderPass | null = null;
   private dofUserEnabled = false;   // 默认关：第一人称城市漫游里景深只有开销、没有收益
+  private ssaoUserEnabled = true;
+  private bloomUserEnabled = true;
   private lastCamPos: THREE.Vector3 | null = null;
+  private lastCamRotation: THREE.Quaternion | null = null;
   private stillFor = 0;
+  private expensivePostSuspended = false;
+  private postRecoverySeconds = 0;
   private ssaoPass: SSAOPass | null = null;
   private bokehPass: BokehPass | null = null;
   /** city scenes ask for SSAO + DOF; only built on high quality */
   private cityPost = false;
   private timer = new THREE.Timer();
   private running = false;
-  private fpsAcc = 0;
-  private fpsFrames = 0;
-  private lowFpsSeconds = 0;
-  private highFpsSeconds = 0;
+  private readonly performanceMonitor = new PerformanceMonitor();
+  private readonly resolutionGovernor = new ResolutionGovernor();
   fade = 0;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -193,6 +199,8 @@ export class Engine extends Emitter<EngineEvents> {
       preserveDrawingBuffer: false,
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // A composer renders several passes. Reset once per complete frame, not per pass.
+    this.renderer.info.autoReset = false;
     // Khronos PBR Neutral keeps hue and saturation (AgX greyed the whole frame)
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.0;
@@ -214,6 +222,11 @@ export class Engine extends Emitter<EngineEvents> {
   setQuality(q: Quality) {
     this.quality = q;
     this.dynamicScale = 1;
+    this.performanceMonitor.reset();
+    this.resolutionGovernor.reset();
+    this.expensivePostSuspended = false;
+    this.postRecoverySeconds = 0;
+    applyRenderBudget(this.scene, this.preset.shadowMapSize, this.maxAnisotropy);
     const p = this.preset;
     this.renderer.shadowMap.enabled = p.shadows;
     this.renderer.shadowMap.needsUpdate = true;
@@ -233,8 +246,8 @@ export class Engine extends Emitter<EngineEvents> {
   /** 逐个释放 pass 自己持有的 RT/纹理：composer.dispose() 只管它自己的两个 RT */
   private releasePasses() {
     const anyPass = (p: unknown) => (p as { dispose?: () => void })?.dispose?.();
-    for (const p of [this.ssaoPass, this.bokehPass, this.bloomPass, this.gradePass]) anyPass(p);
     const lut = this.gradePass?.uniforms?.tLut?.value as THREE.Texture | undefined;
+    for (const p of this.composer?.passes ?? []) anyPass(p);
     lut?.dispose?.();
     this.ssaoPass = null; this.bokehPass = null; this.bloomPass = null; this.gradePass = null;
   }
@@ -261,13 +274,17 @@ export class Engine extends Emitter<EngineEvents> {
     this.composer.addPass(this.renderPass);
     if (this.cityPost && this.quality === 'high') {
       // soft contact depth without gritty grime
-      this.ssaoPass = new SSAOPass(this.scene, this.camera, Math.max(1, size.x), Math.max(1, size.y));
+      this.ssaoPass = new HalfResolutionSSAOPass(this.scene, this.camera, Math.max(1, Math.ceil(size.x / 2)), Math.max(1, Math.ceil(size.y / 2)), 16);
       this.ssaoPass.kernelRadius = 8;
       this.ssaoPass.minDistance = 0.0015;
       this.ssaoPass.maxDistance = 0.16;
+      this.ssaoPass.enabled = this.ssaoUserEnabled;
       this.composer.addPass(this.ssaoPass);
-      this.bokehPass = new BokehPass(this.scene, this.camera, { focus: 30, aperture: 0.000006, maxblur: 0.002 });
-      this.composer.addPass(this.bokehPass);
+      if (this.dofUserEnabled) {
+        this.bokehPass = new BokehPass(this.scene, this.camera, { focus: 30, aperture: 0.000006, maxblur: 0.002 });
+        this.bokehPass.enabled = false;
+        this.composer.addPass(this.bokehPass);
+      }
     }
     this.bloomPass = new LiteBloomPass();
     this.bloomPass.enabled = false;
@@ -286,23 +303,38 @@ export class Engine extends Emitter<EngineEvents> {
 
   setScene(scene: THREE.Scene) {
     this.scene = scene;
+    applyRenderBudget(scene, this.preset.shadowMapSize, this.maxAnisotropy);
+    this.lastShadowCam = null;
+    this.lastCamPos = null;
+    this.lastCamRotation = null;
+    this.stillFor = 0;
     if (this.renderPass) this.renderPass.scene = scene;
     if (this.ssaoPass) this.ssaoPass.scene = scene;
     if (this.bokehPass) this.bokehPass.scene = scene;
   }
 
-  /** 后处理分项开关：SSAO / 景深 / Bloom 互不影响（高画质默认全开）。 */
+  /** Settings survive scene/quality rebuilds; DOF is opt-in and allocates no targets by default. */
   setPostFX(opts: { ssao?: boolean; dof?: boolean; bloom?: boolean }) {
+    const rebuild = opts.dof !== undefined && opts.dof !== this.dofUserEnabled;
     if (opts.dof !== undefined) this.dofUserEnabled = opts.dof;
-    if (opts.ssao !== undefined && this.ssaoPass) this.ssaoPass.enabled = opts.ssao;
-    if (opts.dof !== undefined && this.bokehPass) this.bokehPass.enabled = opts.dof;
-    if (opts.bloom !== undefined && this.bloomPass) this.bloomPass.enabled = opts.bloom;
+    if (opts.ssao !== undefined) this.ssaoUserEnabled = opts.ssao;
+    if (opts.bloom !== undefined) this.bloomUserEnabled = opts.bloom;
+    if (rebuild) {
+      this.stillFor = 0;
+      this.lastCamPos = null;
+      this.lastCamRotation = null;
+      this.buildComposer();
+      this.resize();
+    }
+    if (this.ssaoPass) this.ssaoPass.enabled = this.ssaoUserEnabled;
+    this.setLook(this.look);
   }
 
   /** 移动中关掉景深：跑动时 DOF 既没有观感收益，又要多一遍全屏采样。 */
   setMoving(moving: boolean) {
-    if (this.bokehPass && this.bokehPass.enabled === moving && this.dofUserEnabled) {
-      this.bokehPass.enabled = !moving;
+    if (moving) {
+      this.stillFor = 0;
+      if (this.bokehPass) this.bokehPass.enabled = false;
     }
   }
 
@@ -334,7 +366,7 @@ export class Engine extends Emitter<EngineEvents> {
     this.renderer.toneMappingExposure = look.exposure;
     const bp = this.bloomPass;
     if (bp) {
-      bp.enabled = !!look.bloom;
+      bp.enabled = this.bloomUserEnabled && !!look.bloom;
       if (look.bloom) {
         bp.strength = look.bloom.strength;
         bp.radius = look.bloom.radius;
@@ -342,7 +374,7 @@ export class Engine extends Emitter<EngineEvents> {
       }
     }
     // the grade composites glow as 1 - exp(-glow * uBloom); x4 maps strength 0.1..0.4 to a faint..obvious halo
-    if (this.gradePass) (this.gradePass.uniforms as typeof GradeShader.uniforms).uBloom.value = bp && look.bloom ? look.bloom.strength * 4 : 0;
+    if (this.gradePass) (this.gradePass.uniforms as typeof GradeShader.uniforms).uBloom.value = bp?.enabled && look.bloom ? look.bloom.strength * 4 : 0;
   }
 
   /** Smooth eye adaptation between the platform, concourse and street. */
@@ -396,46 +428,81 @@ export class Engine extends Emitter<EngineEvents> {
       if (!this.running) return;
       requestAnimationFrame(loop);
       this.timer.update(now);
-      const dt = Math.min(this.timer.getDelta(), 0.1);
+      const realDt = this.timer.getDelta();
+      const dt = Math.min(realDt, 0.1);
       const t = this.timer.getElapsed();
+      const updateStart = performance.now();
       this.onUpdate(dt, t);
+      const renderStart = performance.now();
       this.render(t, dt);
-      this.governor(dt);
+      const renderEnd = performance.now();
+      const frame = this.performanceMonitor.record(realDt, renderStart - updateStart, renderEnd - renderStart);
+      if (frame) {
+        this.emit('fps', frame.fps);
+        if (frame.p95 > 20) {
+          this.expensivePostSuspended = true;
+          this.postRecoverySeconds = 0;
+        } else if (frame.p95 < 17.2) {
+          this.postRecoverySeconds += Math.min(1, frame.seconds);
+          if (this.postRecoverySeconds >= 6) this.expensivePostSuspended = false;
+        } else this.postRecoverySeconds = 0;
+        const scale = this.resolutionGovernor.next(frame, this.dynamicScale);
+        if (scale !== this.dynamicScale) { this.dynamicScale = scale; this.resize(); }
+        const info = this.renderer.info;
+        const stats = {
+          ...frame, fps: Math.round(frame.fps), scale: this.dynamicScale,
+          calls: info.render.calls, triangles: info.render.triangles,
+          geometries: info.memory.geometries, textures: info.memory.textures,
+          programs: info.programs?.length ?? 0,
+        };
+        (globalThis as any).__gzl1Stats = stats;
+        (globalThis as any).__gzl1Frame = stats;
+      }
     };
     requestAnimationFrame(loop);
   }
 
   stop() {
     this.running = false;
+    this.performanceMonitor.reset();
+    this.resolutionGovernor.reset();
   }
 
-  private shadowFrame = 0;
+  private shadowElapsed = 0;
   private lastShadowCam: THREE.Vector3 | null = null;
 
   render(t = this.timer.getElapsed(), dt = 1 / 60) {
-    this.sampleFrame(dt);
+    this.renderer.info.reset();
     // 阴影按需更新：只有相机真的移动（>1.2m）或外部请求时才重画。
     // 原来"每 3 帧无条件刷新"在站着不动时也在重算全部投射物，是纯浪费。
     if (this.renderer.shadowMap.enabled) {
+      this.shadowElapsed += dt;
       const p = this.camera.position;
       const moved = !this.lastShadowCam || this.lastShadowCam.distanceToSquared(p) > 1.44;
-      if (moved) {
+      // Dynamic trains/NPCs must still refresh while the camera is stationary.
+      const interval = this.quality === 'high' ? 1 / 15 : 1 / 10;
+      if (moved || this.shadowElapsed >= interval) {
         this.renderer.shadowMap.needsUpdate = true;
+        this.shadowElapsed = 0;
         (this.lastShadowCam ??= new THREE.Vector3()).copy(p);
       }
     }
     // 景深：移动时关掉（跑动看不出景深，还多一遍全屏采样），站定 1.2s 后再开
-    if (this.bokehPass && this.dofUserEnabled) {
+    if (this.ssaoPass || this.bokehPass) {
       const step = this.lastCamPos ? this.camera.position.distanceTo(this.lastCamPos) : 0;
+      const turn = this.lastCamRotation ? this.camera.quaternion.angleTo(this.lastCamRotation) : 0;
       (this.lastCamPos ??= new THREE.Vector3()).copy(this.camera.position);
-      if (step > 0.08) { this.stillFor = 0; this.bokehPass.enabled = false; }
-      else { this.stillFor += 1 / 60; if (this.stillFor > 1.2) this.bokehPass.enabled = true; }
+      (this.lastCamRotation ??= new THREE.Quaternion()).copy(this.camera.quaternion);
+      if (step > 0.001 || turn > 0.001) this.stillFor = 0;
+      else this.stillFor += dt;
+      if (this.ssaoPass) this.ssaoPass.enabled = this.ssaoUserEnabled && !this.expensivePostSuspended && this.stillFor > 0.3;
+      if (this.bokehPass) this.bokehPass.enabled = this.dofUserEnabled && !this.expensivePostSuspended && this.stillFor > 1.2;
     }
     if (this.composer && this.gradePass) {
       const u = this.gradePass.uniforms as typeof GradeShader.uniforms;
       u.uTime.value = t;
       u.uFade.value = this.fade;
-      this.composer.render();
+      this.composer.render(dt);
     } else {
       this.renderer.render(this.scene, this.camera);
     }
@@ -446,61 +513,7 @@ export class Engine extends Emitter<EngineEvents> {
     this.renderer.renderLists.dispose();
     this.renderer.shadowMap.needsUpdate = true;
     this.lastShadowCam = null;
-    this.shadowFrame = 0;
-  }
-
-  private frameSamples: number[] = [];
-  /** 每帧耗时统计：采样 1 秒的窗口，给 governor 与调试面板用（不要在每帧打印） */
-  private sampleFrame(dt: number) {
-    this.frameSamples.push(dt * 1000);
-    const info = this.renderer.info;
-    (globalThis as any).__gzl1Stats = {
-      fps: Math.round(1000 / Math.max(1e-3, dt)),
-      calls: info.render.calls,
-      triangles: info.render.triangles,
-      geometries: info.memory.geometries,
-      textures: info.memory.textures,
-      programs: info.programs?.length ?? 0,
-    };
-  }
-
-  private framePercentiles(): { p50: number; p95: number; p99: number } {
-    const a = [...this.frameSamples].sort((x, y) => x - y);
-    const q = (p: number) => a[Math.min(a.length - 1, Math.floor(a.length * p))] ?? 0;
-    return { p50: q(0.5), p95: q(0.95), p99: q(0.99) };
-  }
-
-  /** Dynamic resolution: drop render scale when sustained fps < 32, recover when > 55. */
-  private governor(dt: number) {
-    this.fpsAcc += dt;
-    this.fpsFrames++;
-    if (this.fpsAcc < 1) return;
-    const fps = this.fpsFrames / this.fpsAcc;
-    this.fpsAcc = 0;
-    this.fpsFrames = 0;
-    this.emit('fps', fps);
-    const { p95, p99 } = this.framePercentiles();
-    (globalThis as any).__gzl1Frame = { fps: Math.round(fps), p50: +this.framePercentiles().p50.toFixed(1), p95: +p95.toFixed(1), p99: +p99.toFixed(1), scale: +this.dynamicScale.toFixed(2) };
-    this.frameSamples.length = 0;
-    // 平均 fps 会掩盖长帧：p95 > 33ms（≈30fps）就降档，p95 < 14ms 且连续 6 秒才升档
-    if (fps < 32 || p95 > 33) {
-      this.lowFpsSeconds++;
-      this.highFpsSeconds = 0;
-    } else if (fps > 55) {
-      this.highFpsSeconds++;
-      this.lowFpsSeconds = 0;
-    } else {
-      this.lowFpsSeconds = this.highFpsSeconds = 0;
-    }
-    if (this.lowFpsSeconds >= 3 && this.dynamicScale > 0.6) {
-      this.dynamicScale = Math.max(0.6, this.dynamicScale - 0.1);
-      this.lowFpsSeconds = 0;
-      this.resize();
-    } else if (this.highFpsSeconds >= 6 && this.dynamicScale < 1) {
-      this.dynamicScale = Math.min(1, this.dynamicScale + 0.1);
-      this.highFpsSeconds = 0;
-      this.resize();
-    }
+    this.shadowElapsed = 0;
   }
 
   /** Render one frame and return it as a JPEG data URL (used for check-in share cards). */

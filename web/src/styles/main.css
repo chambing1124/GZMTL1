@@ -437,3 +437,8 @@ body.no-hud #ui { display: none; }
   /* left under the location box, clear of the minimap */
   .guide-layer .guide { left: 12px; transform: none; max-width: calc(100vw - 160px); font-size: 14px; }
 }
+
+#ui.commuting .hud-loc, #ui.commuting .crosshair,
+#ui.commuting .ride-progress, #ui.commuting .pis { display: none; }
+#ui.commuting:not(.controls-paused) .hud-actions,
+#ui.commuting:not(.controls-paused) .ride-controls { display: none; }
