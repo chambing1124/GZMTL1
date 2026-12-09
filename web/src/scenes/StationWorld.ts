@@ -330,6 +330,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     // App applies the final light budget after the hall and all other geometry are ready.
 
+    // 先清掉"有屋顶没楼身"的孤片，再合批
+    try { const n = this.dropOrphanRoofs(); console.warn('[station] 清理漂浮屋顶:', n); } catch (e) { console.warn('[station] 漂屋检测失败', e); }
     // 全场合批：所有分站建造分支都走完后再合并（减少 draw call）
     try {
       const keepRe = /(train|car|board|door|psd|handrail-marker|human|npc|guide|arrow|marker|spark|water|sky|glass|yanglou|villa)/i;
@@ -537,6 +539,53 @@ export default class StationWorld implements GameScene<'stationworld'> {
       };
       mesh.material = material;
     }
+  }
+
+  /** 删掉"有屋顶没楼身"的孤片：屋顶下方 12m 内没有任何墙体几何就隐藏（全城生效） */
+  private dropOrphanRoofs(): number {
+    type Item = { m: THREE.Mesh; box: THREE.Box3 };
+    const roofs: Item[] = [];
+    const bodies: Item[] = [];
+    const box = new THREE.Box3();
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.geometry || !m.visible) return;
+      const matName = (Array.isArray(m.material) ? m.material[0] : m.material)?.name || '';
+      if (/baked_/.test(m.name || '')) return;   // 已合批的不处理（此函数在合批前调用）
+      box.setFromObject(m);
+      if (box.isEmpty()) return;
+      const roofish = /Ridge|Roof|Eave|Tile/i.test(matName) || /ridge|roof|eave/i.test(m.name || '');
+      (roofish ? roofs : bodies).push({ m, box: box.clone() });
+    });
+    if (!roofs.length || !bodies.length) return 0;
+    // 网格加速：按 XZ 16m 分格
+    const cell = 16, grid = new Map<string, Item[]>();
+    for (const b of bodies) {
+      const x0 = Math.floor(b.box.min.x / cell), x1 = Math.floor(b.box.max.x / cell);
+      const z0 = Math.floor(b.box.min.z / cell), z1 = Math.floor(b.box.max.z / cell);
+      for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) {
+        const k = i + ',' + j;
+        let arr = grid.get(k); if (!arr) grid.set(k, (arr = []));
+        arr.push(b);
+      }
+    }
+    let removed = 0;
+    for (const r of roofs) {
+      const yb = r.box.min.y;
+      const x0 = Math.floor(r.box.min.x / cell), x1 = Math.floor(r.box.max.x / cell);
+      const z0 = Math.floor(r.box.min.z / cell), z1 = Math.floor(r.box.max.z / cell);
+      let supported = false;
+      for (let i = x0; i <= x1 && !supported; i++) for (let j = z0; j <= z1 && !supported; j++) {
+        for (const b of grid.get(i + ',' + j) ?? []) {
+          if (b.box.max.y > yb + 0.8 || b.box.max.y < yb - 14) continue;   // 支撑体应在屋顶下方
+          if (b.box.max.x < r.box.min.x || b.box.min.x > r.box.max.x) continue;
+          if (b.box.max.z < r.box.min.z || b.box.min.z > r.box.max.z) continue;
+          supported = true; break;
+        }
+      }
+      if (!supported) { r.m.visible = false; removed++; }
+    }
+    return removed;
   }
 
   private classifyForCulling(root: THREE.Object3D): { above: THREE.Object3D[]; below: THREE.Object3D[] } {
