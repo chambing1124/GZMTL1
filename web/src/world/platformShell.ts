@@ -4,6 +4,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 /** Build independent rectangular tile courses and enamel panels with native planes. The kit
  * supplies the surveyed bounds, UV orientation and instance transforms, including mirrored bays. */
 export function buildPlatformShell(root:THREE.Object3D) {
+  // 地面标线/盲道与地板是共面的（kit 里 y 完全相同），会 z-fighting 闪。
+  // 用 polygonOffset 把它们压到地板前面 1 个单位。
+  root.traverse(o => {
+    if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
+    const n = o.name || '', mn = o.material.name || '';
+    if (!/DoorMarkings|Tactile|Scuff|Decal/i.test(n) && !/^M_Floor_(Tactile|DoorMarking)/.test(mn)) return;
+    const m = o.material as THREE.MeshStandardMaterial;
+    m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.needsUpdate = true;
+  });
   // Blender exports the collision proxies as opaque meshes. Remove their entire
   // subtrees before baking, otherwise the PSD lines and escalators become solid walls.
   const proxies: THREE.Object3D[] = [];
