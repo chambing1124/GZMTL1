@@ -608,8 +608,16 @@ export default class StationWorld implements GameScene<'stationworld'> {
       s.add(car);
       const svc = new StationService(dir, o.x - 72.3 - dir * 11.4, o.z + dir * 7.48,
         this.deckY, this.station, stations[index + dir]?.key, car, this.ctx, this.screenDoors.filter(d => d.dir === dir));
-      // 只有载客的那列车才触发同场景行驶，避免对向空车把状态覆盖掉
-      if (this.journeyMode) svc.onDepart = () => (svc.occupied ? this.beginJourney(svc) : false);
+      // 只有"玩家真的在这节车厢里"才接管（用位置判定，不依赖 occupied 标志）
+      if (this.journeyMode) svc.onDepart = () => {
+        // 同一帧里 update 可能被调用两次：已经被旅程接管就直接消费掉，别落回 handoff
+        if ((svc as unknown as { journeyOwned?: boolean }).journeyOwned) return true;
+        const pp = this.ctx.player.position;
+        const inside = Math.abs(pp.z - svc.car.position.z) < 2.4 && Math.abs(pp.x - svc.car.position.x) < 13;
+        console.warn('[journey] onDepart', { dir: svc.dir, occupied: svc.occupied, inside,
+          px: +pp.x.toFixed(1), pz: +pp.z.toFixed(1), carX: +svc.car.position.x.toFixed(1) });
+        return inside ? this.beginJourney(svc) : false;
+      };
       this.services.push(svc);
     }
     // a few fill lights under the platform ceiling
@@ -2152,10 +2160,11 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.ctx.player.heightAt = () => this.deckY;      // 车内：地板固定
     (this as any).savedCollision = this.ctx.player.collision;
     this.ctx.player.collision = new CollisionWorld(4); // 途中不撞站体
+    (svc as unknown as { journeyOwned?: boolean }).journeyOwned = true;
     this.journey = { car, svc, dir, x0, x1, v: 0, done: false,
       lx: this.ctx.player.position.x - car.position.x, lz: this.ctx.player.position.z - car.position.z };
     svc.suspended = true;
-    console.warn('[journey] 同场景行驶开始', { x0: Math.round(x0), x1: Math.round(x1) });
+    console.warn('[journey] begin', { dir, x0: Math.round(x0), x1: Math.round(x1), px: +this.ctx.player.position.x.toFixed(1) });
     return true;
   }
 
