@@ -1,3 +1,4 @@
+import { bakeStatic } from '../core/bake';
 import * as THREE from 'three';
 import { applyStationPalette, restyleStationNpcs } from '../world/stationStyle';
 import type { GameScene, SceneContext, SceneParams, ProgressFn, Prepared, TrainPose } from './types';
@@ -26,8 +27,8 @@ const EXPLORABLE_HEADERS = new Set(['XL', 'CJC', 'XMK', 'LSLY', 'DSK', 'TYXL']);
 
 // Line 1 A-type car (interior), metres. Doors: 5 per side at 4.6 m spacing, 1.4 m clear width.
 const CAR = { len: 22.0, w: 2.84, h: 2.12, doorW: 1.4, doorH: 1.86, doors: [-9.2, -4.6, 0, 4.6, 9.2] };
-/** six cars joined by 1.2 m walk-through gangways; the player boards car 3 (index 2), centred at x = 0 */
-const GANGWAY = 1.2;
+/** six cars joined by 0.8 m walk-through gangways; the player boards car 3 (index 2), centred at x = 0 */
+const GANGWAY = 0.8;
 const PITCH = CAR.len + GANGWAY;
 const CAR_OFFSETS = [-2, -1, 0, 1, 2, 3].map((k) => k * PITCH);
 const GANG_W = 1.3; // clear opening in the end walls
@@ -212,99 +213,58 @@ export class RideScene implements GameScene<'ride'> {
     g.name = 'car'; this.carGroup = g;
     const { assets } = this.ctx;
     const wallM = new THREE.MeshStandardMaterial({ color: 0xdedcd6, roughness: 0.55 });
-    const floorTex = await assets.texture(TEX + 'T_Floor_Granite600.png', { repeat: [CAR.len / 1.2, CAR.w / 1.2] }).catch(() => null);
-    const floorM = new THREE.MeshStandardMaterial({ color: 0x6e7174, roughness: 0.85, map: floorTex ?? undefined });
     const steel = new THREE.MeshStandardMaterial({ color: 0xc9ccce, roughness: 0.28, metalness: 0.92 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x2b2d2f, roughness: 0.7 });
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0x9aa6a8, roughness: 0.05, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide });
-    const lightM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8fa, emissiveIntensity: 2.2, roughness: 0.4 });
-    const hw = CAR.w / 2;
-    const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, name = '') => {
-      const mesh = new THREE.Mesh(geo, m);
-      mesh.position.set(x, y, z);
-      if (name) mesh.name = name;
-      g.add(mesh);
-      return mesh;
-    };
-    // floor, ceiling (with a curved-look cove made of two tilted panels)
-    add(new THREE.BoxGeometry(CAR.len, 0.05, CAR.w), floorM, 0, -0.025, 0);
-    add(new THREE.BoxGeometry(CAR.len, 0.04, CAR.w * 0.5), wallM, 0, CAR.h + 0.06, 0);
-    for (const s of [-1, 1]) {
-      const cove = add(new THREE.BoxGeometry(CAR.len, 0.04, 0.82), wallM, 0, CAR.h - 0.1, s * (hw - 0.38));
-      cove.rotation.x = s * 0.42;
-      const strip = add(new THREE.BoxGeometry(CAR.len - 0.6, 0.03, 0.16), lightM, 0, CAR.h + 0.02, s * 0.58);
-      this.interiorLights.push(strip);
-    }
-    // side walls with door openings and windows between doors
-    const doorXs = CAR.doors;
-    const winY0 = 0.92, winY1 = 1.82;
-    for (const s of [-1, 1]) {
-      const z = s * hw;
-      let x = -CAR.len / 2;
-      const bounds = [...doorXs.map((d) => [d - CAR.doorW / 2, d + CAR.doorW / 2]), [CAR.len / 2, CAR.len / 2]];
-      for (const [d0, d1] of bounds) {
-        const wlen = d0 - x;
-        if (wlen > 0.05) {
-          const cx = x + wlen / 2;
-          // below window, above window, pillars at both ends, glass in between
-          add(new THREE.BoxGeometry(wlen, winY0, 0.06), wallM, cx, winY0 / 2, z);
-          add(new THREE.BoxGeometry(wlen, CAR.h - winY1, 0.06), wallM, cx, (CAR.h + winY1) / 2, z);
-          const pil = 0.32;
-          add(new THREE.BoxGeometry(pil, winY1 - winY0, 0.06), wallM, x + pil / 2, (winY0 + winY1) / 2, z);
-          add(new THREE.BoxGeometry(pil, winY1 - winY0, 0.06), wallM, d0 - pil / 2, (winY0 + winY1) / 2, z);
-          if (wlen > pil * 2 + 0.2) {
-            add(new THREE.BoxGeometry(wlen - pil * 2, winY1 - winY0, 0.012), glass, cx, (winY0 + winY1) / 2, z);
-            add(new THREE.BoxGeometry(wlen - pil * 2, 0.04, 0.09), dark, cx, winY0, z);
-          }
-          // longitudinal stainless bench
-          if (wlen > 2) {
-            const seat = add(new THREE.BoxGeometry(wlen - 0.5, 0.06, 0.44), steel, cx, 0.45, z - s * 0.3);
-            seat.castShadow = false;
-            add(new THREE.BoxGeometry(wlen - 0.5, 0.42, 0.04), steel, cx, 0.68, z - s * 0.06).rotation.x = s * 0.12;
-            add(new THREE.BoxGeometry(wlen - 0.5, 0.4, 0.04), dark, cx, 0.22, z - s * 0.46);
-            // seat dividers
-            const n = Math.max(2, Math.round((wlen - 0.5) / 0.46));
-            for (let k = 1; k < n; k++) {
-              if (k % 3 !== 0) continue;
-              add(new THREE.BoxGeometry(0.03, 0.22, 0.4), steel, cx - (wlen - 0.5) / 2 + ((wlen - 0.5) / n) * k, 0.58, z - s * 0.3);
-            }
-          }
-        }
-        if (d1 > d0 && d1 < CAR.len / 2) {
-          // door leaves (two), header, LED line map strip above the door
-          const dc = (d0 + d1) / 2;
-          for (const dirx of [-1, 1]) {
-            const leaf = new THREE.Group();
-            const frame = new THREE.Mesh(new THREE.BoxGeometry(CAR.doorW / 2, CAR.doorH, 0.05), new THREE.MeshStandardMaterial({ color: 0xcfd2d2, roughness: 0.35, metalness: 0.6 }));
-            const win = new THREE.Mesh(new THREE.BoxGeometry(CAR.doorW / 2 - 0.16, 0.95, 0.06), glass);
-            win.position.y = 0.28;
-            leaf.add(frame, win);
-            leaf.position.set(dc + (dirx * CAR.doorW) / 4, CAR.doorH / 2, z);
-            g.add(leaf);
-            this.doors.push({ obj: leaf, x0: leaf.position.x, dir: dirx });
-          }
-          add(new THREE.BoxGeometry(d1 - d0 + 0.2, CAR.h - CAR.doorH, 0.06), wallM, dc, (CAR.h + CAR.doorH) / 2, z);
-          const tex = await this.headerTexture(this.stops[this.stops.length - 1]?.key ?? 'DSK', s);
-          const strip = add(new THREE.PlaneGeometry(1.5, 0.19), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.6, roughness: 0.5 }), dc, CAR.doorH + 0.13, z - s * 0.035);
-          strip.rotation.y = s > 0 ? Math.PI : 0;
-          // vertical grab poles beside the doors
-          for (const px of [d0 - 0.12, d1 + 0.12]) add(new THREE.CylinderGeometry(0.018, 0.018, CAR.h, 10), steel, px, CAR.h / 2, z - s * 0.32);
-        }
-        x = d1;
+    // The platform kit uses rail level as its origin. Keep car 3 at the
+    // player's local origin throughout the ride, approach, dwell and departure.
+    const kit = (await assets.gltf('/assets/export/kit/SM_Train_L1.glb')).scene.clone(true);
+    const cabin = kit.getObjectByName('SM_Train_Car3_M2');
+    if (!cabin) throw new Error('SM_Train_L1: missing detailed cabin');
+    kit.position.set(-cabin.position.x, -1.13, 0);
+    const leaves = [new THREE.Group(), new THREE.Group()];
+    const remove: THREE.Object3D[] = [];
+    const interior = new THREE.Group();
+    kit.traverse(o => {
+      const leaf = /^DOOR_C\d+_\d+_([ab])$/.exec(o.name);
+      if (leaf) {
+        const copy = o.clone(true);
+        copy.position.add(kit.position);
+        leaves[leaf[1] === 'a' ? 0 : 1].add(copy);
+        remove.push(o);
       }
+      if (!(o instanceof THREE.Mesh)) return;
+      const name = o.material.name;
+      // The exported bellows are closed boxes and the five exterior LODs
+      // contain continuous bench panels across the doors. Use the walkable
+      // cabin's lining, straps, seats and lighting for all six cars.
+      if (name === 'M_Train_Gangway' || name.startsWith('M_TrainInt_')) {
+        if (o.parent === cabin && name.startsWith('M_TrainInt_')) interior.add(o.clone());
+        remove.push(o);
+      }
+    });
+    for (const o of remove) o.removeFromParent();
+    if (!interior.children.length || leaves.some(l => l.children.length !== 30))
+      throw new Error('SM_Train_L1: invalid cabin or sliding doors');
+    g.add(kit);
+    for (const x of CAR_OFFSETS) {
+      const detail = interior.clone(true);
+      detail.position.set(x, -1.13, 0);
+      g.add(detail);
     }
-    // overhead longitudinal grab rails + a few centre poles
-    for (const s of [-1, 1]) {
-      const r = add(new THREE.CylinderGeometry(0.016, 0.016, CAR.len - 1, 8), steel, 0, 1.9, s * 0.72);
-      r.rotation.z = Math.PI / 2;
-    }
-    for (const x of [-6.9, -2.3, 2.3, 6.9]) add(new THREE.CylinderGeometry(0.02, 0.02, CAR.h, 10), steel, x, CAR.h / 2, 0);
-    // end walls with gangway openings (dim view into the next car)
-    for (const s of [-1, 1]) {
-      const x = s * CAR.len / 2;
-      add(new THREE.BoxGeometry(0.06, CAR.h, (CAR.w - 1.3) / 2), wallM, x, CAR.h / 2, -(CAR.w + 1.3) / 4);
-      add(new THREE.BoxGeometry(0.06, CAR.h, (CAR.w - 1.3) / 2), wallM, x, CAR.h / 2, (CAR.w + 1.3) / 4);
-      add(new THREE.BoxGeometry(0.06, CAR.h - 1.95, 1.3), wallM, x, (CAR.h + 1.95) / 2, 0);
+    this.buildTrain(g, wallM, dark, steel);
+    g.updateMatrixWorld(true);
+    const shell = bakeStatic(g, () => false).merged;
+    shell.name = 'SM_Train_L1';
+    g.add(shell);
+    // Batch the 30 left and 30 right leaves separately in train space.
+    // The other side is already present as a fixed instance set in the GLB.
+    for (const [i, group] of leaves.entries()) {
+      group.updateMatrixWorld(true);
+      const obj = bakeStatic(group, () => false).merged;
+      obj.name = i ? 'DOOR_L1_right' : 'DOOR_L1_left';
+      obj.userData.side = -1;
+      g.add(obj);
+      this.doors.push({ obj, x0: 0, dir: i ? 1 : -1 });
     }
     // interior light: soft fill + two rows of point lights
     const fill = new THREE.HemisphereLight(0xf2f5f7, 0x6a6762, 0.75);
@@ -315,78 +275,12 @@ export class RideScene implements GameScene<'ride'> {
       g.add(pl);
     }
     this.scene.add(g);
-    this.buildTrain(g, wallM, dark, steel);
     for (const d of this.doors) d.obj.userData.slidingDoor = { base: d.x0, dir: d.dir, side: d.obj.userData.side ?? Math.sign(d.obj.position.z) };
     if (passengers) this.addPassengers();
   }
 
-  /**
-   * The rest of the train: the other five cars as one merged mesh per material (their door leaves stay
-   * separate so they open with the rest), gangways between all cars, one light in each neighbouring car,
-   * and the walls the player bumps into (car ends around the gangway openings, gangway sides).
-   */
   private buildTrain(car: THREE.Group, wallM: THREE.Material, dark: THREE.Material, steel: THREE.Material) {
-    car.updateMatrixWorld(true);
-    const leafSet = new Set(this.doors.map((d) => d.obj));
-    const underLeaf = (o: THREE.Object3D) => {
-      for (let p: THREE.Object3D | null = o; p && p !== car; p = p.parent) if (leafSet.has(p)) return true;
-      return false;
-    };
-    const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
-    const m4 = new THREE.Matrix4();
-    car.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh || underLeaf(mesh)) return;
-      const local = mesh.matrixWorld.clone().premultiply(m4.copy(car.matrixWorld).invert());
-      for (const off of CAR_OFFSETS) {
-        if (off === 0) continue;
-        const gg = mesh.geometry.clone().applyMatrix4(local).translate(off, 0, 0);
-        const mat = mesh.material as THREE.Material;
-        (byMat.get(mat) ?? byMat.set(mat, []).get(mat)!).push(gg.index ? gg.toNonIndexed() : gg);
-      }
-    });
     const others = new THREE.Group();
-    others.name = 'train_other_cars';
-    for (const [mat, geos] of byMat) {
-      // attribute sets must match to merge: keep position / normal / uv
-      for (const gg of geos) for (const k of Object.keys(gg.attributes)) if (!['position', 'normal', 'uv'].includes(k)) gg.deleteAttribute(k);
-      const withUv = geos.filter((gg) => gg.attributes.uv), noUv = geos.filter((gg) => !gg.attributes.uv);
-      for (const set of [withUv, noUv]) {
-        if (!set.length) continue;
-        const merged = mergeGeometries(set, false);
-        if (merged) others.add(new THREE.Mesh(merged, mat));
-      }
-    }
-    // door leaves of the other cars: all leaves sliding the same way move together, so one merged mesh
-    // per (direction, material) is enough (4 draw calls for 50 leaves)
-    const leafGeo = new Map<string, { dir: number; side: number; mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
-    for (const d of [...this.doors]) {
-      d.obj.updateMatrixWorld(true);
-      d.obj.traverse((o) => {
-        const mesh = o as THREE.Mesh;
-        if (!mesh.isMesh) return;
-        const local = mesh.matrixWorld.clone().premultiply(m4.copy(car.matrixWorld).invert());
-        const mat = mesh.material as THREE.Material;
-        const side = Math.sign(d.obj.position.z);
-        const key = side + ':' + d.dir + ':' + mat.uuid;
-        const e = leafGeo.get(key) ?? leafGeo.set(key, { dir: d.dir, side, mat, geos: [] }).get(key)!;
-        for (const off of CAR_OFFSETS) {
-          if (off === 0) continue;
-          const gg = mesh.geometry.clone().applyMatrix4(local).translate(off, 0, 0);
-          e.geos.push(gg.index ? gg.toNonIndexed() : gg);
-        }
-      });
-    }
-    for (const e of leafGeo.values()) {
-      const merged = mergeGeometries(e.geos, false);
-      if (!merged) continue;
-      const mesh = new THREE.Mesh(merged, e.mat);
-      others.add(mesh);
-      mesh.userData.side = e.side;
-      this.doors.push({ obj: mesh, x0: 0, dir: e.dir });
-    }
-    // gangways: dark bellows tube with a floor plate and ribs
-    const bellows = new THREE.MeshStandardMaterial({ color: 0xc3dde2, roughness: 0.2, metalness: 0.05, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
     const bellowsSolid = new THREE.MeshStandardMaterial({ color: 0x8f9294, roughness: 0.85 });
     for (let i = 0; i < CAR_OFFSETS.length - 1; i++) {
       const x = CAR_OFFSETS[i] + CAR.len / 2 + GANGWAY / 2;
@@ -405,24 +299,44 @@ export class RideScene implements GameScene<'ride'> {
       const glow = new THREE.Mesh(new THREE.BoxGeometry(GANGWAY + 0.1, 0.02, GANG_W - 0.12), new THREE.MeshBasicMaterial({ color: 0xffe7bf }));
       glow.position.set(x, 0.03, 0); others.add(glow);
       for (const xx of [x - GANGWAY / 2, x + GANGWAY / 2]) {
-        part(new THREE.BoxGeometry(0.08, 1.95, 0.08), steel, 0.98, -GANG_W / 2);
-        part(new THREE.BoxGeometry(0.08, 1.95, 0.08), steel, 0.98, GANG_W / 2);
+        part(new THREE.BoxGeometry(0.08, 1.95, 0.08), steel, 0.98, -GANG_W / 2).position.x = xx;
+        part(new THREE.BoxGeometry(0.08, 1.95, 0.08), steel, 0.98, GANG_W / 2).position.x = xx;
       }
       // 风挡肋条改成上下两条横梁：原来是一整块 1.96m 高的钢板横在贯通道里，
       // 从车内看就是一块挡住的"色块"，人也过不去
       for (let k = 0; k < 4; k++) {
-        const rx = x - GANGWAY / 2 + 0.15 + k * 0.3;
+        const rx = x - GANGWAY / 2 + (k + 0.5) * GANGWAY / 4;
         const barTop = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, GANG_W + 0.14), steel);
         barTop.position.set(rx, 1.86, 0); others.add(barTop);
         const barBot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, GANG_W + 0.14), steel);
         barBot.position.set(rx, 0.06, 0); others.add(barBot);
       }
     }
-    // a light in each neighbouring car; the far cars glow from their light strips and the fill
-    for (const off of CAR_OFFSETS) {
-      const pl = new THREE.PointLight(0xf3f7fa, 5.5, 11, 1.4);
-      pl.position.set(off, CAR.h - 0.15, 0);
-      others.add(pl);
+    // 车头与车尾封端（驾驶室隔墙 + 驾驶室门 + 暗色驾驶室背板，避免看到外面的轨道/隧道）
+    const cabGlass = new THREE.MeshStandardMaterial({ color: 0x1a2429, roughness: 0.15, metalness: 0.4, transparent: true, opacity: 0.72 });
+    const cabDark = new THREE.MeshStandardMaterial({ color: 0x15181b, roughness: 0.9 });
+    for (const [endX, dirSign] of [
+      [CAR_OFFSETS[0] - CAR.len / 2, -1],
+      [CAR_OFFSETS[CAR_OFFSETS.length - 1] + CAR.len / 2, 1],
+    ] as const) {
+      const putCab = (geo: THREE.BufferGeometry, m: THREE.Material, dx: number, y: number, z: number) => {
+        const mesh = new THREE.Mesh(geo, m);
+        mesh.position.set(endX + dx, y, z);
+        others.add(mesh);
+      };
+      // 驾驶室门（实心下门板、上楣、两侧门框、观察窗与门把手）
+      putCab(new THREE.BoxGeometry(0.06, 1.08, GANG_W + 0.04), wallM, 0, 0.54, 0);
+      putCab(new THREE.BoxGeometry(0.06, 0.25, GANG_W + 0.04), wallM, 0, 1.825, 0);
+      for (const sz of [-1, 1]) putCab(new THREE.BoxGeometry(0.06, 0.62, 0.36), wallM, 0, 1.39, sz * 0.47);
+      putCab(new THREE.BoxGeometry(0.07, 1.95, 0.05), steel, 0, 0.975, -GANG_W / 2);
+      putCab(new THREE.BoxGeometry(0.07, 1.95, 0.05), steel, 0, 0.975, GANG_W / 2);
+      putCab(new THREE.BoxGeometry(0.03, 0.62, 0.58), cabGlass, 0, 1.39, 0);
+      putCab(new THREE.BoxGeometry(0.08, 0.05, 0.12), steel, -dirSign * 0.03, 0.98, 0.38);
+      // 驾驶室封闭暗箱，彻底隔绝车外轨道视线
+      putCab(new THREE.BoxGeometry(0.9, 0.05, CAR.w), cabDark, dirSign * 0.45, 0.02, 0);
+      putCab(new THREE.BoxGeometry(0.9, 0.05, CAR.w), cabDark, dirSign * 0.45, CAR.h, 0);
+      for (const sz of [-1, 1]) putCab(new THREE.BoxGeometry(0.9, CAR.h, 0.06), cabDark, dirSign * 0.45, CAR.h / 2, sz * (CAR.w / 2 - 0.03));
+      putCab(new THREE.BoxGeometry(0.08, CAR.h, CAR.w), cabDark, dirSign * 0.9, CAR.h / 2, 0);
     }
     // 整列编组挂到玩家所在车厢上：这样车厢之间的贯通道后面是下一节车厢，
     // 而不是车站/轨道（只带一节车时，贯通口会直接看穿到外面）
@@ -821,7 +735,7 @@ export class RideScene implements GameScene<'ride'> {
       if (ho.jump) this.jumpPending = true;
     } else {
       // stand by a door, looking across the car toward the departure platform (left of travel, -Z)
-      player.teleport(2.0, 0.55, 0, -0.02);
+      player.teleport(0, 0.55, 0, -0.02);
       this.phase = 'dwell';
       this.phaseTime = DWELL - 2.5; // depart soon after boarding
       this.doorOpen = this.doorTarget = 1;
@@ -1159,7 +1073,7 @@ export class RideScene implements GameScene<'ride'> {
     }
     // doors
     this.doorOpen += (this.doorTarget - this.doorOpen) * Math.min(1, dt0 * 3);
-    for (const d of this.doors) d.obj.position.x = d.x0 + d.dir * 0.66 * this.doorOpen;
+    for (const d of this.doors) d.obj.position.x = d.x0 + d.dir * 0.74 * this.doorOpen;
     // subtle car sway with speed
     const sway = (this.v / VMAX) * 0.004;
     this.ctx.engine.camera.rotation.z = Math.sin(time * 1.7) * sway;

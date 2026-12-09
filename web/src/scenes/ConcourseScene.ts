@@ -147,7 +147,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
     progress(0.2);
     await this.buildHall();
     progress(0.55);
-    await this.buildEscalators();
+    if (!this.embedded) await this.buildEscalators();
     this.buildGates();
     await this.buildExits();
     progress(0.75);
@@ -226,26 +226,28 @@ export class ConcourseScene implements GameScene<'concourse'> {
     const col = new THREE.MeshStandardMaterial({ color: 0xd2d0ca, roughness: 0.4 });
     const light = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8fa, emissiveIntensity: 2.0 });
     const yellow = new THREE.MeshStandardMaterial({ color: 0xe0b23a, roughness: 0.6 });
+    // In StationWorld the hall origin is 8 m east of the platform edge and the incline ends at 11 m.
+    const opening = this.embedded ? { ...VOID, x1: 3 } : VOID;
     // floor around the escalator opening (four slabs), 1.2 m texture tiles
     const { x0, x1, z0, z1, h: H } = HALL;
-    this.tiled(floor, (x0 + VOID.x0) / 2, -0.1, 0, VOID.x0 - x0, 0.1, z1 - z0, 1.2);
-    this.tiled(floor, (VOID.x1 + x1) / 2, -0.1, 0, x1 - VOID.x1, 0.1, z1 - z0, 1.2);
-    this.tiled(floor, (VOID.x0 + VOID.x1) / 2, -0.1, (z0 + VOID.z0) / 2, VOID.x1 - VOID.x0, 0.1, VOID.z0 - z0, 1.2);
-    this.tiled(floor, (VOID.x0 + VOID.x1) / 2, -0.1, (VOID.z1 + z1) / 2, VOID.x1 - VOID.x0, 0.1, z1 - VOID.z1, 1.2);
+    this.tiled(floor, (x0 + opening.x0) / 2, -0.1, 0, opening.x0 - x0, 0.1, z1 - z0, 1.2);
+    this.tiled(floor, (opening.x1 + x1) / 2, -0.1, 0, x1 - opening.x1, 0.1, z1 - z0, 1.2);
+    this.tiled(floor, (opening.x0 + opening.x1) / 2, -0.1, (z0 + opening.z0) / 2, opening.x1 - opening.x0, 0.1, opening.z0 - z0, 1.2);
+    this.tiled(floor, (opening.x0 + opening.x1) / 2, -0.1, (opening.z1 + z1) / 2, opening.x1 - opening.x0, 0.1, z1 - opening.z1, 1.2);
     // 洞口四周压边收口：四条与地面齐平的压条，遮住四块楼板的接缝
     {
       const rimW = 0.62, rimY = 0.0;
-      const midX = (VOID.x0 + VOID.x1) / 2, midZ = 0, vw = VOID.x1 - VOID.x0, vd = VOID.z1 - VOID.z0;
-      this.tiled(floor, midX, rimY - 0.02, VOID.z0 - rimW / 2 + 0.02, vw + rimW, 0.1, rimW, 1.2);
-      this.tiled(floor, midX, rimY - 0.02, VOID.z1 + rimW / 2 - 0.02, vw + rimW, 0.1, rimW, 1.2);
-      this.tiled(floor, VOID.x0 - rimW / 2 + 0.02, rimY - 0.02, midZ, rimW, 0.1, vd + rimW, 1.2);
-      this.tiled(floor, VOID.x1 + rimW / 2 - 0.02, rimY - 0.02, midZ, rimW, 0.1, vd + rimW, 1.2);
+      const midX = (opening.x0 + opening.x1) / 2, midZ = 0, vw = opening.x1 - opening.x0, vd = opening.z1 - opening.z0;
+      this.tiled(floor, midX, rimY - 0.02, opening.z0 - rimW / 2 + 0.02, vw + rimW, 0.1, rimW, 1.2);
+      this.tiled(floor, midX, rimY - 0.02, opening.z1 + rimW / 2 - 0.02, vw + rimW, 0.1, rimW, 1.2);
+      this.tiled(floor, opening.x0 - rimW / 2 + 0.02, rimY - 0.02, midZ, rimW, 0.1, vd + rimW, 1.2);
+      this.tiled(floor, opening.x1 + rimW / 2 - 0.02, rimY - 0.02, midZ, rimW, 0.1, vd + rimW, 1.2);
     }
     this.tiled(ceil, (x0 + x1) / 2, H, 0, x1 - x0, 0.1, z1 - z0, 2.0);
     // walls (exit openings are cut in buildExits by leaving gaps: walls are built per span there)
     this.tiled(wall, x0, 0, 0, 0.2, H, z1 - z0, 1.2);
     for (let x = -9; x <= 54; x += 9) {
-      if (x > VOID.x0 - 1 && x < VOID.x1 + 1) continue;
+      if (x > opening.x0 - 1 && x < opening.x1 + 1) continue;
       for (const z of [-7, 7]) {
         if (Math.abs(x - GATE_X) < 2) continue;
         this.box(col, x, 0, z, 0.8, H, 0.8);
@@ -255,7 +257,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
     // light strips along the hall
     for (const z of [-10, -4, 4, 10]) this.box(light, (x0 + x1) / 2, H - 0.06, z, x1 - x0 - 2, 0.04, 0.22);
     // yellow edge strip and tactile line round the opening
-    for (const z of [VOID.z0 - 0.4, VOID.z1 + 0.4]) this.box(yellow, (VOID.x0 + VOID.x1) / 2, 0.001, z, VOID.x1 - VOID.x0 + 0.8, 0.006, 0.3);
+    for (const z of [opening.z0 - 0.4, opening.z1 + 0.4]) this.box(yellow, (opening.x0 + opening.x1) / 2, 0.001, z, opening.x1 - opening.x0 + 0.8, 0.006, 0.3);
     this.flush(g);
     this.scene.add(g);
     // hall boundary (exit walls are added with their openings in buildExits)
@@ -270,12 +272,12 @@ export class ConcourseScene implements GameScene<'concourse'> {
       this.put(rail, new THREE.BoxGeometry(len, 0.05, 0.07), (ax + bx) / 2, 1.08, (az + bz) / 2, ry);
       this.collision.addSegment(ax, az, bx, bz);
     };
-    guard(VOID.x0, VOID.z0, VOID.x1, VOID.z0);
-    guard(VOID.x0, VOID.z1, VOID.x1, VOID.z1);
-    guard(VOID.x0, VOID.z0, VOID.x0, VOID.z1);
+    guard(opening.x0, opening.z0, opening.x1, opening.z0);
+    guard(opening.x0, opening.z1, opening.x1, opening.z1);
+    guard(opening.x0, opening.z0, opening.x0, opening.z1);
     this.flush(gg);
     this.scene.add(gg);
-    bandWalls((ax, az, bx, bz) => this.collision.addSegment(ax, az, bx, bz), { bottomOpen: false, topOpen: true, xMin: VOID.x0 });
+    bandWalls((ax, az, bx, bz) => this.collision.addSegment(ax, az, bx, bz), { bottomOpen: false, topOpen: true, xMin: opening.x0 });
     // station name and line map on the paid-side wall
     const nameTex = await this.ctx.assets.texture(`${SIGN}T_Sign_StationName_${this.station.key}.png`, { wrap: false }).catch(() => null);
     if (nameTex) {

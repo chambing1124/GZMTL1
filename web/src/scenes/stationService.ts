@@ -18,7 +18,8 @@ export class StationService {
   private swapping = false;
 
   constructor(readonly dir: 1 | -1, readonly stop: number, readonly z: number, readonly floor: number,
-    readonly from: string, readonly to: string | undefined, public car: THREE.Group, readonly ctx: SceneContext) {
+    readonly from: string, readonly to: string | undefined, public car: THREE.Group, readonly ctx: SceneContext,
+    private readonly screens: { obj: THREE.Object3D; base: number; slide: number }[]) {
     this.timer = dir === 1 ? 18 : 36;
     this.bind(car);
     setGroupVisible(car, false);
@@ -54,10 +55,19 @@ export class StationService {
 
   private doorway(x: number) {
     const u = (x - this.car.position.x) * this.dir;
-    const i = Math.round(u / 23.2);
+    const i = Math.round(u / 22.8);
     if (i < -2 || i > 3) return false;
-    const local = u - i * 23.2;
-    return [-9.2, -4.6, 0, 4.6, 9.2].some(d => Math.abs(local - d) < 0.56);
+    const local = u - i * 22.8;
+    const door = Math.round(local / 4.6);
+    if (Math.abs(door) > 2 || Math.abs(local - door * 4.6) > 0.46) return false;
+    // A timer alone cannot prove a clear opening: both pairs of leaves must
+    // actually have moved away from this doorway in the rendered scene.
+    const center = this.dir * ((i - 0.5) * 22.8 + door * 4.6);
+    return [-1, 1].every(sign =>
+      this.doors.some(o => o.userData.slidingDoor.dir === sign && o.visible &&
+        (o.position.x - o.userData.slidingDoor.base) * sign >= 0.68) &&
+      this.screens.some(d => d.slide === sign && Math.abs(d.base - center - sign * 0.5) < 0.02 &&
+        (d.obj.position.x - d.base) * sign >= 0.77));
   }
 
   status() {
@@ -66,26 +76,34 @@ export class StationService {
     return { arriving: '正在进站', open: '已到站', closing: '正在关门', leaving: '已发车' }[this.phase];
   }
 
-  update(dt: number, oldZ: number) {
+  update(dt: number, oldZ: number, oldX = this.ctx.player.position.x) {
     const p = this.ctx.player.position;
     const underground = p.y < this.floor + 4;
     const before = this.distance;
-    const platformEdge = this.z - this.dir * 1.4;
+    const platformEdge = this.z - this.dir * 1.54;
     const oldSide = (oldZ - platformEdge) * this.dir;
     const side = (p.z - platformEdge) * this.dir;
-    if (underground && (this.aboard || oldSide <= 0 && side > 0)) {
+    if (underground && (this.aboard || oldSide <= 0 && side > -0.32)) {
       const open = this.phase === 'open' && this.aperture > 0.85 && this.doorway(p.x);
-      if (!this.aboard && side > 0) {
-        if (open && this.to) this.aboard = true;
-        else p.z = platformEdge - this.dir * 0.01;
+      if (!this.aboard) {
+        if (!open || !this.to) p.z = platformEdge - this.dir * 0.32;
+        else if (side > 0) this.aboard = true;
       } else if (this.aboard && side <= 0 && open) {
         this.aboard = false;
         this.ctx.nav.discard(this.ride);
         this.ride = null;
       } else if (this.aboard) {
-        const u = THREE.MathUtils.clamp((p.x - this.car.position.x) * this.dir, -57, 80);
+        let u = THREE.MathUtils.clamp((p.x - this.car.position.x) * this.dir, -56.1, 78.9);
+        let w = THREE.MathUtils.clamp((p.z - this.z) * this.dir, open ? -1.55 : -1.18, 1.05);
+        const oldU = (oldX - this.car.position.x) * this.dir;
+        const ci = THREE.MathUtils.clamp(Math.round(u / 22.8), -2, 3);
+        const local = u - ci * 22.8;
+        if (Math.abs(local) > 10.65 && Math.abs(w) > 0.42) {
+          if (Math.abs(oldU - ci * 22.8) <= 10.65) u = ci * 22.8 + Math.sign(local) * 10.65;
+          else w = THREE.MathUtils.clamp(w, -0.42, 0.42);
+        }
         p.x = this.car.position.x + this.dir * u;
-        p.z = this.z + this.dir * THREE.MathUtils.clamp((p.z - this.z) * this.dir, -1.39, 1.05);
+        p.z = this.z + this.dir * w;
       }
     }
     if (this.phase === 'waiting' && this.to) {
@@ -112,11 +130,12 @@ export class StationService {
       p.y = this.floor;
       if (this.distance !== before) this.ctx.player.syncView();
     }
-    this.aperture = THREE.MathUtils.clamp(this.aperture + dt * (this.phase === 'open' ? 1 : -1), 0, 1);
+    this.aperture = THREE.MathUtils.clamp(this.aperture + dt * (this.phase === 'open' ? 0.72 : -0.72), 0, 1);
     for (const obj of this.doors) {
       const d = obj.userData.slidingDoor;
-      obj.position.x = d.base + d.dir * 0.66 * (d.side < 0 ? this.aperture : 0);
+      obj.position.x = d.base + d.dir * 0.74 * (d.side < 0 ? this.aperture : 0);
     }
+    for (const d of this.screens) d.obj.position.x = d.base + d.slide * 0.94 * this.aperture;
     const visible = underground && this.phase !== 'waiting';
     if (visible !== this.visible) { setGroupVisible(this.car, visible); this.visible = visible; }
     if (this.phase !== 'leaving' || this.distance < HANDOFF_DIST) return;
