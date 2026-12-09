@@ -2242,7 +2242,22 @@ export default class StationWorld implements GameScene<'stationworld'> {
     for (const gauge of [-0.72, 0.72]) this.box(half * 2, 0.15, 0.07, mid, this.deckY - 1.08, svc.z + gauge, rail, false);
     // 终点站台：复制本站 kit 放到 x1
     const kit = this.kitRoot?.clone(true);
-    if (kit) { kit.position.x += dir * 600; this.scene.add(kit); }
+    if (kit) {
+      kit.position.x += dir * 600;
+      this.scene.add(kit);
+      // 终点站外壳：顶棚 + 侧墙 + 端墙，避免到站抬头看到天空（M2 临时壳，站厅/城市后续再建）
+      const shellM = new THREE.MeshStandardMaterial({ color: 0x8f8a80, roughness: 0.92 });
+      const cx = kit.position.x;
+      this.box(150, 0.4, 22, cx, this.deckY + 4.6, this.origin.z, shellM, false);      // 顶棚
+      this.box(150, 4.6, 0.5, cx, this.deckY + 2.3, this.origin.z - 10.6, shellM, false); // 北墙
+      this.box(150, 4.6, 0.5, cx, this.deckY + 2.3, this.origin.z + 10.6, shellM, false); // 南墙
+      this.box(0.5, 4.6, 22, cx - dir * 75, this.deckY + 2.3, this.origin.z, shellM, false); // 端墙
+      for (const off of [-40, 0, 40]) {
+        const l = new THREE.PointLight(0xfff0da, 3.2, 26, 1.6);
+        l.position.set(cx + off, this.deckY + 3.9, this.origin.z);
+        this.scene.add(l);
+      }
+    }
     (this as any).savedHeightAt = this.ctx.player.heightAt;
     this.ctx.player.heightAt = () => this.deckY;      // 车内：地板固定
     (this as any).savedCollision = this.ctx.player.collision;
