@@ -2252,6 +2252,16 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.box(150, 4.6, 0.5, cx, this.deckY + 2.3, this.origin.z - 10.6, shellM, false); // 北墙
       this.box(150, 4.6, 0.5, cx, this.deckY + 2.3, this.origin.z + 10.6, shellM, false); // 南墙
       this.box(0.5, 4.6, 22, cx - dir * 75, this.deckY + 2.3, this.origin.z, shellM, false); // 端墙
+      // 终点站台出口：端墙上的门洞 + 上行楼梯 + 导视牌（M2 的"往站厅"入口）
+      const exitX = cx + dir * 68;
+      this.box(3.0, 3.6, 0.2, exitX - dir * 11, this.deckY + 1.8, this.origin.z - 2.6, shellM, false);
+      this.box(3.0, 3.6, 0.2, exitX - dir * 11, this.deckY + 1.8, this.origin.z + 2.6, shellM, false);
+      this.box(3.0, 0.3, 5.4, exitX - dir * 11, this.deckY + 3.7, this.origin.z, shellM, false);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.6),
+        new THREE.MeshBasicMaterial({ map: textBoard([{ text: '↑ 站厅 · Concourse', size: 46, color: '#f0e6cf', weight: 700 }], 1024, 192) }));
+      sign.position.set(exitX - dir * 11.2, this.deckY + 3.2, this.origin.z);
+      sign.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+      this.scene.add(sign);
       for (const off of [-40, 0, 40]) {
         const l = new THREE.PointLight(0xfff0da, 3.2, 26, 1.6);
         l.position.set(cx + off, this.deckY + 3.9, this.origin.z);
