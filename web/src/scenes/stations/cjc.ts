@@ -100,6 +100,21 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     host.scene.add(site);
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) host.addCjcMesh(m); });
+    // perimeter walls (restored)：单文件 GLB 里没有院墙，补回四面砖墙（视觉 + 碰撞）
+    {
+      const brick = new THREE.MeshStandardMaterial({ color: 0x6f6e64, roughness: .95 });
+      const wallBox = (w: number, d: number, lx: number, lz: number) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, 3.2, d), brick);
+        m.position.set(sx + lx, 1.78, sz + lz);
+        m.castShadow = true; m.receiveShadow = true; host.scene.add(m); host.addCjcMesh(m);
+      };
+      for (const side of [-1, 1]) wallBox(.7, 72, side * 28, -32);
+      wallBox(56, .7, 0, -70);
+      // 碰撞：与视觉墙一致（门洞留在 z=+31 那道正面墙上，由下面的院墙段处理）
+      const c2 = host.collision;
+      for (const side of [-1, 1]) c2.addSegment(sx + side * 28, sz - 68, sx + side * 28, sz + 4);
+      c2.addSegment(sx - 28, sz - 70, sx + 28, sz - 70);
+    }
     // furniture-only interior (hall_interior.py no longer rebuilds the shell): lift it onto the
     // 1 m terrace and match each hall's horizontal scale
     try {
