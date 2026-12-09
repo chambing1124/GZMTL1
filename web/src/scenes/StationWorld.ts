@@ -174,7 +174,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private readonly services: StationService[] = [];
   /** 同场景行驶：列车沿世界 X 轴在两站之间行走，全程不切场景（?journey=1 开启，M1 原型） */
   private journeyMode = false;
-  private journey: { car: THREE.Group; svc: StationService; dir: 1 | -1; x0: number; x1: number; v: number; done: boolean } | null = null;
+  private journey: { car: THREE.Group; svc: StationService; dir: 1 | -1; x0: number; x1: number; v: number; done: boolean; lx: number; lz: number } | null = null;
   private readonly activeInteractor: Interactor;
   constructor(ctx: SceneContext) {
     this.activeInteractor = ctx.interactor;
@@ -1941,6 +1941,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
       //   2) 站体矩形内（人在站台深度）→ 站台标高
       //   3) 站台与站厅之间 → 坡道
       //   4) 其余 → 地面 0.18
+      const jb = (this as any).journeyBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
+      if (jb && px > jb.minX && px < jb.maxX && pz > jb.minZ && pz < jb.maxZ) return this.deckY;
       const dx = px - this.origin.x;
       const sb = (this as any).stationBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
       const hallY = this.groundStation ? 0.15 : 0.45;
@@ -2144,7 +2146,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
     // 终点站台：复制本站 kit 放到 x1
     const kit = this.kitRoot?.clone(true);
     if (kit) { kit.position.x += dir * 600; this.scene.add(kit); }
-    this.journey = { car, svc, dir, x0, x1, v: 0, done: false };
+    (this as any).savedHeightAt = this.ctx.player.heightAt;
+    this.ctx.player.heightAt = () => this.deckY;      // 车内：地板固定
+    (this as any).savedCollision = this.ctx.player.collision;
+    this.ctx.player.collision = new CollisionWorld(4); // 途中不撞站体
+    this.journey = { car, svc, dir, x0, x1, v: 0, done: false,
+      lx: this.ctx.player.position.x - car.position.x, lz: this.ctx.player.position.z - car.position.z };
     svc.suspended = true;
     console.warn('[journey] 同场景行驶开始', { x0: Math.round(x0), x1: Math.round(x1) });
     return true;
@@ -2162,7 +2169,22 @@ export default class StationWorld implements GameScene<'stationworld'> {
         this.ctx.player.position.x += j.dir * move;
         this.ctx.player.position.y = this.deckY;
         this.ctx.player.syncView();
-        if (remain <= 0.05) { j.done = true; j.v = 0; console.warn('[journey] 到站', Math.round(j.car.position.x)); }
+        this.ctx.player.position.x = j.car.position.x + j.lx;
+        this.ctx.player.position.z = j.car.position.z + j.lz;
+        this.ctx.player.position.y = this.deckY;
+        this.ctx.player.syncView();
+        if (remain <= 0.05) {
+          j.done = true; j.v = 0;
+          // 到站：登记终点站台（高度/碰撞），开门并交回服务自己走开门动画
+          (this as any).journeyBox = { minX: j.x1 - 70, maxX: j.x1 + 70, minZ: this.origin.z - 11, maxZ: this.origin.z + 11 };
+          j.svc.onDepart = undefined;
+          j.svc.suspended = false;
+          if ((this as any).savedHeightAt) this.ctx.player.heightAt = (this as any).savedHeightAt;
+          if ((this as any).savedCollision) this.ctx.player.collision = (this as any).savedCollision;
+          j.svc.phase = 'open';
+          j.svc.timer = 40;
+          console.warn('[journey] 到站', Math.round(j.car.position.x));
+        }
       }
     }
     // 楼层剔除：站在地下时只画地下，站在地面时只画地面（灯不参与）
