@@ -172,6 +172,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private lastBoardSec = -1;
 
   private readonly services: StationService[] = [];
+  /** 同场景行驶：列车沿世界 X 轴在两站之间行走，全程不切场景（?journey=1 开启，M1 原型） */
+  private journeyMode = false;
+  private journey: { car: THREE.Group; svc: StationService; dir: 1 | -1; x0: number; x1: number; v: number; done: boolean } | null = null;
   private readonly activeInteractor: Interactor;
   constructor(ctx: SceneContext) {
     this.activeInteractor = ctx.interactor;
@@ -180,6 +183,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
 
   async load(_p: SceneParams['stationworld'], progress: ProgressFn) {
     this.station = _p.station || 'CJC'; this.stationParams = _p;
+    this.journeyMode = /[?&]journey=1/.test(location.search);
     const raw = await fetch('/content/stations/' + this.station + '.json').then((r) => r.json());
     this.stationName = { zh: raw.name?.zh || this.station, en: raw.name?.en || this.station };
     // 地面站（西塱）：站厅 0.15、不建下行楼梯、站台用 SM_platform_xl
@@ -602,8 +606,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const car = this.carTemplate.clone(true) as THREE.Group;
       car.name = 'station_train';
       s.add(car);
-      this.services.push(new StationService(dir, o.x - 72.3 - dir * 11.4, o.z + dir * 7.48,
-        this.deckY, this.station, stations[index + dir]?.key, car, this.ctx, this.screenDoors.filter(d => d.dir === dir)));
+      const svc = new StationService(dir, o.x - 72.3 - dir * 11.4, o.z + dir * 7.48,
+        this.deckY, this.station, stations[index + dir]?.key, car, this.ctx, this.screenDoors.filter(d => d.dir === dir));
+      if (this.journeyMode) svc.onDepart = () => this.beginJourney(svc);
+      this.services.push(svc);
     }
     // a few fill lights under the platform ceiling
     for (const x of [-118, -86, -54]) { const l = new THREE.PointLight(0xffe8c8, 2.8, 26, 1.7); l.position.set(o.x + x, -2.5, o.z); s.add(l); this.stationLights.push({ l, i: l.intensity }); }
@@ -2120,7 +2126,45 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private boundaryWarnAt = 0;
   private boundaryCool = 0;
 
+  /** M1：同场景行驶——在同一个 scene / 同一套世界坐标里把车厢开到下一个站台 */
+  private beginJourney(svc: StationService) {
+    const dir = svc.dir as 1 | -1;
+    const car = svc.car;
+    const x0 = car.position.x;
+    const x1 = x0 + dir * 600;
+    const half = Math.abs(x1 - x0) / 2 + 30;
+    const mid = (x0 + x1) / 2;
+    const shell = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 3.2, half * 2, 18, 1, true).rotateZ(Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0x36383b, roughness: 1, side: THREE.BackSide }));
+    shell.position.set(mid, this.deckY + 1.1, svc.z);
+    this.scene.add(shell);
+    const rail = new THREE.MeshStandardMaterial({ color: 0x535457, roughness: 0.76 });
+    for (const gauge of [-0.72, 0.72]) this.box(half * 2, 0.15, 0.07, mid, this.deckY - 1.08, svc.z + gauge, rail, false);
+    // 终点站台：复制本站 kit 放到 x1
+    const kit = this.kitRoot?.clone(true);
+    if (kit) { kit.position.x += dir * 600; this.scene.add(kit); }
+    this.journey = { car, svc, dir, x0, x1, v: 0, done: false };
+    svc.suspended = true;
+    console.warn('[journey] 同场景行驶开始', { x0: Math.round(x0), x1: Math.round(x1) });
+    return true;
+  }
+
   update(dt: number, time: number) {
+    if (this.journey) {
+      const j = this.journey;
+      if (!j.done) {
+        j.v = Math.min(23, j.v + 1.5 * dt);
+        const step = j.v * dt;
+        const remain = Math.abs(j.x1 - j.car.position.x);
+        const move = Math.min(step, remain);
+        j.car.position.x += j.dir * move;
+        this.ctx.player.position.x += j.dir * move;
+        this.ctx.player.position.y = this.deckY;
+        this.ctx.player.syncView();
+        if (remain <= 0.05) { j.done = true; j.v = 0; console.warn('[journey] 到站', Math.round(j.car.position.x)); }
+      }
+    }
     // 楼层剔除：站在地下时只画地下，站在地面时只画地面（灯不参与）
     if (this.cullSplit) {
       const feetY = this.ctx.player.position.y;

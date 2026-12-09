@@ -6,6 +6,10 @@ import { carryCar } from './carCarry';
 
 export class StationService {
   phase: 'waiting' | 'arriving' | 'open' | 'closing' | 'leaving' = 'waiting';
+  /** 同场景行驶（世界坐标）接管后，服务自身停止推进 */
+  suspended = false;
+  /** 发车瞬间回调：返回 true 表示由外部接管，不再走 handoff */
+  onDepart?: () => boolean;
   timer: number;
   distance = -HANDOFF_DIST;
   private duration = 0;
@@ -140,6 +144,7 @@ export class StationService {
     if (visible !== this.visible) { setGroupVisible(this.car, visible); this.visible = visible; }
     // 发车即交接：车厢与玩家一起交给 RideScene，行驶途中不再换场景
     if (this.phase !== 'leaving' || this.distance > 0.6) return;
+    if (this.onDepart?.()) return;   // 同场景行驶接管：不切场景
     if (this.aboard && this.ride && !this.swapping) {
       const f = this.ctx.player.forward();
       const pose = { u: this.dir * (p.x - this.car.position.x), w: this.dir * (this.z - p.z), fx: this.dir * f.x, fw: -this.dir * f.z, pitch: this.ctx.player.pitch };
