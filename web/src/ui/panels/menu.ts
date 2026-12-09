@@ -72,6 +72,11 @@ export function openMenu(
     return ui.panel(
       { zh: o.goods ? '天环 · 非遗专柜' : `${o.shop.name.zh} · 菜单`, en: o.goods ? 'Parc Central · Heritage Crafts' : `${o.shop.name.en} · Menu` },
       [
+        h(
+          'div.shop-meta',
+          h('img', { src: `/districts/${o.station.key}.webp`, alt: L(o.station.name), style: { width: '100%', maxHeight: '120px', objectFit: 'cover', borderRadius: '8px', marginBottom: '8px' } }),
+          h('p.fine', L(o.station.story.body).split(/\n+/)[0] ?? ''),
+        ),
         h('div.disclosure', h('span.chip', t('sponsored')), i18n.lang === 'zh' ? '演示菜单：用游戏币结算，不涉及真实支付。' : 'Demo menu: paid with game coins, no real money involved.'),
         h('div.section-label', t(o.goods ? 'products' : 'menu')),
         list,

@@ -31,6 +31,7 @@ export function openSettings(ui: UI, store: Store) {
         ),
         h('div.set-row', h('span', t('invertY')), h('input', { type: 'checkbox', checked: s.invertY, onchange: (e: Event) => store.update({ invertY: (e.target as HTMLInputElement).checked }) })),
         h('div.set-row', h('span', t('headBob')), h('input', { type: 'checkbox', checked: s.headBob, onchange: (e: Event) => store.update({ headBob: (e.target as HTMLInputElement).checked }) })),
+        h('div.set-row', h('button.btn', { type: 'button', onclick: () => { close(); ui.handlers.passport(); } }, t('passport')), h('button.btn', { type: 'button', onclick: () => { close(); ui.handlers.help(); } }, t('help'))),
         h('p.fine', t('disclaimer'), h('br'), t('osm')),
       ],
       close,

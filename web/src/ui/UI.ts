@@ -58,10 +58,7 @@ export class UI {
       h(
         'div.hud-actions',
         this.hudButton('map', 'map', () => this.handlers.map()),
-        this.hudButton('passport', 'passport', () => this.handlers.passport()),
-        this.hudButton('globe', 'language', () => this.store.update({ lang: i18n.lang === 'zh' ? 'en' : 'zh' })),
         this.hudButton('gear', 'settings', () => this.handlers.settings()),
-        this.hudButton('help', 'help', () => this.handlers.help()),
       ),
     );
     this.promptEl = h('div.prompt.hidden');

@@ -110,7 +110,9 @@ export function openShop(ui: UI, ctx: ShopCtx) {
       [
         h(
           'div.shop-meta',
+          h('img', { src: `/districts/${ctx.station.key}.webp`, alt: L(ctx.station.name), style: { width: '100%', maxHeight: '130px', objectFit: 'cover', borderRadius: '8px', marginBottom: '8px' } }),
           h('div', h('div.chip', L(s.category)), h('div.addr', { style: { marginTop: '8px' } }, `${t('realAddress')}：${L(s.realAddress)}`)),
+          h('p.fine', { style: { marginTop: '6px' } }, L(ctx.station.story.body).split(/\n+/)[0] ?? ''),
           h('div.disclosure', h('span.chip', t('sponsored')), L(ctx.disclosure)),
         ),
         h('div.section-label', t('products')),

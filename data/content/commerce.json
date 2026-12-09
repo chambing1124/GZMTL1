@@ -1777,6 +1777,84 @@
         "cn": null,
         "global": null
       }
+    },
+    {
+      "id": "TYXL-S3-GX",
+      "shopId": "TYXL-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "广绣木棉纹团扇",
+        "en": "Canton embroidery kapok fan"
+      },
+      "desc": {
+        "zh": "广绣为中国四大名绣之一，以构图饱满、针法细腻、色彩富丽见长。扇面绣以广州市花木棉，呈现广府传统工艺韵味。",
+        "en": "Canton embroidery is one of China's four great embroidery traditions, prized for rich colour and fine needlework. Features Guangzhou's kapok flower."
+      },
+      "price": {
+        "amount": 58,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-S3-LD",
+      "shopId": "TYXL-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "广州榄雕镂空书签",
+        "en": "Guangzhou olive-pit carved bookmark"
+      },
+      "desc": {
+        "zh": "广州榄雕为国家级非物质文化遗产，在方寸乌榄核上施以浮雕、镂空等技法，玲珑剔透，常作岭南山水与花鸟题材。",
+        "en": "Guangzhou olive-pit carving is a national intangible heritage craft, turning tiny olive pits into intricate openwork relief."
+      },
+      "price": {
+        "amount": 45,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-S3-GC2",
+      "shopId": "TYXL-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩万花锦盖碗",
+        "en": "Canton enamel floral gaiwan"
+      },
+      "desc": {
+        "zh": "广彩“万花锦”图案繁而不乱、金彩辉映，搭配广式茶具器型，体现广州外销瓷与广府饮茶文化的交融。",
+        "en": "A Canton enamel gaiwan tea cup decorated in the classic 'Ten-Thousand Flowers' gilded brocade pattern."
+      },
+      "price": {
+        "amount": 68,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
     }
   ]
 }

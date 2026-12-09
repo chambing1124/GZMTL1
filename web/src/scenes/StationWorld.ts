@@ -67,6 +67,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private yanglouA?: YanglouState;
   private yanglouB?: YanglouState;
   private flaps: { pivot: THREE.Group; dir: number }[] = [];
+  private fallbackGateUntil = 0;
   private cjcDoors: { pivot: THREE.Group; dir: number }[] = [];
   private cjcGate = new THREE.Vector3();
   private cjcSite = new THREE.Vector2();
@@ -582,6 +583,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
         const f = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.06), glass); f.position.x = -dir * 0.37; g.add(f); s.add(g); this.flaps.push({ pivot: g, dir });
       }
     }
+    this.ctx.interactor.add({
+      id: 'fallback-gate', kind: 'generic', position: new THREE.Vector3(o.x, 0.3, z + 8), radius: 4.5, needsFacing: false,
+      enabled: () => this.zone === 'station' && performance.now() > this.fallbackGateUntil,
+      label: () => '刷卡过闸',
+      onActivate: () => { this.fallbackGateUntil = performance.now() + 4000; },
+    });
     // ticket machines / kiosk / benches
     for (const x of [-10.5, -9.0]) this.box(1.4, 2.0, 0.9, o.x + x, 1.0, z + 5, new THREE.MeshStandardMaterial({ color: 0xc8bfae, roughness: 0.6 }));
     this.box(4.5, 1.0, 2.0, o.x + 8.5, 0.5, z + 6, new THREE.MeshStandardMaterial({ color: 0xd3b28c, roughness: 0.7 }));
@@ -606,8 +613,6 @@ export default class StationWorld implements GameScene<'stationworld'> {
       if (i < 4) this.box(3.4, 2.15, 0.05, x + 3.8, 1.55, z + 21.4, glass, false);
       this.box(4.0, 0.16, 0.2, x, 2.6, z + 21.4, steel, false);
     }
-    const toSign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.6), new THREE.MeshStandardMaterial({ map: textBoard([{ text: '往 广州东站', size: 52, color: '#f4f1e4', weight: 700 }, { text: 'TO GUANGZHOU EAST', size: 18, color: '#c8d4d0' }], 768, 180, '#294a57'), roughness: 0.6, side: THREE.DoubleSide }));
-    toSign.visible = false;
     // signage / lights
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 0.8), new THREE.MeshStandardMaterial({ map: textBoard([{ text: this.stationName.zh + ' · 1号线', size: 68, color: '#eef0e9', weight: 700 }, { text: this.stationName.en + ' · LINE 1', size: 22, color: '#b9c2c3' }], 1024, 200, '#27343d'), roughness: 0.65 }));
     sign.position.set(o.x, 3.3, z + 30); s.add(sign);
@@ -854,7 +859,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
         lm.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = true; } });
          this.scene.add(lm); if (this.station === 'TYXL') lm.visible = false;
         this.tuneLandmarkMaterials(lm);
-        this.placeLandmarkGuide();
+        if (this.station !== 'XMK') this.placeLandmarkGuide();
         // 光孝寺：外挂内装模块（大殿地坪/发光顶棚/展墙）+ 室内灯
         if (this.station === 'XMK') {
           try {
@@ -866,6 +871,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
             const ib = new THREE.Box3().setFromObject(inner);
             const ic = ib.getCenter(new THREE.Vector3());
             this.guideAt = new THREE.Vector3(ic.x + 1.5, ib.min.y + 0.1, ic.z + 2);
+            this.placeLandmarkGuide();
             for (const off of [-8, 0, 8]) {
               const lamp = new THREE.PointLight(0xfff2dc, 120, 28, 1.35);
               lamp.position.set(ic.x + off, ib.min.y + 4.6, ic.z);
@@ -2259,10 +2265,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.applyStationLook();
     }
     const sec = Math.floor(time);
-    const showBoards = this.ctx.player.position.y < -1;
+    const showBoards = this.groundStation ? this.zone === 'station' : this.ctx.player.position.y < -1;
     for (const board of this.boards) for (const panel of board.panels) panel.visible = showBoards;
     if (showBoards && sec !== this.lastBoardSec) { this.lastBoardSec = sec; this.drawBoard(); }
-    this.concourse?.animate(dt);
+    this.concourse?.animate(dt, time, this.concourseGroup?.position);
     this.concourse?.updateEmbeddedGates(dt);
     this.guide?.update(dt);
     if (this.cjcDoors.length) {
@@ -2330,8 +2336,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     if (this.zone === 'station' && this.exitAt && this.ctx.player.position.y > -1 &&
         x >= this.origin.x + 70 && Math.abs(z - this.exitAt.z) < 1.6) this.enterStreet();
-    const near = Math.abs(z - (this.origin.z + 8)) < 4;
-    this.flaps.forEach((f) => { const t = near ? f.dir * 1.3 : 0; f.pivot.rotation.y += (t - f.pivot.rotation.y) * Math.min(1, dt * 7); });
+    const gateOpen = performance.now() < this.fallbackGateUntil;
+    this.flaps.forEach((f) => { const t = gateOpen ? f.dir * 1.3 : 0; f.pivot.rotation.y += (t - f.pivot.rotation.y) * Math.min(1, dt * 7); });
     this.people.forEach((p, i) => {
       const oldX = p.position.x, oldZ = p.position.z;
       if (p.activity === 'walk') p.position.z = Math.min(this.origin.z + 32, Math.max(this.origin.z + 3, p.position.z + Math.sin(time * 0.3 + i) * dt * 1.2));

@@ -65,8 +65,17 @@ export class ConcourseScene implements GameScene<'concourse'> {
   get collisionWorld() { return this.collision; }
   /** Interactions built by the concourse, for the single-scene Xilang merge. */
   get interactables() { return this.items; }
-  /** keep the original escalator step textures running when used as geometry in StationWorld */
-  animate(dt: number) { for (const s of this.steps) s.tex.offset.x += s.dir * ESC_SPEED * dt * 2.5; }
+  /** keep the original escalator step textures and concourse NPCs running when used in StationWorld */
+  animate(dt: number, time = 0, offset?: THREE.Vector3) {
+    for (const s of this.steps) s.tex.offset.x += s.dir * ESC_SPEED * dt * 2.5;
+    if (this.npcs.length) {
+      const p = offset ? this.ctx.player.position.clone().sub(offset) : this.ctx.player.position;
+      for (const n of this.npcs) {
+        const d = n.position.distanceTo(p);
+        n.update(time, d < 5.5 ? p : undefined);
+      }
+    }
+  }
   readonly id = 'concourse' as const;
   readonly scene = new THREE.Scene();
   private collision = new CollisionWorld(4);
@@ -379,6 +388,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
       this.passages.push({ z0: GATE_Z[i] + 0.17, z1: GATE_Z[i + 1] - 0.17, until: 0 });
       for (const side of [-1, 1]) {
         const flap = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.55, 0.42), glass);
+        flap.name = 'gate_flap';
         flap.position.set(GATE_X, 0.75, zc + side * 0.28);
         g.add(flap);
         this.flaps.push({ obj: flap, z: zc + side * 0.28, open: 0, side, pass: i });
@@ -387,7 +397,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
         id: `gate-${i}`,
         kind: 'generic',
         position: new THREE.Vector3(GATE_X, 0, zc),
-        radius: 1.5,
+        radius: 2.2,
         enabled: () => performance.now() > this.passages[i].until,
         label: () => (this.paid() ? tr('刷卡出闸', 'Tap card to exit') : tr('刷卡进闸', 'Tap card to enter')),
         onActivate: () => this.tap(i),
