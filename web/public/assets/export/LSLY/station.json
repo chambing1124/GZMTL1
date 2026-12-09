@@ -155,8 +155,8 @@
     {
       "id": "LSLY-S2",
       "name": {
-        "zh": "红花文创（示例店铺）",
-        "en": "Red Flower Studio (demo shop)"
+        "zh": "烈士陵园非遗手作铺",
+        "en": "Martyrs' Park Craft Shop"
       },
       "category": {
         "zh": "红色文创",
@@ -175,8 +175,31 @@
       "products": [
         "LSLY-P1",
         "LSLY-P2",
-        "LSLY-P3"
+        "LSLY-P3",
+        "LSLY-S2-GC"
       ]
+    },
+    {
+      "id": "LSLY-history",
+      "name": {
+        "zh": "烈士陵园地方史书屋",
+        "en": "Martyrs' Park Local History Bookshop"
+      },
+      "category": {
+        "zh": "地方人文历史",
+        "en": "Local history"
+      },
+      "x": -60.17,
+      "y": 49.32,
+      "heading": 15.9,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/545844451",
+      "products": []
     }
   ],
   "sources": [

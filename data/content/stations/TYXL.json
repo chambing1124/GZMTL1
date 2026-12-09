@@ -251,8 +251,8 @@
     {
       "id": "TYXL-S2",
       "name": {
-        "zh": "天河手信（示例店铺）",
-        "en": "Tianhe Gifts (demo shop)"
+        "zh": "体育西路非遗手作铺",
+        "en": "Tiyu Xilu Craft Shop"
       },
       "category": {
         "zh": "城市手信",
@@ -271,7 +271,8 @@
       "products": [
         "TYXL-P1",
         "TYXL-P2",
-        "TYXL-P3"
+        "TYXL-P3",
+        "TYXL-S2-GC"
       ]
     },
     {
@@ -297,7 +298,8 @@
       "products": [
         "TYXL-P4",
         "TYXL-P5",
-        "TYXL-P6"
+        "TYXL-P6",
+        "TYXL-S3-GC"
       ]
     },
     {
@@ -325,6 +327,28 @@
         "TYXL-P8",
         "TYXL-P9"
       ]
+    },
+    {
+      "id": "TYXL-history",
+      "name": {
+        "zh": "体育西路地方史书屋",
+        "en": "Tiyu Xilu Local History Bookshop"
+      },
+      "category": {
+        "zh": "地方人文历史",
+        "en": "Local history"
+      },
+      "x": 79.29,
+      "y": -43.81,
+      "heading": 91.8,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/585610432",
+      "products": []
     }
   ],
   "sources": [

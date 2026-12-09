@@ -240,8 +240,8 @@
     {
       "id": "CJC-S1",
       "name": {
-        "zh": "广彩广绣坊（示例店铺）",
-        "en": "Canton Porcelain & Embroidery (demo shop)"
+        "zh": "陈家祠非遗手作铺",
+        "en": "Chen Clan Academy Craft Shop"
       },
       "category": {
         "zh": "岭南工艺",
@@ -260,7 +260,8 @@
       "products": [
         "CJC-P1",
         "CJC-P2",
-        "CJC-P3"
+        "CJC-P3",
+        "CJC-S1-GC"
       ]
     },
     {
@@ -290,6 +291,28 @@
         "CJC-D4",
         "CJC-D5"
       ]
+    },
+    {
+      "id": "CJC-history",
+      "name": {
+        "zh": "陈家祠地方史书屋",
+        "en": "Chen Clan Academy Local History Bookshop"
+      },
+      "category": {
+        "zh": "地方人文历史",
+        "en": "Local history"
+      },
+      "x": -10.0,
+      "y": -64.18,
+      "heading": 0.1,
+      "facade": "lingnan",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/1320786544",
+      "products": []
     }
   ],
   "sources": [

@@ -193,8 +193,8 @@
     {
       "id": "XMK-S2",
       "name": {
-        "zh": "骑楼手信（示例店铺）",
-        "en": "Arcade Gifts (demo shop)"
+        "zh": "西门口非遗手作铺",
+        "en": "Ximenkou Craft Shop"
       },
       "category": {
         "zh": "西关手信",
@@ -213,7 +213,8 @@
       "products": [
         "XMK-P1",
         "XMK-P2",
-        "XMK-P3"
+        "XMK-P3",
+        "XMK-S2-GC"
       ]
     },
     {
@@ -241,6 +242,28 @@
         "XMK-P5",
         "XMK-P6"
       ]
+    },
+    {
+      "id": "XMK-history",
+      "name": {
+        "zh": "西门口地方史书屋",
+        "en": "Ximenkou Local History Bookshop"
+      },
+      "category": {
+        "zh": "地方人文历史",
+        "en": "Local history"
+      },
+      "x": -5.7,
+      "y": 12.7,
+      "heading": 180.0,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/299232408",
+      "products": []
     }
   ],
   "sources": [

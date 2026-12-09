@@ -257,8 +257,8 @@
     {
       "id": "DSK-S1",
       "name": {
-        "zh": "红砖手信（示例店铺）",
-        "en": "Red Brick Gifts (demo shop)"
+        "zh": "东山口非遗手作铺",
+        "en": "Dongshankou Craft Shop"
       },
       "category": {
         "zh": "文创手信",
@@ -278,7 +278,8 @@
         "DSK-P1",
         "DSK-P2",
         "DSK-P3",
-        "DSK-P4"
+        "DSK-P4",
+        "DSK-S1-GC"
       ]
     },
     {
@@ -311,6 +312,28 @@
         "DSK-D7",
         "DSK-D8"
       ]
+    },
+    {
+      "id": "DSK-history",
+      "name": {
+        "zh": "东山口地方史书屋",
+        "en": "Dongshankou Local History Bookshop"
+      },
+      "category": {
+        "zh": "地方人文历史",
+        "en": "Local history"
+      },
+      "x": -95.91,
+      "y": -210.17,
+      "heading": 179.0,
+      "facade": "brick",
+      "kind": "shop",
+      "realAddress": {
+        "zh": "示例店铺，待商家入驻",
+        "en": "Demo shop, merchant to be confirmed"
+      },
+      "source": "https://www.openstreetmap.org/way/514785670",
+      "products": []
     }
   ],
   "sources": [

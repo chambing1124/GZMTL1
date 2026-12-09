@@ -1595,6 +1595,188 @@
         "cn": null,
         "global": null
       }
+    },
+    {
+      "id": "XL-S1-GC",
+      "shopId": "XL-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩花鸟纹小碟",
+        "en": "Canton enamel floral saucer"
+      },
+      "desc": {
+        "zh": "广州织金彩瓷（广彩）在白瓷上绘彩，再经烤烧。沿口的金线把花鸟与几何边饰分开。此为游戏内示例商品。",
+        "en": "Canton enamel is painted on white porcelain and fired. A gilded rim separates the floral panel from its patterned border. In-game sample."
+      },
+      "price": {
+        "amount": 36,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "CJC-S1-GC",
+      "shopId": "CJC-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩花鸟纹小碟",
+        "en": "Canton enamel floral saucer"
+      },
+      "desc": {
+        "zh": "广州织金彩瓷（广彩）在白瓷上绘彩，再经烤烧。沿口的金线把花鸟与几何边饰分开。此为游戏内示例商品。",
+        "en": "Canton enamel is painted on white porcelain and fired. A gilded rim separates the floral panel from its patterned border. In-game sample."
+      },
+      "price": {
+        "amount": 58,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "XMK-S2-GC",
+      "shopId": "XMK-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩花鸟纹小碟",
+        "en": "Canton enamel floral saucer"
+      },
+      "desc": {
+        "zh": "广州织金彩瓷（广彩）在白瓷上绘彩，再经烤烧。沿口的金线把花鸟与几何边饰分开。此为游戏内示例商品。",
+        "en": "Canton enamel is painted on white porcelain and fired. A gilded rim separates the floral panel from its patterned border. In-game sample."
+      },
+      "price": {
+        "amount": 88,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "DSK-S1-GC",
+      "shopId": "DSK-S1",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩花鸟纹小碟",
+        "en": "Canton enamel floral saucer"
+      },
+      "desc": {
+        "zh": "广州织金彩瓷（广彩）在白瓷上绘彩，再经烤烧。沿口的金线把花鸟与几何边饰分开。此为游戏内示例商品。",
+        "en": "Canton enamel is painted on white porcelain and fired. A gilded rim separates the floral panel from its patterned border. In-game sample."
+      },
+      "price": {
+        "amount": 48,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "LSLY-S2-GC",
+      "shopId": "LSLY-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩花鸟纹小碟",
+        "en": "Canton enamel floral saucer"
+      },
+      "desc": {
+        "zh": "广州织金彩瓷（广彩）在白瓷上绘彩，再经烤烧。沿口的金线把花鸟与几何边饰分开。此为游戏内示例商品。",
+        "en": "Canton enamel is painted on white porcelain and fired. A gilded rim separates the floral panel from its patterned border. In-game sample."
+      },
+      "price": {
+        "amount": 25,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-S2-GC",
+      "shopId": "TYXL-S2",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩花鸟纹小碟",
+        "en": "Canton enamel floral saucer"
+      },
+      "desc": {
+        "zh": "广州织金彩瓷（广彩）在白瓷上绘彩，再经烤烧。沿口的金线把花鸟与几何边饰分开。此为游戏内示例商品。",
+        "en": "Canton enamel is painted on white porcelain and fired. A gilded rim separates the floral panel from its patterned border. In-game sample."
+      },
+      "price": {
+        "amount": 42,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
+    },
+    {
+      "id": "TYXL-S3-GC",
+      "shopId": "TYXL-S3",
+      "kind": "goods",
+      "name": {
+        "zh": "广彩花鸟纹小碟",
+        "en": "Canton enamel floral saucer"
+      },
+      "desc": {
+        "zh": "广州织金彩瓷（广彩）在白瓷上绘彩，再经烤烧。沿口的金线把花鸟与几何边饰分开。此为游戏内示例商品。",
+        "en": "Canton enamel is painted on white porcelain and fired. A gilded rim separates the floral panel from its patterned border. In-game sample."
+      },
+      "price": {
+        "amount": 38,
+        "currency": "CNY"
+      },
+      "images": [],
+      "tags": [
+        "guangcai"
+      ],
+      "status": "placeholder",
+      "links": {
+        "cn": null,
+        "global": null
+      }
     }
   ]
 }
