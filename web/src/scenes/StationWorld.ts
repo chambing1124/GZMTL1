@@ -1884,6 +1884,23 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.ctx.player.ceilingAt = (x, z, y) => this.ceilingAt(x, z, y);
     if (this.station === 'LSLY') this.cleanLSLYOverlaps();
     const { player, ui, engine, input, interactor } = this.ctx;
+    // 地标"进门"交互：走到门前按 E 直接进院（补齐"门是假的"体验）
+    if (this.landmarkAt) {
+      const inward = new THREE.Vector3(this.landmarkAt.x - this.origin.x, 0, this.landmarkAt.z - this.origin.z);
+      if (inward.lengthSq() < 1) inward.set(0, 0, -1);
+      inward.normalize();
+      const doorAt = this.landmarkAt.clone().addScaledVector(inward, -5);
+      interactor.add({
+        id: 'enter-landmark', kind: 'door', position: doorAt, radius: 4.5, needsFacing: false,
+        label: () => '进入 · ' + (this.landmarkSpec?.name ?? '地标'),
+        onActivate: () => {
+          const p = this.landmarkAt!.clone().addScaledVector(inward, 9);
+          this.ctx.player.teleport(p.x, p.z, Math.atan2(-inward.x, -inward.z), 0);
+          this.ctx.player.position.y = 0.18;
+          this.ctx.ui.toast('已进入 ' + (this.landmarkSpec?.name ?? '地标'), 'ok', 1800);
+        },
+      });
+    }
     if (this.landmarkAt && this.landmarkSpec) {
       interactor.add({ id: 'landmark', kind: 'info', position: this.landmarkAt, radius: 5.0, needsFacing: false, label: () => this.station === 'XL' ? '参观 · 广钢遗址（可直接走入厂区）' : `参观 · ${this.landmarkSpec!.name}`, onActivate: () => ui.toast(this.landmarkSpec!.name + ' · ' + this.landmarkSpec!.info, 'ok', 5200) });
     }

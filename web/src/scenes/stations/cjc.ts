@@ -125,12 +125,55 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) host.addCjcMesh(m); });
     // 模块化组合：门楼 / 三正厅 / 厢房 / 回廊 / 院子（局部 z=0 = 大门，故整体 +31 对齐）
     try {
-      const { group, walls } = await buildCJCCompound(host.ctx.assets);
+      const { group, walls, gateObject } = await buildCJCCompound(host.ctx.assets, { rawGate: true });
       group.position.set(sx, .18, sz + 31);
       group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; host.addCjcMesh(m); } });
       host.scene.add(group);
       for (const w of walls) host.collision.addSegment(sx + w.ax, sz + 31 + w.az, sx + w.bx, sz + 31 + w.bz);
+      // 门扇：在 gate 模块里按包围盒找（宽 0.6~2.8、高 1.8~4.6、厚 ≤0.5）
+      if (gateObject) {
+        group.updateMatrixWorld(true);
+        const leaves: THREE.Mesh[] = [];
+        gateObject.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh || !m.geometry) return;
+          const bb = new THREE.Box3().setFromObject(m);
+          const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y, d = bb.max.z - bb.min.z;
+          if (w >= 0.6 && w <= 2.8 && h >= 1.8 && h <= 4.6 && d <= 0.5) leaves.push(m);
+        });
+        console.warn('[cjc] gate 模块门扇候选:', leaves.length);
+        leaves.slice(0, 2).forEach((m, i) => {
+          const bb = new THREE.Box3().setFromObject(m);
+          const hinge = new THREE.Group();
+          hinge.position.set(i ? bb.max.x : bb.min.x, bb.min.y, (bb.min.z + bb.max.z) / 2);
+          gateObject.add(hinge);
+          hinge.attach(m);
+          hinge.rotation.y = (i ? -1 : 1) * 1.85;
+        });
+      }
       console.warn('[cjc] compound 模块数:', group.children.length, '墙段:', walls.length);
+      // B. 视觉补偿：门洞暗面 + 两扇敞开的木门（资产里门与墙是同一网格，无法拆）
+      try {
+        const dark = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.9), new THREE.MeshBasicMaterial({ color: 0x14100c }));
+        dark.position.set(sx, 2.1, gateZ - 0.28);
+        host.scene.add(dark);
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b2f24, roughness: .72 });
+        const gold = new THREE.MeshStandardMaterial({ color: 0xb08a3e, roughness: .5, metalness: .4 });
+        for (const side of [-1, 1]) {
+          const hinge = new THREE.Group();
+          hinge.position.set(sx + side * 1.45, 0.18, gateZ - 0.30);
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.36, 3.5, 0.1), woodMat);
+          leaf.position.set(-side * 0.68, 1.75, 0);
+          hinge.add(leaf);
+          for (const yy of [0.9, 2.6]) {
+            const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8), gold);
+            stud.rotation.x = Math.PI / 2; stud.position.set(-side * (yy - 0.9) * 0 - side * 0.68, yy, 0.06);
+            hinge.add(stud);
+          }
+          hinge.rotation.y = side * 1.95;     // 向内敞开
+          host.scene.add(hinge);
+        }
+      } catch (e) { swallow('cjc.gateComp', e); }
     } catch (e) { swallow('cjc.compound', e); }
     // 内厅照明（沿用 LSLY 已验证参数）：三座正厅各一盏 210 强度点光 + 一层半球光补底
     {
