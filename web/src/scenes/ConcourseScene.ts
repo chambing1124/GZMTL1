@@ -663,7 +663,8 @@ export class ConcourseScene implements GameScene<'concourse'> {
     const tvm = new THREE.MeshStandardMaterial({ color: 0x2f5f86, roughness: 0.5 });
     const screen = new THREE.MeshStandardMaterial({ color: 0x9fd3f5, emissive: 0x5ab0e8, emissiveIntensity: 0.6 });
     const g = new THREE.Group();
-    for (const z of [-2.7, -0.9, 0.9, 2.7]) {
+    // 东墙有两个出口（z = ±6）：售票机挪到南北两头，别堵在门口
+    for (const z of [-12.4, -10.4, 10.4, 12.4]) {
       this.box(tvm, HALL.x1 - 0.5, 0, z, 0.7, 1.9, 1.0);
       this.box(screen, HALL.x1 - 0.87, 1.15, z, 0.02, 0.45, 0.6);
       this.collision.addBox(HALL.x1 - 0.5, z, 0.75, 1.05);

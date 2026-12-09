@@ -236,7 +236,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
     await yieldFrame();   // 城市并入后让出一帧，避免预载一次卡死主线程
     await this.loadStreetPBR();
     try {
-      const kitFile = this.station === 'XL' ? 'SM_platform_xl.glb' : 'SM_platform_underground.glb';
+      // 六站统一用地下站台 kit：SM_platform_xl 是露天/高架站型，放在 deckY(-8.6) 会从开口
+      // 看到地面城市"漂浮"在头顶，站台也失去顶棚
+      const kitFile = 'SM_platform_underground.glb';
       const kit = await this.ctx.assets.gltf('/assets/export/kit/' + kitFile);
       this.kitRoot = kit.scene.clone(true); buildPlatformShell(this.kitRoot); this.kitRoot.updateMatrixWorld(true);
       this.kitRoot.traverse(o => {
