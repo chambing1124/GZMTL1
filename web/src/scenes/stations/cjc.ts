@@ -99,6 +99,24 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
     site.position.set(sx, .18, sz);
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     host.scene.add(site);
+    // 大门两扇门板转开（原来门是关着的、碰撞却留了洞，走过去像"穿门"）
+    {
+      const bbAll = new THREE.Box3().setFromObject(site);
+      const doorZ = bbAll.max.z;
+      for (const name of ['GateTile', 'GateTile001']) {
+        const o = site.getObjectByName(name);
+        if (!o) continue;
+        const bb = new THREE.Box3().setFromObject(o);
+        const c = bb.getCenter(new THREE.Vector3());
+        const pivot = new THREE.Vector3(name.endsWith('001') ? bb.max.x : bb.min.x, bb.min.y, doorZ);
+        const hinge = new THREE.Group();
+        hinge.position.copy(pivot);
+        site.add(hinge);
+        hinge.attach(o);
+        hinge.rotation.y = name.endsWith('001') ? -1.85 : 1.85;
+        void c;
+      }
+    }
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) host.addCjcMesh(m); });
     // perimeter walls (restored)：单文件 GLB 里没有院墙，补回四面砖墙（视觉 + 碰撞）
     {
@@ -337,6 +355,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
     const leaf = new THREE.MeshStandardMaterial({ color: 0x3b5431, roughness: .95 });
     for (let i = 0; i < 5; i++) for (const side of [-1, 1]) {
       const tx = sx + side * 12, tz = ez - 36 - i * 14;
+      if (Math.abs(tz - gateZ) < 8) continue;   // 大门那一排不种树（原来树长在门里）
       const tr = new THREE.Mesh(new THREE.CylinderGeometry(.26, .34, 3.4, 8), trunk); tr.position.set(tx, 1.7, tz); host.scene.add(tr);
       const cr = new THREE.Mesh(new THREE.SphereGeometry(1.8, 8, 6), leaf); cr.position.set(tx, 4.1, tz); host.scene.add(cr);
       host.box(2.6, .3, 2.6, tx, .15, tz, stone, false);
