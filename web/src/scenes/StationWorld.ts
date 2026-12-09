@@ -608,7 +608,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
       s.add(car);
       const svc = new StationService(dir, o.x - 72.3 - dir * 11.4, o.z + dir * 7.48,
         this.deckY, this.station, stations[index + dir]?.key, car, this.ctx, this.screenDoors.filter(d => d.dir === dir));
-      if (this.journeyMode) svc.onDepart = () => this.beginJourney(svc);
+      // 只有载客的那列车才触发同场景行驶，避免对向空车把状态覆盖掉
+      if (this.journeyMode) svc.onDepart = () => (svc.occupied ? this.beginJourney(svc) : false);
       this.services.push(svc);
     }
     // a few fill lights under the platform ceiling
@@ -2130,6 +2131,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
 
   /** M1：同场景行驶——在同一个 scene / 同一套世界坐标里把车厢开到下一个站台 */
   private beginJourney(svc: StationService) {
+    if (this.journey && !this.journey.done) return false;   // 一次只跑一段
     const dir = svc.dir as 1 | -1;
     const car = svc.car;
     const x0 = car.position.x;
