@@ -77,13 +77,35 @@ export function cjcSample(ctx: CjcGroundContext, ix: number, iz: number): number
 
 export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number) {
     const sx = ex + 30, sz = ez - 82, gateZ = sz + 31.0;
+    // 清掉广场用地内的城市建筑：必须"整栋"隐藏。
+    // 原来按单 mesh 包围盒中心判定，楼身被隐藏、屋脊瓦中心落在框外 → 空中留下漂浮的 baked_M_RidgePanel。
     const hide = new THREE.Box3(new THREE.Vector3(sx - 66, -30, ez - 150), new THREE.Vector3(sx + 66, 60, ez - 18));
-    host.scene.traverse((o) => {
-      const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return;
-      m.geometry.computeBoundingBox();
-      const bb = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);
-      if (hide.containsPoint(bb.getCenter(new THREE.Vector3()))) m.visible = false;
-    });
+    {
+      const groups = new Map<string, { meshes: THREE.Mesh[]; box: THREE.Box3 }>();
+      host.scene.traverse((o) => {
+        const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return;
+        const key = (m.name || '').replace(/[_\s-]?\d+$/, '') || 'anon';
+        m.geometry.computeBoundingBox();
+        const bb = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);
+        let g = groups.get(key);
+        if (!g) groups.set(key, (g = { meshes: [], box: new THREE.Box3() }));
+        g.meshes.push(m); g.box.union(bb);
+      });
+      let hidden = 0;
+      for (const g of groups.values()) {
+        const c = g.box.getCenter(new THREE.Vector3());
+        const footprintHit = g.box.max.x > hide.min.x && g.box.min.x < hide.max.x &&
+          g.box.max.z > hide.min.z && g.box.min.z < hide.max.z;
+        // 整栋：中心落在用地内，或与用地在水平面相交且体量不大（避免误伤整片城市合并网格）
+        const size = g.box.getSize(new THREE.Vector3());
+        const small = Math.max(size.x, size.z) < 90;
+        if (hide.containsPoint(c) || (footprintHit && small && g.box.max.y > -1)) {
+          for (const m of g.meshes) m.visible = false;
+          hidden += g.meshes.length;
+        }
+      }
+      console.warn('[cjc] 整栋隐藏城市建筑 mesh:', hidden, '组:', groups.size);
+    }
     host.collision.cutRect(sx - 66, ez - 150, sx + 66, ez - 18);   // 只剪掉广场占地内的墙段
     const stone = new THREE.MeshStandardMaterial({ color: 0xa39c8e, roughness: .93 });
     const glass = new THREE.MeshPhysicalMaterial({ color: 0x273a3c, roughness: .18, metalness: .3, transparent: true, opacity: .8 });
