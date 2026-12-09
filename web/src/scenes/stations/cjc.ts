@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { swallow } from '../../core/log';
+import { buildCJCCompound } from '../../world/chenjiaciCompound';
 import { textBoard } from '../../world/markers';
 import type { SceneContext } from '../types';
 import type { CollisionWorld, Seg } from '../../core/Collision';
@@ -121,91 +122,16 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
     site.position.set(sx, .18, sz);
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     host.scene.add(site);
-    // 按包围盒找门扇（GateTile 不是门板）：薄、宽 0.6~2.8、高 1.8~4.6，位于门洞附近
-    {
-      const leaves: Array<{ m: THREE.Mesh; bb: THREE.Box3 }> = [];
-      site.updateMatrixWorld(true);
-      site.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (!m.isMesh || !m.geometry) return;
-        const bb = new THREE.Box3().setFromObject(m);
-        const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y, d = bb.max.z - bb.min.z;
-        if (w < 0.6 || w > 2.8 || h < 1.8 || h > 4.6 || d > 0.5) return;
-        const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
-        if (Math.abs(cx - (sx + 0)) > 3.0 && Math.abs(cx - sx) > 3.0) return;
-        if (cz < gateZ - 1.2 || cz > gateZ + 1.2) return;
-        leaves.push({ m, bb });
-      });
-      console.warn('[cjc] 门扇候选:', leaves.length);
-      let k = 0;
-      for (const { m, bb } of leaves) {
-        const pivot = new THREE.Vector3(k % 2 ? bb.max.x : bb.min.x, bb.min.y, (bb.min.z + bb.max.z) / 2);
-        const hinge = new THREE.Group();
-        hinge.position.copy(pivot);
-        site.add(hinge);
-        hinge.attach(m);
-        hinge.rotation.y = (k % 2 ? -1 : 1) * 1.9;
-        k++;
-      }
-    }
-    // 大门两扇门板转开（原来门是关着的、碰撞却留了洞，走过去像"穿门"）
-    {
-      const bbAll = new THREE.Box3().setFromObject(site);
-      const doorZ = bbAll.max.z;
-      for (const name of ['GateTile', 'GateTile001']) {
-        const o = site.getObjectByName(name);
-        if (!o) continue;
-        const bb = new THREE.Box3().setFromObject(o);
-        const c = bb.getCenter(new THREE.Vector3());
-        const pivot = new THREE.Vector3(name.endsWith('001') ? bb.max.x : bb.min.x, bb.min.y, doorZ);
-        const hinge = new THREE.Group();
-        hinge.position.copy(pivot);
-        site.add(hinge);
-        hinge.attach(o);
-        hinge.rotation.y = name.endsWith('001') ? -1.85 : 1.85;
-        void c;
-      }
-    }
     site.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) host.addCjcMesh(m); });
-    // perimeter walls (restored)：单文件 GLB 里没有院墙，补回四面砖墙（视觉 + 碰撞）
-    {
-      const brick = new THREE.MeshStandardMaterial({ color: 0x6f6e64, roughness: .95 });
-      const wallBox = (w: number, d: number, lx: number, lz: number) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, 3.2, d), brick);
-        m.position.set(sx + lx, 1.78, sz + lz);
-        m.castShadow = true; m.receiveShadow = true; host.scene.add(m); host.addCjcMesh(m);
-      };
-      for (const side of [-1, 1]) wallBox(.7, 72, side * 28, -32);
-      wallBox(56, .7, 0, -70);
-      // 碰撞：与视觉墙一致（门洞留在 z=+31 那道正面墙上，由下面的院墙段处理）
-      const c2 = host.collision;
-      for (const side of [-1, 1]) c2.addSegment(sx + side * 28, sz - 68, sx + side * 28, sz + 4);
-      c2.addSegment(sx - 28, sz - 70, sx + 28, sz - 70);
-    }
-    // furniture-only interior (hall_interior.py no longer rebuilds the shell): lift it onto the
-    // 1 m terrace and match each hall's horizontal scale
+    // 模块化组合：门楼 / 三正厅 / 厢房 / 回廊 / 院子（局部 z=0 = 大门，故整体 +31 对齐）
     try {
-      const g = await host.ctx.assets.gltf('/assets/export/landmarks/CJC_Hall_Interior_Module.glb');
-      const rooms: Array<[number, number, number]> = [[sz + 21, 22 / 24, 10 / 12], [sz - 4, 1, 1], [sz - 29, 26 / 24, 14 / 12]];
-      for (const [cz, kx, kz] of rooms) {
-        const m = g.scene.clone(true);
-        m.position.set(sx, (host.cjcGround(sx, cz) ?? 1.1) - 0.55, cz);
-        m.scale.set(kx, 1, kz);
-        host.scene.add(m);
-      }
-    } catch (e) { swallow('cjc.interior', e); }
-    // side halls: furniture-only interiors, turned to face the axis (assembly used ±90° and 1.22/0.82)
-    try {
-      const g = await host.ctx.assets.gltf('/assets/export/landmarks/CJC_SideHall_Interior_Module.glb');
-      const spots: Array<[number, number, number]> = [[-22.5, sz + 11, Math.PI / 2], [-22.5, sz - 17, Math.PI / 2], [22.5, sz + 11, -Math.PI / 2], [22.5, sz - 17, -Math.PI / 2]];
-      for (const [ox, cz, rot] of spots) {
-        const m = g.scene.clone(true);
-        m.position.set(sx + ox, (host.cjcGround(sx + ox, cz) ?? 0.63) - 0.39, cz);
-        m.rotation.y = rot;
-        m.scale.set(1.22, 0.82, 1.22);
-        host.scene.add(m);
-      }
-    } catch (e) { swallow('cjc.sideInterior', e); }
+      const { group, walls } = await buildCJCCompound(host.ctx.assets);
+      group.position.set(sx, .18, sz + 31);
+      group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; host.addCjcMesh(m); } });
+      host.scene.add(group);
+      for (const w of walls) host.collision.addSegment(sx + w.ax, sz + 31 + w.az, sx + w.bx, sz + 31 + w.bz);
+      console.warn('[cjc] compound 模块数:', group.children.length, '墙段:', walls.length);
+    } catch (e) { swallow('cjc.compound', e); }
     // 内厅照明（沿用 LSLY 已验证参数）：三座正厅各一盏 210 强度点光 + 一层半球光补底
     {
       const halls = [sz + 21, sz - 4, sz - 29];
