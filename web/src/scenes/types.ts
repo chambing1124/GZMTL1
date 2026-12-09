@@ -60,7 +60,7 @@ export interface SceneParams {
   city: { station: string; exitRef: string; spawn: Spawn; returnTo?: { x: number; y: number; heading: number } };
   world: { station: string; start?: 'platform' | 'street' };
   xlworld: { station: string; start?: 'platform' | 'street' };
-  stationworld: { station: string; start?: 'platform' | 'street' };
+  stationworld: { station: string; start?: 'platform' | 'street'; direction?: 1 | -1; handoff?: ArrivalHandoff };
   streetsample: { variant: 'before' | 'after'; lighting?: 'flat' | 'dusk'; pack?: string };
   stop: { station: string; remaining: string[]; destination: string };
   /** spawn = the street spawn of the exit used, so leaving the shop rebuilds the same city layout */

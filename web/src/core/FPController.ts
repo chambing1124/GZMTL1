@@ -141,6 +141,8 @@ export class FPController {
     this.apply(dt, moved / Math.max(dt, 1e-4));
   }
 
+  syncView() { this.apply(0); }
+
   private apply(dt: number, speed = 0) {
     const o = this.opts;
     const target = this.position.y + o.eyeHeight - this.crouch;

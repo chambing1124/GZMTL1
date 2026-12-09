@@ -104,16 +104,17 @@ export class RideScene implements GameScene<'ride'> {
   private stops: LineStation[] = [];
   private interiorLights: THREE.Object3D[] = [];
   private tunnelLights: THREE.PointLight[] = [];
+  private readonly platformLight = new THREE.PointLight(0xf2f6f8, 0, 40, 1.2);
   private offRefresh: (() => void) | null = null;
   private offKey: (() => void) | null = null;
   /** destination platform, loading in the background from the moment the ride starts */
   private prep: Prepared<'platform' | 'stationworld'> | null = null;
   /** Xilang keeps its original platform/concourse route; the other five use StationWorld. */
-  private get useWorld() { return this.dest.explorable && this.dest.key !== 'XL'; }
+  private get useWorld() { return this.dest.explorable; }
   private carGroup: THREE.Group | null = null;
   private handingOff = false;
   /** 玩家按 E 下车：只有这一刻才交接场景 */
-  private exiting = false;
+
   private approachCalled = false;
   private jumping = false;
   private jumpPending = false;
@@ -130,7 +131,7 @@ export class RideScene implements GameScene<'ride'> {
    */
   private plat: 1 | -1 = -1;
   /** real time the train stopped without a handover, and when a failed fallback may be retried */
-  private stoppedAt = 0;
+
   private retryAt = 0;
 
   constructor(private readonly ctx: SceneContext) {}
@@ -175,7 +176,7 @@ export class RideScene implements GameScene<'ride'> {
     await this.buildOpenAir();
     progress(0.8);
     this.scene.add(this.outside);
-    this.outside.add(this.tunnel, this.open, this.stationGroup);
+    this.outside.add(this.tunnel, this.open, this.stationGroup, this.platformLight);
     this.scene.background = new THREE.Color(0x0c0d0e);
     await this.placeStation(this.stops[0], 0);
     this.placed = 0;
@@ -199,7 +200,14 @@ export class RideScene implements GameScene<'ride'> {
   }
 
   // ------------------------------------------------------------------ car interior
-  private async buildInterior() {
+  async stationCar(station: string) {
+    const stop = this.ctx.line.stations.find(st => st.key === station)!;
+    this.stops = [stop]; this.dest = stop;
+    await this.buildInterior(false);
+    return this.carGroup!;
+  }
+
+  private async buildInterior(passengers = true) {
     const g = new THREE.Group();
     g.name = 'car'; this.carGroup = g;
     const { assets } = this.ctx;
@@ -308,7 +316,8 @@ export class RideScene implements GameScene<'ride'> {
     }
     this.scene.add(g);
     this.buildTrain(g, wallM, dark, steel);
-    this.addPassengers();
+    for (const d of this.doors) d.obj.userData.slidingDoor = { base: d.x0, dir: d.dir, side: d.obj.userData.side ?? Math.sign(d.obj.position.z) };
+    if (passengers) this.addPassengers();
   }
 
   /**
@@ -350,7 +359,7 @@ export class RideScene implements GameScene<'ride'> {
     }
     // door leaves of the other cars: all leaves sliding the same way move together, so one merged mesh
     // per (direction, material) is enough (4 draw calls for 50 leaves)
-    const leafGeo = new Map<string, { dir: number; mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
+    const leafGeo = new Map<string, { dir: number; side: number; mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
     for (const d of [...this.doors]) {
       d.obj.updateMatrixWorld(true);
       d.obj.traverse((o) => {
@@ -358,8 +367,9 @@ export class RideScene implements GameScene<'ride'> {
         if (!mesh.isMesh) return;
         const local = mesh.matrixWorld.clone().premultiply(m4.copy(car.matrixWorld).invert());
         const mat = mesh.material as THREE.Material;
-        const key = d.dir + ':' + mat.uuid;
-        const e = leafGeo.get(key) ?? leafGeo.set(key, { dir: d.dir, mat, geos: [] }).get(key)!;
+        const side = Math.sign(d.obj.position.z);
+        const key = side + ':' + d.dir + ':' + mat.uuid;
+        const e = leafGeo.get(key) ?? leafGeo.set(key, { dir: d.dir, side, mat, geos: [] }).get(key)!;
         for (const off of CAR_OFFSETS) {
           if (off === 0) continue;
           const gg = mesh.geometry.clone().applyMatrix4(local).translate(off, 0, 0);
@@ -372,6 +382,7 @@ export class RideScene implements GameScene<'ride'> {
       if (!merged) continue;
       const mesh = new THREE.Mesh(merged, e.mat);
       others.add(mesh);
+      mesh.userData.side = e.side;
       this.doors.push({ obj: mesh, x0: 0, dir: e.dir });
     }
     // gangways: dark bellows tube with a floor plate and ribs
@@ -465,7 +476,7 @@ export class RideScene implements GameScene<'ride'> {
       const ch = new Character(outfitFor(r() < 0.2 ? 'tourist' : 'passenger', seed), seed);
       ch.activity = activity;
       this.passengers.push(ch);
-      this.scene.add(ch);
+      this.carGroup!.add(ch);
       return ch;
     };
     for (const off of [-PITCH, 0, PITCH]) {
@@ -655,13 +666,16 @@ export class RideScene implements GameScene<'ride'> {
     this.open.visible = openAir;
     this.tunnel.visible = !openAir;
     if (this.sky) {
-      this.sky.sun.visible = openAir;
-      this.sky.hemi.visible = openAir;
+      for (const light of [this.sky.sun, this.sky.hemi]) {
+        light.userData.surfaceIntensity ??= light.intensity;
+        light.visible = true;
+        light.intensity = openAir ? light.userData.surfaceIntensity : 0;
+      }
     }
     // distance fog outside: clear up close, the far rows of buildings soften into the dusk horizon
     this.scene.fog = openAir ? new THREE.Fog(DUSK_SKY.horizon, DUSK_SKY.fogNear * 0.6, DUSK_SKY.fogFar * 0.75) : new THREE.Fog(0x0b0c0d, 15, 70);
     this.scene.background = new THREE.Color(openAir ? DUSK_SKY.horizon : 0x0c0d0e);
-    for (const l of this.tunnelLights) l.visible = !openAir;
+    for (const l of this.tunnelLights) { l.visible = true; l.intensity = openAir ? 0 : 6; }
     if (this.live) this.applyLook(openAir);
   }
 
@@ -733,9 +747,7 @@ export class RideScene implements GameScene<'ride'> {
         sign.rotation.y = face;
         g.add(sign);
       }
-      const pl = new THREE.PointLight(0xf2f6f8, 30, 40, 1.2);
-      pl.position.set(0, 3, pz);
-      g.add(pl);
+      // The platform light is resident outside the replaceable geometry group.
     } else {
       // ground station: canopy and half-height edge barrier
       const canopy = new THREE.Mesh(new THREE.BoxGeometry(L0, 0.2, 14), new THREE.MeshStandardMaterial({ color: 0x9fa3a5, roughness: 0.6, metalness: 0.3 }));
@@ -763,13 +775,25 @@ export class RideScene implements GameScene<'ride'> {
     this.stationGroup.clear();
     this.stationGroup.add(g);
     this.stationGroup.position.x = atS;
+    this.platformLight.position.set(atS, 3, pz);
+    this.platformLight.intensity = ground ? 0 : 30;
     this.stationGroup.userData.key = st.key;
   }
 
   // ------------------------------------------------------------------ lifecycle
   enter() {
+    this.ctx.ui.root.classList.add('commuting');
     const carried = takeCar();
-    if (carried && this.carGroup) { this.carGroup.removeFromParent(); this.scene.add(carried); this.carGroup = carried; carried.position.set(0, 0, 0); }
+    if (carried && this.carGroup) {
+      const existing: Character[] = [];
+      carried.traverse(o => { if (o instanceof Character) existing.push(o); });
+      if (existing.length) {
+        for (const p of this.passengers) p.dispose();
+        this.passengers = existing;
+      } else for (const p of this.passengers) carried.add(p);
+      this.carGroup.removeFromParent(); this.scene.add(carried); this.carGroup = carried; carried.position.set(0, 0, 0); carried.rotation.y = 0;
+      this.doors.length = 0;
+      carried.traverse(obj => { const d = obj.userData.slidingDoor; if (d) this.doors.push({ obj, x0: d.base, dir: d.dir }); }); }
     const { player, ui, input, nav } = this.ctx;
     player.collision = this.carCollision;
     player.bounds = {
@@ -833,7 +857,7 @@ export class RideScene implements GameScene<'ride'> {
       },
     ]);
     // the platform the doors will open onto
-    if (this.useWorld) this.prep = nav.prepare('stationworld', { station: this.dest.key, start: 'platform' }); else this.prep = nav.prepare('platform', { station: this.dest.key, arrival: 'train', direction: this.dir });
+    if (this.useWorld) this.prep = nav.prepare('stationworld', { station: this.dest.key, start: 'platform', direction: this.dir }); else this.prep = nav.prepare('platform', { station: this.dest.key, arrival: 'train', direction: this.dir });
     if (ho) {
       this.callNext();
       // N on the platform: cut ahead now, while the handover blink still covers the screen. If the train is
@@ -995,7 +1019,7 @@ export class RideScene implements GameScene<'ride'> {
       this.v = VMAX;
       this.hideMemory();
       this.memoryShownFor = this.subs.length;
-      if (this.placed !== this.stops.length - 1) {
+      if (!this.useWorld && this.placed !== this.stops.length - 1) {
         this.placed = this.stops.length - 1;
         this.placeStation(this.dest, this.D, this.plat);
       }
@@ -1027,7 +1051,7 @@ export class RideScene implements GameScene<'ride'> {
     const f = player.forward();
     // relative to the centre of the car the player is in
     const car = CAR_OFFSETS.reduce((a, b) => (Math.abs(b - player.position.x) < Math.abs(a - player.position.x) ? b : a), 0);
-    return { u: player.position.x - car, w: -player.position.z, fx: f.x, fw: -f.z, pitch: player.pitch };
+    return { u: this.useWorld ? player.position.x : player.position.x - car, w: -player.position.z, fx: f.x, fw: -f.z, pitch: player.pitch };
   }
 
   /** Hand the braking train over to the prepared platform scene. */
@@ -1041,7 +1065,6 @@ export class RideScene implements GameScene<'ride'> {
         blink: false,
         before: () => {
           if (this.carGroup) carryCar(this.carGroup);
-          (p.params as any).onFoot = true;   // 玩家已经下车，落地在站台而不是车厢里
           (p.params as any).handoff = { pose: this.pose(), remaining: Math.max(0, this.D - this.s), v: this.phase === 'run' ? this.v : 0, jump: this.jumpQueued };
         },
       })
@@ -1083,11 +1106,20 @@ export class RideScene implements GameScene<'ride'> {
         if (rem <= (this.v * this.v) / (2 * BRAKE) + 0.05) this.v = Math.sqrt(Math.max(0, 2 * BRAKE * rem));
         else this.v = Math.min(VMAX, this.v + ACCEL * dt);
         this.s = Math.min(this.D, this.s + Math.max(this.v, rem < 2 ? 0.3 : 0) * dt);
+        if (this.useWorld && this.D - this.s <= HANDOFF_DIST) {
+          this.s = this.D - HANDOFF_DIST;
+          if (this.prep?.state === 'failed' && performance.now() >= this.retryAt) {
+            this.retryAt = performance.now() + 5000;
+            this.prep = this.ctx.nav.prepare('stationworld', { station: this.dest.key, start: 'platform', direction: this.dir });
+          }
+          this.tryHandoff();
+          break;
+        }
         const surf = this.surfaceAt(this.s);
         if ((surf === 'ground') !== this.open.visible) this.applySurface(surf);
         // platforms of the stations we run through, then the one we stop at
         const nk = this.placed + 1;
-        if (nk < this.stops.length && this.s > (this.placed === 0 ? 0 : this.subs[this.placed - 1].s1) + 160) {
+        if (nk < this.stops.length - (this.useWorld ? 1 : 0) && this.s > (this.placed === 0 ? 0 : this.subs[this.placed - 1].s1) + 160) {
           this.placed = nk;
           this.placeStation(this.stops[nk], this.subs[nk - 1].s1, nk === this.stops.length - 1 ? this.plat : -1);
         }
@@ -1108,15 +1140,6 @@ export class RideScene implements GameScene<'ride'> {
         break;
       }
       case 'arrived':
-        // stopped without a handover: the platform was still loading, or a panel was open. Hand over as soon
-        // as possible; load it the normal way only if the background load failed or is taking too long.
-        if (this.useWorld && !this.handingOff && !this.left) {
-          const ps = this.prep?.state;
-          const now = performance.now();
-          // 玩家按了 E（this.exiting）才交接；否则就停在站里等
-          if (this.exiting && ps === 'ready') this.tryHandoff();
-          else if (this.exiting && !this.ctx.ui.modalOpen && now >= this.retryAt && (ps !== 'loading' || now - this.stoppedAt > 8000)) this.fallbackPlatform();
-        }
         break;
     }
     // scroll the outside world opposite to travel; tunnel/open segments wrap
@@ -1156,59 +1179,17 @@ export class RideScene implements GameScene<'ride'> {
     this.s = this.D;
     this.v = 0;
     this.phase = 'arrived';
-    this.stoppedAt = performance.now();
+
     this.phaseTime = 0;
     this.hideMemory();
     this.updatePis(true);
     this.refreshStrip();
     const st = this.dest;
-    if (st.explorable) {
-      // 到站不切场景：留在车里，开门，等玩家按 E 下车（这样车厢全程是同一节）
-      if (this.placed !== this.stops.length - 1) { this.placed = this.stops.length - 1; this.placeStation(this.dest, this.D, this.plat); }
-      // 到站后车窗外应当是站台，而不是隧道壳：藏掉隧道/郊野，只留站台组
-      this.tunnel.visible = false;
-      this.open.visible = false;
-      this.stationGroup.visible = true;
-      if (this.sky) { this.sky.sun.visible = false; this.sky.hemi.visible = false; }
-      this.doorTarget = 1;
-      chime('arrive');
-      announce(`${st.name.zh}到了。按 E 下车到站台。`, `Arrived at ${st.name.en}. Press E to step out.`);
-      const pl = this.ctx.player.position;
-      this.ctx.interactor.add({
-        id: 'ride-exit', kind: 'door',
-        position: new THREE.Vector3(pl.x, pl.y + 0.9, pl.z),
-        radius: 6.0,
-        label: () => 'E 下车 · 站台',
-        onActivate: () => { this.exiting = true; },
-      });
-      this.ctx.store.setLocation({ scene: 'ride', station: st.key, direction: this.dir });
-      return;
-    }
     chime('arrive');
     announce(`${st.name.zh}到了，本站暂不开放出站探索。请在线路图上选择下一个目的地。`, `We are now at ${st.name.en}. Please choose your next destination on the line map.`);
     this.arriveTimer = window.setTimeout(() => {
       if (!this.left) this.ctx.nav.openLineMap(true, st.key);
     }, 2600 / this.timeScale);
-  }
-
-  /** Normal (loading screen) platform load, standing at the stop with the player where they are in the car. */
-  private fallbackPlatform() {
-    this.handingOff = true;
-    this.ctx.nav.discard(this.prep);
-    this.prep = null;
-    const arrive = this.useWorld
-      ? this.ctx.nav.stationworld(this.dest.key, 'platform')
-      : this.ctx.nav.platform({ station: this.dest.key, arrival: 'train', direction: this.dir, handoff: { pose: this.pose(), remaining: 0, v: 0, jump: this.jumpQueued } });
-    arrive
-      .then((ok) => {
-        if (!ok && !this.left) {
-          this.handingOff = false;
-          // try again in a while (not every frame: each failed attempt flashes the loading screen)
-          this.stoppedAt = performance.now();
-          this.retryAt = this.stoppedAt + 6000;
-          this.prep = this.useWorld ? this.ctx.nav.prepare('stationworld', { station: this.dest.key, start: 'platform' }) : this.ctx.nav.prepare('platform', { station: this.dest.key, arrival: 'train', direction: this.dir });
-        }
-      });
   }
 
   private refreshStrip() {
@@ -1222,6 +1203,7 @@ export class RideScene implements GameScene<'ride'> {
   }
 
   leave() {
+    this.ctx.ui.root.classList.remove('commuting');
     this.left = true;
     this.live = false;
     this.ctx.engine.setLook(DEFAULT_LOOK);
@@ -1248,8 +1230,8 @@ export class RideScene implements GameScene<'ride'> {
     clearTimeout(this.arriveTimer);
     clearTimeout(this.memoryTimer);
     this.ctx.nav.discard(this.prep); // no-op once it has been handed over
-    for (const tx of this.headerCache.values()) tx.dispose();
-    for (const ch of this.passengers) ch.dispose();
+    if (this.carGroup?.parent === this.scene) for (const tx of this.headerCache.values()) tx.dispose();
+    if (this.carGroup?.parent === this.scene) for (const ch of this.passengers) ch.dispose();
     this.sky?.dispose();
     disposeObject(this.scene);
     this.scene.clear();

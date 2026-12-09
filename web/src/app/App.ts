@@ -1,4 +1,6 @@
 import { Engine } from '../core/Engine';
+import { applyRenderBudget, limitPointLights } from '../core/renderBudget';
+import type { Scene } from 'three';
 import { Input } from '../core/Input';
 import { Assets } from '../core/Assets';
 import { FPController } from '../core/FPController';
@@ -163,7 +165,6 @@ export class App implements Nav {
     const station = q.get('station') || 'DSK';
     if (scene === 'world') await this.go('world', { station, start: (q.get('start') as any) || 'platform' }, { zh: '陈家祠站 · 连续世界试点', en: 'Chen Clan Academy · continuous world' });
     else if (scene === 'xlworld') await this.go('xlworld', { station, start: (q.get('start') as any) || 'platform' }, { zh: '西塱站 · 连续世界', en: 'Xilang · continuous world' });
-    else if (scene === 'stationworld' && station === 'XL' && q.get('start') !== 'street') await this.platform({ station: 'XL', arrival: (q.get('arrival') as any) || 'train', direction: 1 });
     else if (scene === 'stationworld') await this.go('stationworld', { station, start: (q.get('start') as any) || 'platform', plaza: q.get('plaza') === '1' } as any, { zh: this.stationName(station).zh + '站', en: this.stationName(station).en + ' · station world' });
     else if (scene === 'streetsample') await this.go('streetsample', { variant: q.get('variant') === 'before' ? 'before' : 'after', lighting: q.get('lighting') === 'dusk' ? 'dusk' : undefined, pack: q.get('pack') || undefined }, { zh: '街道样板 · 阶段1', en: 'Street sample · stage 1' });
     else if (scene === 'ride') await this.ride({ from: q.get('from') || 'XL', to: q.get('to') || 'CJC' });
@@ -196,6 +197,12 @@ export class App implements Nav {
     this.assets.anisotropy = this.engine.maxAnisotropy;
   }
 
+  /** Called before shader warmup / first render, never while a scene is being played. */
+  private finalizeRenderBudget(scene: Scene) {
+    limitPointLights(scene, 8);
+    applyRenderBudget(scene, this.engine.preset.shadowMapSize, this.engine.maxAnisotropy);
+  }
+
   // ------------------------------------------------------------------ navigation
   title() {
     this.ui.showHud(false);
@@ -208,6 +215,7 @@ export class App implements Nav {
       onContinue: () => {
         if (!loc) return;
         const direction = loc.direction ?? 1;
+        if (this.line.stations.some(s => s.key === loc.station && s.explorable)) { void this.stationworld(loc.station, loc.scene === 'city' || loc.scene === 'shop' ? 'street' : 'platform'); return; }
         if (loc.scene === 'ride' || loc.scene === 'platform') this.platform({ station: loc.station, arrival: 'train', direction });
         else if ((loc.scene as string) === 'concourse') this.concourse({ station: loc.station, arrival: 'escalator', direction });
         else this.platform({ station: loc.station, arrival: 'escalator', direction });
@@ -240,6 +248,7 @@ export class App implements Nav {
       this.current = next;
       this.engine.setScene(next.scene);
       next.enter();
+      this.finalizeRenderBudget(next.scene);
       prev?.dispose();
       onEntered?.();
       // compile shaders before revealing to avoid a first-frame hitch
@@ -286,7 +295,6 @@ export class App implements Nav {
   stationworld(station: string, start: 'platform' | 'street' = 'platform'): Promise<boolean> {
     // Xilang keeps the original platform/concourse scenes; never resurrect the broken
     // StationWorld rebuild from a stale Continue location or deep link.
-    if (station === 'XL' && start === 'platform') return this.platform({ station: 'XL', arrival: 'train', direction: 1 });
     return this.go('stationworld', { station, start }, { zh: this.stationName(station).zh + '站', en: this.stationName(station).en + ' · station world' });
   }
 
@@ -319,6 +327,7 @@ export class App implements Nav {
         const factory = await REGISTRY[id]();
         const sc = factory(this.ctx) as GameScene<K>;
         await sc.load(params, () => {});
+        this.finalizeRenderBudget(sc.scene);
         // compile now so the swap itself has no shader hitch
         if (h.state === 'loading') await (this.engine.renderer as any).compileAsync?.(sc.scene, this.engine.camera)?.catch?.(() => {});
         if (h.state !== 'loading') {
@@ -358,6 +367,7 @@ export class App implements Nav {
       this.current = next;
       this.engine.setScene(next.scene);
       next.enter();
+      this.finalizeRenderBudget(next.scene);
       prev?.dispose();
       // 切站后释放渲染列表 / 阴影缓存，避免每切一次站多占显存
       try { this.engine.releaseGpuCaches(); } catch (e) { console.warn('[app] 释放显存失败', e); }
@@ -458,6 +468,7 @@ export class App implements Nav {
       choose,
       onChoose: (dest) => {
         if (dest === current) {
+          if (this.line.stations.some(s => s.key === dest && s.explorable)) { void this.stationworld(dest); return; }
           this.platform({ station: dest, arrival: 'train', direction: 1 });
           return;
         }
