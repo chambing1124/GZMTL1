@@ -208,7 +208,8 @@ export class Engine extends Emitter<EngineEvents> {
     this.camera = new THREE.PerspectiveCamera(66, 1, 0.05, 2500);
     this.camera.rotation.order = 'YXZ';
     window.addEventListener('resize', () => this.resize());
-    this.timer.connect(document); // pauses delta accumulation while the tab is hidden
+    // ?nopause=1：无头/自动化测试用，禁用"标签页隐藏时暂停计时"（否则 headless 下 dt 恒为 0）
+    if (!/[?&]nopause=1/.test(location.search)) this.timer.connect(document);
   }
 
   get preset(): QualityPreset {
