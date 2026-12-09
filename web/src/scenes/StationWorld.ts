@@ -550,6 +550,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       box.setFromObject(m);
       if (box.isEmpty()) return;
       if (m.name.startsWith('baked_escalator-')) return;
+      if ((m.name || '').includes('shaft-hood')) return;   // 封板永远可见
       if (box.max.y <= splitY) below.push(m);
       else if (box.min.y >= splitY) above.push(m);
     });
@@ -661,6 +662,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
       m.name = 'handrail-marker';
       const t0 = i / 5; m.position.set(o.x + 11 * t0, this.deckY + ((0.45) - this.deckY) * t0 + 0.9, o.z + zz); s.add(m); this.handrailMarkers.push(m);
     }
+    // 扶梯井封板：地下抬头时挡住天空（不参与楼层剔除，否则站在地下会被隐藏）
+    this.box(13, 0.22, 7.6, o.x + 5.5, 4.72, o.z, new THREE.MeshStandardMaterial({ color: 0x6f7679, roughness: 0.9 }), false).name = 'shaft-hood';
+    for (const zx of [-2.2, 0.4, 3.0]) this.box(9.5, 0.05, 0.16, o.x + 5.5, 4.60, o.z + zx, new THREE.MeshBasicMaterial({ color: 0xffe8bf }), false).name = 'shaft-hood';
     // street-side portal
     for (const x of [o.x + 10.6]) for (const z of [-2.6, 2.6]) this.box(0.35, 4.2, 0.35, x, 2.1, o.z + z, new THREE.MeshStandardMaterial({ color: 0xd2c8b6, roughness: 0.8 }));
     this.box(0.35, 0.5, 6.0, o.x + 10.8, 4.0, o.z, new THREE.MeshStandardMaterial({ color: 0xd2c8b6, roughness: 0.8 }));
