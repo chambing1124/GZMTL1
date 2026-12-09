@@ -146,6 +146,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private signalT = 0;
   private signalPhase: 'green' | 'yellow' | 'red' = 'green';
   private streetMaps: { roadMap?: THREE.Texture; roadNormal?: THREE.Texture; roadRough?: THREE.Texture; walkMap?: THREE.Texture; facadeMap?: THREE.Texture; facadeRough?: THREE.Texture } = {};
+  /** 街面地铁口（雨棚）位置：出站落点与回站交互都用它 */
+  private metroAt: THREE.Vector3 | null = null;
+  /** 地铁口朝向：+1 表示口朝 +z（北侧），-1 朝 -z */
+  private metroFacing = 1;
   private exitRef = '';
   private exitAt: THREE.Vector3 | null = null;
   private lastHallExit: THREE.Vector3 | null = null;
@@ -318,6 +322,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
     // 现在只裁剪走廊矩形内的部分，墙的两端保留。
     this.collision.cutRect(this.origin.x - 120, this.origin.z - 5, this.origin.x + 90, this.origin.z + 5);
     this.collision.cutRect(this.origin.x + 62, this.origin.z - 6.5, this.origin.x + 400, this.origin.z + 6.5);
+    // 车行道清障：OSM 建筑轮廓偶尔横穿马路，形成"路面空气墙"。把车行道带内的墙段裁掉，
+    // 人行道边缘（±5.6m 外）保留。
+    this.collision.cutRect(this.origin.x - 320, this.origin.z - 5.6, this.origin.x + 320, this.origin.z + 5.6);
     // the plaza gate/side-hall segments were added before these safety rebuilds: rebind to the survivors
     if (this.cjcDoors.length) {
       const gz = this.cjcDoorZ, gx = this.cjcSite.x;
@@ -1115,6 +1122,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
         const thp = (this as any).tianhe as { x: number; z: number } | undefined;
         if (this.station === 'TYXL' && thp) { kx = thp.x; kz = thp.z + 82; }
       }
+      this.metroAt = new THREE.Vector3(kx, 0.18, kz); this.metroFacing = f;
       const kiosk = buildMetroEntrance(this.shortName, this.stationName.en);
       kiosk.position.set(kx, 0.18, kz);
       kiosk.rotation.y = south ? Math.PI : 0;
@@ -1905,7 +1913,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
       interactor.add({ id: 'landmark', kind: 'info', position: this.landmarkAt, radius: 5.0, needsFacing: false, label: () => this.station === 'XL' ? '参观 · 广钢遗址（可直接走入厂区）' : `参观 · ${this.landmarkSpec!.name}`, onActivate: () => ui.toast(this.landmarkSpec!.name + ' · ' + this.landmarkSpec!.info, 'ok', 5200) });
     }
     const backAt = (this as any).xmkBackAt as THREE.Vector3 | undefined;
-    for (const [i, at] of [new THREE.Vector3(this.origin.x + 73, 0.18, this.origin.z), backAt].entries()) {
+    const stationDoor = this.metroAt ?? new THREE.Vector3(this.origin.x + 73, 0.18, this.origin.z);
+    for (const [i, at] of [stationDoor, backAt].entries()) {
       if (at) interactor.add({ id: 'metro-entrance-' + i, kind: 'door', position: at, radius: 4,
         enabled: () => this.zone === 'street', needsFacing: false, label: () => '进站 · ' + this.shortName,
         onActivate: () => this.returnToHall() });
