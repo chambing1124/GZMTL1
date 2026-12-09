@@ -1020,14 +1020,13 @@ export class RideScene implements GameScene<'ride'> {
         if (rem <= (this.v * this.v) / (2 * BRAKE) + 0.05) this.v = Math.sqrt(Math.max(0, 2 * BRAKE * rem));
         else this.v = Math.min(VMAX, this.v + ACCEL * dt);
         this.s = Math.min(this.D, this.s + Math.max(this.v, rem < 2 ? 0.3 : 0) * dt);
-        if (this.useWorld && this.D - this.s <= HANDOFF_DIST) {
-          this.s = this.D - HANDOFF_DIST;
-          if (this.prep?.state === 'failed' && performance.now() >= this.retryAt) {
-            this.retryAt = performance.now() + 5000;
-            this.prep = this.ctx.nav.prepare('stationworld', { station: this.dest.key, start: 'platform', direction: this.dir });
-          }
-          this.tryHandoff();
-          break;
+        // 行驶途中不交接：距站 150m 只开始后台准备，等停稳后再切场景
+        if (this.useWorld && this.D - this.s <= HANDOFF_DIST && !this.prep) {
+          this.prep = this.ctx.nav.prepare('stationworld', { station: this.dest.key, start: 'platform', direction: this.dir });
+        }
+        if (this.useWorld && this.prep?.state === 'failed' && performance.now() >= this.retryAt) {
+          this.retryAt = performance.now() + 5000;
+          this.prep = this.ctx.nav.prepare('stationworld', { station: this.dest.key, start: 'platform', direction: this.dir });
         }
         const surf = this.surfaceAt(this.s);
         if ((surf === 'ground') !== this.open.visible) this.applySurface(surf);
@@ -1054,7 +1053,14 @@ export class RideScene implements GameScene<'ride'> {
         break;
       }
       case 'arrived':
-        break;
+        // 停稳后才交接：行驶途中始终留在这节车厢里
+        if (this.useWorld && !this.handingOff && !this.left) {
+          if (this.prep?.state === 'ready') this.tryHandoff();
+          else if (this.prep?.state === 'failed' && performance.now() >= this.retryAt) {
+            this.retryAt = performance.now() + 5000;
+            this.prep = this.ctx.nav.prepare('stationworld', { station: this.dest.key, start: 'platform', direction: this.dir });
+          }
+        }
     }
     // scroll the outside world opposite to travel; tunnel/open segments wrap
     const scroll = this.s;
@@ -1102,7 +1108,7 @@ export class RideScene implements GameScene<'ride'> {
     chime('arrive');
     announce(`${st.name.zh}到了，本站暂不开放出站探索。请在线路图上选择下一个目的地。`, `We are now at ${st.name.en}. Please choose your next destination on the line map.`);
     this.arriveTimer = window.setTimeout(() => {
-      if (!this.left) this.ctx.nav.openLineMap(true, st.key);
+      if (!this.left && !this.useWorld) this.ctx.nav.openLineMap(true, st.key);   // 统一大场景由停稳交接接管，不弹线路图
     }, 2600 / this.timeScale);
   }
 

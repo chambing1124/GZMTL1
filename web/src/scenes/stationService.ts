@@ -138,11 +138,12 @@ export class StationService {
     for (const d of this.screens) d.obj.position.x = d.base + d.slide * 0.94 * this.aperture;
     const visible = underground && this.phase !== 'waiting';
     if (visible !== this.visible) { setGroupVisible(this.car, visible); this.visible = visible; }
-    if (this.phase !== 'leaving' || this.distance < HANDOFF_DIST) return;
+    // 发车即交接：车厢与玩家一起交给 RideScene，行驶途中不再换场景
+    if (this.phase !== 'leaving' || this.distance > 0.6) return;
     if (this.aboard && this.ride && !this.swapping) {
       const f = this.ctx.player.forward();
       const pose = { u: this.dir * (p.x - this.car.position.x), w: this.dir * (this.z - p.z), fx: this.dir * f.x, fw: -this.dir * f.z, pitch: this.ctx.player.pitch };
-      this.ride.params.handoff = { pose, travelled: HANDOFF_DIST, v: ACCEL * this.elapsed };
+      this.ride.params.handoff = { pose, travelled: 0, v: 0 };
       this.swapping = true;
       void this.ctx.nav.handoff(this.ride, { before: () => carryCar(this.car) }).then(ok => { if (!ok) this.swapping = false; });
     } else if (!this.aboard) { this.phase = 'waiting'; this.distance = -HANDOFF_DIST; this.timer = 35; }
