@@ -341,7 +341,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     try { const n = this.dropOrphanRoofs(); console.warn('[station] 清理漂浮屋顶:', n); } catch (e) { console.warn('[station] 漂屋检测失败', e); }
     // 全场合批：所有分站建造分支都走完后再合并（减少 draw call）
     try {
-      const keepRe = /(train|car|board|door|psd|handrail-marker|human|npc|guide|arrow|marker|spark|water|sky|glass|yanglou|villa)/i;
+      const keepRe = /(train|car|board|door|psd|handrail-marker|metro-portal|human|npc|guide|arrow|marker|spark|water|sky|glass|yanglou|villa)/i;
       const keep = (o: THREE.Object3D) => {
         if (keepRe.test(o.name || '')) return true;
         const mesh = o as THREE.Mesh;
@@ -727,11 +727,11 @@ export default class StationWorld implements GameScene<'stationworld'> {
     for (const zx of [-2.2, 0.4, 3.0]) this.box(9.5, 0.05, 0.16, o.x + 5.5, 4.60, o.z + zx, new THREE.MeshBasicMaterial({ color: 0xffe8bf }), false).name = 'shaft-hood';
     // street-side portal
     for (const x of [o.x + 10.6]) for (const z of [-2.6, 2.6]) this.box(0.35, 4.2, 0.35, x, 2.1, o.z + z, new THREE.MeshStandardMaterial({ color: 0xd2c8b6, roughness: 0.8 }));
-    this.box(0.35, 0.5, 6.0, o.x + 10.8, 4.0, o.z, new THREE.MeshStandardMaterial({ color: 0xd2c8b6, roughness: 0.8 }));
-    for (const z of [-3.1, 3.1]) this.box(0.35, 3.6, 0.35, o.x + 13.0, 1.8, o.z + z, new THREE.MeshStandardMaterial({ color: 0xb8ad99, roughness: 0.8 }));
-    this.box(0.35, 0.35, 6.6, o.x + 13.0, 3.6, o.z, new THREE.MeshStandardMaterial({ color: 0xb8ad99, roughness: 0.8 }));
+    this.box(0.35, 0.5, 6.0, o.x + 10.8, 4.0, o.z, new THREE.MeshStandardMaterial({ color: 0xd2c8b6, roughness: 0.8 })).name = 'metro-portal';
+    for (const z of [-3.1, 3.1]) this.box(0.35, 3.6, 0.35, o.x + 13.0, 1.8, o.z + z, new THREE.MeshStandardMaterial({ color: 0xb8ad99, roughness: 0.8 })).name = 'metro-portal';
+    this.box(0.35, 0.35, 6.6, o.x + 13.0, 3.6, o.z, new THREE.MeshStandardMaterial({ color: 0xb8ad99, roughness: 0.8 })).name = 'metro-portal';
     const exitSign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.6), new THREE.MeshStandardMaterial({ map: textBoard([{ text: '站厅 · 出口', size: 44, color: '#f5f2e5', weight: 700 }, { text: 'CONCOURSE · EXIT', size: 18, color: '#cbd8d4' }], 768, 170, '#2f5360'), roughness: 0.6, side: THREE.DoubleSide }));
-    exitSign.position.set(o.x + 10.4, 3.3, o.z); exitSign.rotation.y = -Math.PI / 2; s.add(exitSign);
+    exitSign.position.set(o.x + 10.4, 3.3, o.z); exitSign.rotation.y = -Math.PI / 2; exitSign.name = 'metro-portal'; s.add(exitSign);
     // collision: platform sides, rear end, stair rails; city collision carries the street
     // 南北两侧各留 16m 缺口（通往地标），x=o.x 的横墙不再封死
     this.collision.addSegment(o.x - 145, o.z - 10.2, o.x - 8, o.z - 10.2, this.deckY - 1.5, this.deckY + 5);
@@ -2212,6 +2212,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   private setZone() {
+    // 街面只保留"地铁口"雨棚：站厅临街门洞构件在外面不显示（避免街面出现第二处地铁建筑）
+    this.scene.traverse((o) => {
+      if ((o.name || '').startsWith('metro-portal')) o.visible = this.zone === 'station';
+    });
     if (this.streetDoor) this.streetDoor.enabled = this.zone === 'street';
     this.ctx.ui.setLocation({ zh: this.stationName.zh + '站', en: this.stationName.en + ' · station world' }, this.zone === 'station' ? { zh: '站台 / 站厅', en: 'Platform / Concourse' } : { zh: '真实街区', en: 'Real street' });
     this.setGuideGoals();
