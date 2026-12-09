@@ -577,9 +577,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
       let supported = false;
       for (let i = x0; i <= x1 && !supported; i++) for (let j = z0; j <= z1 && !supported; j++) {
         for (const b of grid.get(i + ',' + j) ?? []) {
-          if (b.box.max.y > yb + 0.8 || b.box.max.y < yb - 14) continue;   // 支撑体应在屋顶下方
-          if (b.box.max.x < r.box.min.x || b.box.min.x > r.box.max.x) continue;
-          if (b.box.max.z < r.box.min.z || b.box.min.z > r.box.max.z) continue;
+          // 支撑体必须"紧贴"屋顶下方（2m 内），且水平覆盖屋顶 footprint 的 40% 以上
+          if (b.box.max.y > yb + 0.6 || b.box.max.y < yb - 2.5) continue;
+          const ox = Math.min(b.box.max.x, r.box.max.x) - Math.max(b.box.min.x, r.box.min.x);
+          const oz = Math.min(b.box.max.z, r.box.max.z) - Math.max(b.box.min.z, r.box.min.z);
+          if (ox <= 0 || oz <= 0) continue;
+          const rf = (r.box.max.x - r.box.min.x) * (r.box.max.z - r.box.min.z) || 1;
+          if ((ox * oz) / rf < 0.4) continue;
           supported = true; break;
         }
       }
