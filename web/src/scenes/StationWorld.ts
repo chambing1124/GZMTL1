@@ -18,7 +18,7 @@ import { L } from '../core/i18n';
 import { Guide, NavGrid } from '../world/guide';
 import { STATION_PACKS, buildStationBlock, type FacadeMaps } from '../world/modularKit';
 import { buildMetroEntrance } from '../world/metroEntrance';
-import { wallSegmentsFromModel } from '../world/wallColliders';
+import { wallSegmentsFromModel, wallSegmentsFromTriangles } from '../world/wallColliders';
 import { GX_DOOR_L, GX_DOOR_R } from '../world/gxDoors';
 import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts, addMovingCars, addTrafficLights, addStreetDressing } from '../world/streetProps';
 import { CityScene } from './CityScene';
@@ -865,7 +865,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
          this.scene.add(lm); if (this.station === 'TYXL') lm.visible = false;
     // 地标内墙碰撞：从 GLB 墙面网格生成碰撞段（否则内部墙壁可以直接穿过去）
     try {
-      const segs = wallSegmentsFromModel(lm);
+      const segs = [...wallSegmentsFromModel(lm), ...wallSegmentsFromTriangles(lm, { maxSegs: 500 })];
       for (const s of segs) this.collision.addSegment(s.ax, s.az, s.bx, s.bz);
       if (segs.length) console.warn('[station] 地标墙碰撞:', segs.length, '段');
     } catch (e) { swallow('station.wallColliders', e); }
@@ -2013,7 +2013,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
         }
         {
           const dh = this.destHallBox;
-          if (dh && px > dh.minX && px < dh.maxX && pz > dh.minZ && pz < dh.maxZ) return 0.45;
+          if (dh && px > dh.minX && px < dh.maxX && pz > dh.minZ && pz < dh.maxZ) return this.hallY + 0.47;
         }
         if (false) {
         }
@@ -2327,10 +2327,11 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const metal = new THREE.MeshStandardMaterial({ color: 0x9aa3a5, roughness: 0.45, metalness: 0.55 });
       const glass = new THREE.MeshPhysicalMaterial({ color: 0x9fc6d0, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.35 });
       const L = 44, W = 22, H = 4.4;
+      const base = this.hallY;                                   // 跟随主站厅标高（方案 A）
       const midX = exX + dir * (L / 2 + 1);
       const box = (w2: number, h2: number, d2: number, px: number, py: number, pz: number, m: THREE.Material) => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, d2), m);
-        mesh.position.set(midX + dir * px, py, z0 + pz);
+        mesh.position.set(midX + dir * px, base + py, z0 + pz);
         mesh.castShadow = false; mesh.receiveShadow = true;
         g.add(mesh); return mesh;
       };
@@ -2351,7 +2352,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       for (const px of [-14, 0, 14]) {
         box(0.5, 0.16, 2.4, px, H - 0.35, 0, new THREE.MeshBasicMaterial({ color: 0xfff6e2 }));
         const pl = new THREE.PointLight(0xfff0da, 3.2, 26, 1.5);
-        pl.position.set(midX + dir * px, H - 0.6, z0);
+        pl.position.set(midX + dir * px, base + H - 0.6, z0);
         this.scene.add(pl);
       }
       this.scene.add(g);
@@ -2359,7 +2360,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const bb = new THREE.Box3().setFromObject(g);
       this.destHallBox = { minX: bb.min.x, maxX: bb.max.x, minZ: bb.min.z, maxZ: bb.max.z };
       console.warn('[journey] 目标站厅(自建):', to, Math.round(bb.min.x), '~', Math.round(bb.max.x));
-    } catch (e) { swallow('journey.destHall', e); }
+    } catch (e) { console.warn('[journey] destHall 失败', String(e).slice(0, 160)); }
   }
 
   /** 把与站前自建骑楼重叠的城市 OSM 建筑整栋隐藏（沿用 CJC 的做法，六站通用） */
