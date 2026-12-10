@@ -39,7 +39,7 @@ function compact(src: THREE.Object3D): THREE.Group {
   return out;
 }
 
-export async function buildCJCCompound(assets: Assets): Promise<Compound> {
+export async function buildCJCCompound(assets: Assets, opts: { rawGate?: boolean } = {}): Promise<Compound & { gateObject?: THREE.Object3D }> {
   const [hallG, sideG, gateG, groundG, corrG] = await Promise.all([
     assets.gltf(FILES.hall), assets.gltf(FILES.side), assets.gltf(FILES.gate), assets.gltf(FILES.ground), assets.gltf(FILES.corr),
   ]);
@@ -58,8 +58,8 @@ export async function buildCJCCompound(assets: Assets): Promise<Compound> {
     wall(cx-half,zBack,cx-door,zBack); wall(cx+door,zBack,cx+half,zBack);
     wall(cx-half,zFront,cx-half,zBack); wall(cx+half,zFront,cx+half,zBack);
   };
-  // gate + wings
-  put(gate,0,0,0,1); wall(-9,0,-1.4,0); wall(1.4,0,9,0);
+  // gate + wings（rawGate 时保留原始层级，门扇才能单独旋转）
+  const gateObject = opts.rawGate ? (() => { const o = gateG.scene.clone(true); o.position.set(0, 0, 0); group.add(o); return o; })() : put(gate,0,0,0,1); wall(-9,0,-1.4,0); wall(1.4,0,9,0);
   for (const sx of [-1,1]) { put(side,sx*12,-1,0,.6); wall(sx*9,0,sx*15,0); }
   // three central halls
   for (const [z0,z1] of [[-14,-6],[-41,-29],[-70,-56]]) {
@@ -80,5 +80,5 @@ export async function buildCJCCompound(assets: Assets): Promise<Compound> {
   const wallBox = (w:number,d:number,x:number,z:number) => { const m=new THREE.Mesh(new THREE.BoxGeometry(w,3.2,d),brick); m.position.set(x,1.6,z); m.castShadow=m.receiveShadow=true; group.add(m); };
   for (const sx of [-1,1]) wallBox(.7,72,sx*28,-32);
   wallBox(56,.7,0,-70);
-  return { group, walls, floors };
+  return { group, walls, floors, gateObject };
 }
