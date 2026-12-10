@@ -159,7 +159,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.lastHallExit = this.exitAt;
     if (this.exitRef) void this.ctx.api.exit(this.station, this.exitRef).catch(e => swallow('station.visit', e));
     const p = this.ctx.player;
-    p.teleport(this.origin.x + 74, this.origin.z, -Math.PI / 2);
+    // 出站：直接落在街面地铁口外侧（没有地铁口时退回原逻辑）
+    if (this.metroAt) {
+      const out = this.metroAt;
+      p.teleport(out.x, out.z + this.metroFacing * 7.5, this.metroFacing > 0 ? 0 : Math.PI);
+    } else {
+      p.teleport(this.origin.x + 74, this.origin.z, -Math.PI / 2);
+    }
     p.position.y = 0.18;
     this.zone = 'street'; this.ctx.store.setLocation({ scene: 'city', station: this.station }); this.setZone();
   }
@@ -1122,7 +1128,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       // 体育西路：地铁口挪到天环广场外 80m 的空地上，不挤在建筑之间
       {
         const thp = (this as any).tianhe as { x: number; z: number } | undefined;
-        if (this.station === 'TYXL' && thp) { kx = thp.x; kz = thp.z + 82; }
+        if (this.station === 'TYXL' && thp) { kx = ex + 46; kz = ez - front - 3.2; }
       }
       this.metroAt = new THREE.Vector3(kx, 0.18, kz); this.metroFacing = f;
       const kiosk = buildMetroEntrance(this.shortName, this.stationName.en);
@@ -1301,7 +1307,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
     const o = this.origin;
     for (let i = 0; i < 10; i++) {
       const q = new Character(outfitFor(i % 3 ? 'passenger' : 'tourist', 80 + i), 7);
-      q.position.set(o.x + [-8, 6, -4, 8, -10, 3, -6, 10, -2, 5][i], 0, o.z + [5, 7, 11, 14, 17, 20, 23, 26, 29, 31][i]);
+      // 只在人行道上摆 NPC：原来 z 到 +31 直接扎进临街楼里（半身嵌进墙）
+      const zBase = o.z + 8.2 + (i % 2) * 1.5;
+      q.position.set(o.x + [-24, -18, -12, -6, 0, 6, 12, 18, 24, 30][i], 0, zBase);
       q.activity = i % 3 === 0 ? 'talk' : i % 4 === 0 ? 'idle' : 'walk';
       q.userData.baseZ = q.position.z;
       if (q.activity === 'talk' || q.activity === 'idle') this.collision.addDisc(q.position.x, q.position.z, 0.42);
