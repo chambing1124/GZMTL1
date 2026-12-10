@@ -156,6 +156,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private readonly hallY = -5.0;
   /** 本段行程的目标站名（报站/PIS 用） */
   private journeyDestName = '';
+  /** 车厢内 PIS 屏（发车/到站时改字） */
+  private pisScreens: Array<(title: string, sub: string) => void> = [];
   /** 地铁口朝向：+1 表示口朝 +z（北侧），-1 朝 -z */
   private metroFacing = 1;
   private exitRef = '';
@@ -683,6 +685,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const car = this.carTemplate.clone(true) as THREE.Group;
       car.name = 'station_train';
       s.add(car);
+      this.attachPis(car);
       const svc = new StationService(dir, o.x - 72.3 - dir * 11.4, o.z + dir * 7.48,
         this.deckY, this.station, stations[index + dir]?.key, car, this.ctx, this.screenDoors.filter(d => d.dir === dir));
       // 只有"玩家真的在这节车厢里"才接管（用位置判定，不依赖 occupied 标志）
@@ -2395,6 +2398,36 @@ export default class StationWorld implements GameScene<'stationworld'> {
     console.warn('[station] 站前城市建筑整栋隐藏:', hidden, 'mesh /', ghost, '组; 候选', groups.size, 'blockBoxes', boxes.length, boxes.map(b => [Math.round(b.min.x), Math.round(b.min.z), Math.round(b.max.x), Math.round(b.max.z)].join(',')).join(' | '));
   }
 
+  /** 车厢内 PIS 屏：一条线路色带 + 主文案 + 副文案 */
+  private attachPis(car: THREE.Group) {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = 1024; cv.height = 192;
+      const c2 = cv.getContext('2d')!;
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = this.ctx.engine.maxAnisotropy;
+      const draw = (title: string, sub: string) => {
+        c2.fillStyle = '#0c0f12'; c2.fillRect(0, 0, 1024, 192);
+        c2.fillStyle = '#f2b134'; c2.fillRect(0, 0, 1024, 14);          // 1 号线黄
+        c2.fillStyle = '#e8eef3'; c2.font = 'bold 74px "PingFang SC","Microsoft YaHei",sans-serif';
+        c2.fillText(title.slice(0, 22), 34, 112);
+        c2.fillStyle = '#8fb6c9'; c2.font = '38px "PingFang SC","Microsoft YaHei",sans-serif';
+        c2.fillText(sub.slice(0, 40), 34, 166);
+        tex.needsUpdate = true;
+      };
+      draw('欢迎乘坐广州地铁 1 号线', this.stationName.zh + ' · ' + this.stationName.en);
+      const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+      for (const zz of [-1.05, 1.05]) {
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.64), mat);
+        mesh.position.set(0, 2.05, zz);
+        mesh.rotation.y = zz > 0 ? Math.PI : 0;
+        car.add(mesh);
+      }
+      this.pisScreens.push(draw);
+    } catch (e) { swallow('station.pis', e); }
+  }
+
   private beginJourney(svc: StationService) {
     if (this.journey && !this.journey.done) return false;   // 一次只跑一段
     const dir = svc.dir as 1 | -1;
@@ -2405,6 +2438,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.journeyDestName = (svc.to && (LANDMARKS as Record<string, { name: string }>)[svc.to]?.name) || '终点站';
     announce('下一站，' + this.journeyDestName + '。列车启动，请扶稳坐好。', 'Next station, ' + this.journeyDestName + '. Please hold on.');
     this.ctx.ui.toast('下一站 · ' + this.journeyDestName, 'ok', 2600);
+    for (const d of this.pisScreens) d('下一站 · ' + this.journeyDestName, 'Next station · ' + this.journeyDestName);
     const half = Math.abs(x1 - x0) / 2 + 30;
     const mid = (x0 + x1) / 2;
     const shell = new THREE.Mesh(
@@ -2493,6 +2527,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
           console.warn('[journey] 到站', Math.round(j.car.position.x));
           announce(this.journeyDestName + '到了。列车停稳，开门后请下车。', 'We have arrived at ' + this.journeyDestName + '.');
           this.ctx.ui.toast('已到站 · ' + this.journeyDestName, 'ok', 3000);
+          for (const d of this.pisScreens) d('已到站 · ' + this.journeyDestName, 'Arrived · ' + this.journeyDestName);
           this.buildDestHall(j.svc.to, j.x1, j.dir);
         }
       }
