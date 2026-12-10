@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { SceneContext } from '../types';
 import type { CollisionWorld } from '../../core/Collision';
 import { Character, outfitFor } from '../../world/character';
-import { wallSegmentsFromModel } from '../../world/wallColliders';
+import { wallSegmentsFromModel, wallSegmentsFromTriangles } from '../../world/wallColliders';
 
 /** 体育西路 · 天环广场装配所需宿主接口 */
 export interface TyxlHost {
@@ -32,7 +32,10 @@ export async function buildTianhePlaza(host: TyxlHost, lx: number, ez: number, f
           host.scene.add(th);
           // 天环内墙：从 GLB 墙面网格补碰撞（原 tianhe_colliders.json 只有洞口，没有内墙）
           try {
-            const segs = wallSegmentsFromModel(th, { maxSegs: 900 });
+            const segs = [
+              ...wallSegmentsFromModel(th, { maxSegs: 400 }),
+              ...wallSegmentsFromTriangles(th, { maxSegs: 900 }),
+            ];
             for (const s of segs) host.collision.addSegment(s.ax, s.az, s.bx, s.bz);
             console.warn('[tyxl] 天环墙碰撞:', segs.length, '段');
           } catch { /* 忽略 */ }
