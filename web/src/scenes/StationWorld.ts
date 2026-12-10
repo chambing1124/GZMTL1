@@ -178,6 +178,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private readonly services: StationService[] = [];
   /** 同场景行驶：列车沿世界 X 轴在两站之间行走，全程不切场景（?journey=1 开启，M1 原型） */
   private journeyMode = false;
+  private destHall: THREE.Group | null = null;
+  private destHallBox: { minX: number; maxX: number; minZ: number; maxZ: number } | null = null;
   private journey: { car: THREE.Group; svc: StationService; dir: 1 | -1; x0: number; x1: number; v: number; done: boolean; lx: number; lz: number } | null = null;
   private readonly activeInteractor: Interactor;
   constructor(ctx: SceneContext) {
@@ -1945,6 +1947,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
           const td = ((px - (jeD.x - jeD.dir * 22)) * jeD.dir) / 22;
           if (td >= 0 && td <= 1) return this.deckY + (0.45 - this.deckY) * td;
         }
+        {
+          const dh = this.destHallBox;
+          if (dh && px > dh.minX && px < dh.maxX && pz > dh.minZ && pz < dh.maxZ) return 0.45;
+        }
+        if (false) {
+        }
         const jbD = (this as any).journeyBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
         if (jbD && px > jbD.minX && px < jbD.maxX && pz > jbD.minZ && pz < jbD.maxZ) return this.deckY;
       }
@@ -2241,6 +2249,24 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private boundaryCool = 0;
 
   /** M1：同场景行驶——在同一个 scene / 同一套世界坐标里把车厢开到下一个站台 */
+  /** M2：到站后在同场景里把目标站的站厅建出来（复用 ConcourseScene） */
+  private async buildDestHall(to: string | undefined, x1: number, dir: 1 | -1) {
+    if (!to) return;
+    try {
+      const c = new ConcourseScene(this.ctx, true);
+      await c.load({ station: to, arrival: 'escalator', exitRef: this.exitRef }, () => {});
+      const g = new THREE.Group();
+      for (const ch of [...c.scene.children]) g.add(ch);
+      try { dedupeMaterials(g); } catch { /* 合批失败不影响可见性 */ }
+      g.position.set(x1 - dir * 30, 0.45, this.origin.z);
+      this.scene.add(g);
+      this.destHall = g;
+      const bb = new THREE.Box3().setFromObject(g);
+      this.destHallBox = { minX: bb.min.x, maxX: bb.max.x, minZ: bb.min.z, maxZ: bb.max.z };
+      console.warn('[journey] 目标站厅:', to, Math.round(bb.min.x), '~', Math.round(bb.max.x));
+    } catch (e) { swallow('journey.destHall', e); }
+  }
+
   private beginJourney(svc: StationService) {
     if (this.journey && !this.journey.done) return false;   // 一次只跑一段
     const dir = svc.dir as 1 | -1;
@@ -2333,6 +2359,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
           j.svc.phase = 'open';
           j.svc.timer = 40;
           console.warn('[journey] 到站', Math.round(j.car.position.x));
+          void this.buildDestHall(j.svc.to, j.x1, j.dir);
         }
       }
     }
