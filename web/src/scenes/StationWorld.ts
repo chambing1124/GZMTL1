@@ -18,6 +18,7 @@ import { L } from '../core/i18n';
 import { Guide, NavGrid } from '../world/guide';
 import { STATION_PACKS, buildStationBlock, type FacadeMaps } from '../world/modularKit';
 import { buildMetroEntrance } from '../world/metroEntrance';
+import { wallSegmentsFromModel } from '../world/wallColliders';
 import { GX_DOOR_L, GX_DOOR_R } from '../world/gxDoors';
 import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts, addMovingCars, addTrafficLights, addStreetDressing } from '../world/streetProps';
 import { CityScene } from './CityScene';
@@ -148,6 +149,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private streetMaps: { roadMap?: THREE.Texture; roadNormal?: THREE.Texture; roadRough?: THREE.Texture; walkMap?: THREE.Texture; facadeMap?: THREE.Texture; facadeRough?: THREE.Texture } = {};
   /** 街面地铁口（雨棚）位置：出站落点与回站交互都用它 */
   private metroAt: THREE.Vector3 | null = null;
+  /** 站前自建骑楼占地：用来隐藏与之重叠的城市 OSM 建筑（整栋隐藏，避免楼身没了只剩屋脊） */
+  private blockBoxes: THREE.Box3[] = [];
   /** 地铁口朝向：+1 表示口朝 +z（北侧），-1 朝 -z */
   private metroFacing = 1;
   private exitRef = '';
@@ -827,6 +830,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
           this.collision.addDisc(foot.x, foot.z, 0.31, 0, 3.4);
         });
         this.scene.add(block);
+        this.blockBoxes.push(new THREE.Box3().setFromObject(block));
         this.collision.addBox(bx, bz + side * 4.95, 12, 9, 0, 0, 24);   // 地面层建筑：只在地面高度挡人
       }
     }
@@ -857,6 +861,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
         // 寺院投影开回来：不投影时殿身、檐口、斗拱全是平光，黄昏下整栋糊成一片白
         lm.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = true; } });
          this.scene.add(lm); if (this.station === 'TYXL') lm.visible = false;
+    // 地标内墙碰撞：从 GLB 墙面网格生成碰撞段（否则内部墙壁可以直接穿过去）
+    try {
+      const segs = wallSegmentsFromModel(lm);
+      for (const s of segs) this.collision.addSegment(s.ax, s.az, s.bx, s.bz);
+      if (segs.length) console.warn('[station] 地标墙碰撞:', segs.length, '段');
+    } catch (e) { swallow('station.wallColliders', e); }
         this.tuneLandmarkMaterials(lm);
         if (this.station !== 'XMK') this.placeLandmarkGuide();
         // 光孝寺：外挂内装模块（大殿地坪/发光顶棚/展墙）+ 室内灯
@@ -1148,6 +1158,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.collision.addSegment(kx - 6.7, zf, kx - 3.6, zf);
       this.collision.addSegment(kx + 3.6, zf, kx + 6.7, zf);
       (this as any).xmkBackAt = new THREE.Vector3(kx, 0.18, kz + f * 4.7);
+      this.hideCityInFrontage();
       // 背景楼脚下没有地面（城市地面只铺到街边），所以整排楼看起来悬空——先补一块场地
       this.box(96, 0.12, 44, kx + 4, 0.06, kz + 22, new THREE.MeshStandardMaterial({ color: 0xb6b1a6, roughness: 0.95 }), false).receiveShadow = true;
       // 出入口背后（南侧）原本是空地，补三栋街坊做背景；不投影、少层，控制 drawcall
@@ -2306,6 +2317,35 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.destHallBox = { minX: bb.min.x, maxX: bb.max.x, minZ: bb.min.z, maxZ: bb.max.z };
       console.warn('[journey] 目标站厅(自建):', to, Math.round(bb.min.x), '~', Math.round(bb.max.x));
     } catch (e) { swallow('journey.destHall', e); }
+  }
+
+  /** 把与站前自建骑楼重叠的城市 OSM 建筑整栋隐藏（沿用 CJC 的做法，六站通用） */
+  private hideCityInFrontage() {
+    if (!this.blockBoxes.length) return;
+    const boxes = this.blockBoxes.map(b => b.clone().expandByScalar(6));
+    const groups = new Map<string, { meshes: THREE.Mesh[]; box: THREE.Box3 }>();
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.geometry) return;
+      const n = m.name || '';
+      if (/^(baked_|SM_|station|metro|metro-portal)/i.test(n)) return;
+      m.geometry.computeBoundingBox();
+      const bb = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);
+      if (bb.max.y < 1.2) return;
+      const key = n.replace(/[_\s-]?\d+$/, '') || 'anon';
+      let g = groups.get(key);
+      if (!g) groups.set(key, (g = { meshes: [], box: new THREE.Box3() }));
+      g.meshes.push(m); g.box.union(bb);
+    });
+    let hidden = 0, ghost = 0;
+    for (const g of groups.values()) {
+      const size = g.box.getSize(new THREE.Vector3());
+      if (Math.max(size.x, size.z) > 90) continue;
+      if (!boxes.some(b => b.intersectsBox(g.box))) continue;
+      for (const m of g.meshes) m.visible = false;
+      hidden += g.meshes.length; ghost++;
+    }
+    console.warn('[station] 站前城市建筑整栋隐藏:', hidden, 'mesh /', ghost, '组; 候选', groups.size, 'blockBoxes', boxes.length, boxes.map(b => [Math.round(b.min.x), Math.round(b.min.z), Math.round(b.max.x), Math.round(b.max.z)].join(',')).join(' | '));
   }
 
   private beginJourney(svc: StationService) {

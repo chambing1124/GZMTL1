@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { SceneContext } from '../types';
 import type { CollisionWorld } from '../../core/Collision';
 import { Character, outfitFor } from '../../world/character';
+import { wallSegmentsFromModel } from '../../world/wallColliders';
 
 /** 体育西路 · 天环广场装配所需宿主接口 */
 export interface TyxlHost {
@@ -29,6 +30,12 @@ export async function buildTianhePlaza(host: TyxlHost, lx: number, ez: number, f
           th.position.set(TX, 0.18, TZ);
           th.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
           host.scene.add(th);
+          // 天环内墙：从 GLB 墙面网格补碰撞（原 tianhe_colliders.json 只有洞口，没有内墙）
+          try {
+            const segs = wallSegmentsFromModel(th, { maxSegs: 900 });
+            for (const s of segs) host.collision.addSegment(s.ax, s.az, s.bx, s.bz);
+            console.warn('[tyxl] 天环墙碰撞:', segs.length, '段');
+          } catch { /* 忽略 */ }
           // 清掉天环占地范围内的原有城市建筑（避免遮挡广场）
           {
             const cx0 = TX, cz0 = TZ, R = 135;
