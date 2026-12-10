@@ -1756,6 +1756,20 @@ export default class StationWorld implements GameScene<'stationworld'> {
         this.scene.add(group);
         const door = this.concourse.connectHall(group, this.collision, () => this.zone === 'station', () => this.enterStreet());
         if (door) { this.exitRef = door.ref; this.exitAt = door.position; }
+        // 出口阶梯：站厅层 → 街面（方案 A 的"走上楼梯出站"）
+        if (door && door.position) {
+          const ex0 = door.position.x + 0.6, run = 13, steps = 26;
+          const stairM = new THREE.MeshStandardMaterial({ color: 0x9aa0a0, roughness: 0.82 });
+          for (let i = 0; i < steps; i++) {
+            const y = this.hallY + ((i + 1) / steps) * (0.18 - this.hallY);
+            this.box(run / steps, 0.22, 6.4, ex0 + (i + 0.5) * (run / steps), y - 0.11, door.position.z, stairM, false);
+          }
+          for (const zz of [-3.5, 3.5]) {
+            this.box(run, 3.4, 0.3, ex0 + run / 2, this.hallY + 1.7 + (0.18 - this.hallY) / 2, door.position.z + zz, stairM, false);
+          }
+          (this as any).hallStair = { x0: ex0, x1: ex0 + run, z: door.position.z, y0: this.hallY, y1: 0.18 };
+          this.collision.cutRect(ex0 - 1, door.position.z - 4, ex0 + run + 1, door.position.z + 4);
+        }
       } catch (e) { this.concourse = null; swallow('station.concourse', e); }
     })();
     return this.deferred;
@@ -1981,6 +1995,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
     player.collision = this.collision; player.bounds = null; player.opts.eyeHeight = 1.6;
     this.prevWalk = player.opts.walkSpeed; this.prevRun = player.opts.runSpeed; this.prevEye = player.opts.eyeHeight;
     player.opts.walkSpeed = 3.0; player.opts.runSpeed = 6.0; (player as any).maxStep = Math.max((player as any).maxStep ?? 0.55, 0.75); player.heightAt = (px, pz, py) => {
+      {
+        const st = (this as any).hallStair as { x0: number; x1: number; z: number; y0: number; y1: number } | undefined;
+        if (st && Math.abs(pz - st.z) < 3.4 && px >= st.x0 - 0.4 && px <= st.x1 + 0.4) {
+          const t = Math.min(1, Math.max(0, (px - st.x0) / (st.x1 - st.x0)));
+          return st.y0 + (st.y1 - st.y0) * t;
+        }
+      }
       if (Math.abs(pz - this.origin.z) <= 2.2 && px >= this.origin.x && px <= this.origin.x + 11 && (px > this.origin.x + 6.8 || (py ?? 0) < -0.5))
         return this.deckY + (this.hallY - this.deckY) * (px - this.origin.x) / 11;
       // 终点站（同场景行驶）：楼梯段插值 + 站台平层（M2）
