@@ -18,6 +18,7 @@ import { L } from '../core/i18n';
 import { Guide, NavGrid } from '../world/guide';
 import { STATION_PACKS, buildStationBlock, type FacadeMaps } from '../world/modularKit';
 import { buildMetroEntrance } from '../world/metroEntrance';
+import { announce } from '../world/announce';
 import { wallSegmentsFromModel, wallSegmentsFromTriangles } from '../world/wallColliders';
 import { GX_DOOR_L, GX_DOOR_R } from '../world/gxDoors';
 import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts, addMovingCars, addTrafficLights, addStreetDressing } from '../world/streetProps';
@@ -153,6 +154,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private blockBoxes: THREE.Box3[] = [];
   /** 站厅层标高（方案 A：站厅整体下沉到地面以下，顶板 -0.4） */
   private readonly hallY = -5.0;
+  /** 本段行程的目标站名（报站/PIS 用） */
+  private journeyDestName = '';
   /** 地铁口朝向：+1 表示口朝 +z（北侧），-1 朝 -z */
   private metroFacing = 1;
   private exitRef = '';
@@ -2398,6 +2401,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
     const car = svc.car;
     const x0 = car.position.x;
     const x1 = x0 + dir * 600;
+    // M3：报站 / PIS —— 发车时报下一站
+    this.journeyDestName = (svc.to && (LANDMARKS as Record<string, { name: string }>)[svc.to]?.name) || '终点站';
+    announce('下一站，' + this.journeyDestName + '。列车启动，请扶稳坐好。', 'Next station, ' + this.journeyDestName + '. Please hold on.');
+    this.ctx.ui.toast('下一站 · ' + this.journeyDestName, 'ok', 2600);
     const half = Math.abs(x1 - x0) / 2 + 30;
     const mid = (x0 + x1) / 2;
     const shell = new THREE.Mesh(
@@ -2484,6 +2491,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
           j.svc.phase = 'open';
           j.svc.timer = 40;
           console.warn('[journey] 到站', Math.round(j.car.position.x));
+          announce(this.journeyDestName + '到了。列车停稳，开门后请下车。', 'We have arrived at ' + this.journeyDestName + '.');
+          this.ctx.ui.toast('已到站 · ' + this.journeyDestName, 'ok', 3000);
           this.buildDestHall(j.svc.to, j.x1, j.dir);
         }
       }
