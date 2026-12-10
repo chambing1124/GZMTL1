@@ -2250,27 +2250,51 @@ export default class StationWorld implements GameScene<'stationworld'> {
 
   /** M1：同场景行驶——在同一个 scene / 同一套世界坐标里把车厢开到下一个站台 */
   /** M2：到站后在同场景里把目标站的站厅建出来（复用 ConcourseScene） */
-  private async buildDestHall(to: string | undefined, x1: number, dir: 1 | -1) {
+  /** M2：到站后在楼梯顶建一座完整站厅（自建，避免把 ConcourseScene 的整段坡道搬过来） */
+  private buildDestHall(to: string | undefined, x1: number, dir: 1 | -1) {
     if (!to) return;
     try {
-      const c = new ConcourseScene(this.ctx, true);
-      await c.load({ station: to, arrival: 'escalator', exitRef: this.exitRef }, () => {});
-      const g = new THREE.Group();
-      for (const ch of [...c.scene.children]) g.add(ch);
-      try { dedupeMaterials(g); } catch { /* 合批失败不影响可见性 */ }
-      // 先算出站厅自身尺寸，再把它的近端对齐到终点楼梯顶（exitX），避免压在站台 kit 上
       const ex = (this as any).journeyExit as { x: number; dir: 1 | -1 } | undefined;
       const exX = ex?.x ?? (x1 + dir * 68);
-      // 让站厅的"近端"正好贴到楼梯顶：先按原地测量世界包围盒，再整体平移
-      g.position.set(0, 0.45, this.origin.z);
+      const z0 = this.origin.z;
+      const g = new THREE.Group();
+      const wall = new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.9 });
+      const floor = new THREE.MeshStandardMaterial({ color: 0xb9b3a6, roughness: 0.95 });
+      const metal = new THREE.MeshStandardMaterial({ color: 0x9aa3a5, roughness: 0.45, metalness: 0.55 });
+      const glass = new THREE.MeshPhysicalMaterial({ color: 0x9fc6d0, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.35 });
+      const L = 44, W = 22, H = 4.4;
+      const midX = exX + dir * (L / 2 + 1);
+      const box = (w2: number, h2: number, d2: number, px: number, py: number, pz: number, m: THREE.Material) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, d2), m);
+        mesh.position.set(midX + dir * px, py, z0 + pz);
+        mesh.castShadow = false; mesh.receiveShadow = true;
+        g.add(mesh); return mesh;
+      };
+      box(L, 0.3, W, 0, 0.32, 0, floor);                       // 站厅地板
+      box(L, 0.3, W, 0, H, 0, wall);                           // 吊顶
+      box(L, H, 0.4, 0, H / 2, -W / 2, wall);                  // 侧墙
+      box(L, H, 0.4, 0, H / 2, W / 2, wall);
+      box(0.4, H, W, L / 2 - 1, H / 2, 0, wall);               // 远端墙
+      // 闸机 6 台
+      for (let i = 0; i < 6; i++) {
+        const zz = -7.5 + i * 3;
+        box(1.0, 1.1, 1.5, -2, 0.95, zz, metal);
+        box(0.9, 0.08, 1.2, -2, 1.55, zz, glass);
+      }
+      // 售票机
+      for (const zz of [-8, 8]) box(0.7, 1.9, 1.1, 6, 1.4, zz, metal);
+      // 吊灯
+      for (const px of [-14, 0, 14]) {
+        box(0.5, 0.16, 2.4, px, H - 0.35, 0, new THREE.MeshBasicMaterial({ color: 0xfff6e2 }));
+        const pl = new THREE.PointLight(0xfff0da, 3.2, 26, 1.5);
+        pl.position.set(midX + dir * px, H - 0.6, z0);
+        this.scene.add(pl);
+      }
       this.scene.add(g);
-      const b0 = new THREE.Box3().setFromObject(g);
-      const near = dir > 0 ? b0.min.x : b0.max.x;
-      g.position.x += (exX + dir * 0.6) - near;
       this.destHall = g;
       const bb = new THREE.Box3().setFromObject(g);
       this.destHallBox = { minX: bb.min.x, maxX: bb.max.x, minZ: bb.min.z, maxZ: bb.max.z };
-      console.warn('[journey] 目标站厅:', to, Math.round(bb.min.x), '~', Math.round(bb.max.x));
+      console.warn('[journey] 目标站厅(自建):', to, Math.round(bb.min.x), '~', Math.round(bb.max.x));
     } catch (e) { swallow('journey.destHall', e); }
   }
 
@@ -2366,7 +2390,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
           j.svc.phase = 'open';
           j.svc.timer = 40;
           console.warn('[journey] 到站', Math.round(j.car.position.x));
-          void this.buildDestHall(j.svc.to, j.x1, j.dir);
+          this.buildDestHall(j.svc.to, j.x1, j.dir);
         }
       }
     }
