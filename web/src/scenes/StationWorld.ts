@@ -1909,6 +1909,23 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   enter() {
+    (window as any).__gzl1Probe = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+      const rc = new THREE.Raycaster(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, dy, dz).normalize(), 0, 400);
+      const list: THREE.Object3D[] = [];
+      this.scene.traverse((o) => { if ((o as any).isMesh && (o as any).material && !(o as any).isSprite) list.push(o); });
+      const hits = rc.intersectObjects(list, false).slice(0, 8);
+      return hits.map((h) => {
+        const ob = h.object as THREE.Mesh;
+        ob.geometry.computeBoundingBox();
+        const bb = ob.geometry.boundingBox!.clone().applyMatrix4(ob.matrixWorld);
+        return ({
+        n: (h.object.name || '?').slice(0, 28),
+        mat: (Array.isArray((h.object as THREE.Mesh).material) ? ((h.object as THREE.Mesh).material as THREE.Material[])[0] : ((h.object as THREE.Mesh).material as THREE.Material))?.name || '?',
+        d: +h.distance.toFixed(1),
+        p: h.point.toArray().map((v) => +v.toFixed(1)),
+        box: [[+bb.min.x.toFixed(0), +bb.min.y.toFixed(1), +bb.min.z.toFixed(0)], [+bb.max.x.toFixed(0), +bb.max.y.toFixed(1), +bb.max.z.toFixed(0)]],
+        }); });
+    };
     for (const it of this.ctx.interactor.all()) this.activeInteractor.add(it);
     this.ctx.interactor = this.activeInteractor;
     this.ctx.player.heightAt = () => this.deckY;
