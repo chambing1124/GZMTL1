@@ -1735,6 +1735,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
             hall.expandByPoint(bb.min); hall.expandByPoint(bb.max);
           });
           (this as any).hallBox = { minX: hall.min.x, maxX: hall.max.x, minZ: hall.min.z, maxZ: hall.max.z };
+          // 站厅体量也是"建筑"：把与其相交的城市楼整栋隐藏，避免站厅与街区互相穿模
+          this.blockBoxes.push(hall.clone().expandByScalar(2));
+          this.hideCityInFrontage();
           // 站厅陈设：导视灯箱 / 闸机指示灯 / 地面安全线（纯自发光，不加光源）
           try {
             // 挂到站厅组上、用局部坐标：组本身已在 (origin.x+8, 0.45, origin.z)，
