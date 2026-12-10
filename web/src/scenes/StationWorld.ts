@@ -151,6 +151,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private metroAt: THREE.Vector3 | null = null;
   /** 站前自建骑楼占地：用来隐藏与之重叠的城市 OSM 建筑（整栋隐藏，避免楼身没了只剩屋脊） */
   private blockBoxes: THREE.Box3[] = [];
+  /** 站厅层标高（方案 A：站厅整体下沉到地面以下，顶板 -0.4） */
+  private readonly hallY = -5.0;
   /** 地铁口朝向：+1 表示口朝 +z（北侧），-1 朝 -z */
   private metroFacing = 1;
   private exitRef = '';
@@ -173,10 +175,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.zone = 'street'; this.ctx.store.setLocation({ scene: 'city', station: this.station }); this.setZone();
   }
   private returnToHall() {
-    const at = this.lastHallExit ?? this.exitAt ?? new THREE.Vector3(this.origin.x + 56, 0.45, this.origin.z);
+    const at = this.lastHallExit ?? this.exitAt ?? new THREE.Vector3(this.origin.x + 56, this.hallY, this.origin.z);
     this.lastHallExit = at;
     this.ctx.player.teleport(at.x, at.z, Math.PI / 2);
-    this.ctx.player.position.y = 0.45;
+    this.ctx.player.position.y = this.hallY;
     this.zone = 'station'; this.ctx.store.setLocation({ scene: 'platform', station: this.station }); this.setZone();
   }
   private readonly boards: { face: number; texture: THREE.CanvasTexture; panels: THREE.Mesh[] }[] = [];
@@ -701,7 +703,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     const tread = new THREE.MeshStandardMaterial({ name: 'escalator-tread', color: 0x858887, roughness: 0.64, metalness: 0.36 });
     const nosing = new THREE.MeshStandardMaterial({ name: 'escalator-edge', color: 0xe4b548, roughness: 0.68 });
-    const steps = 44, run = 11 / steps, rise = (0.45 - this.deckY) / steps;
+    const steps = 44, run = 11 / steps, rise = (this.hallY - this.deckY) / steps;
     for (let i = 0; i < steps; i++) {
       const x = o.x + (i + 0.5) * run;
       const y = this.deckY + (i + 1) * rise;
@@ -710,7 +712,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     this.box(0.4, 0.15, 4.45, o.x - 0.2, this.deckY - 0.075, o.z, tread, false);
     if (!this.handrailTex) { const c = document.createElement('canvas'); c.width = 64; c.height = 8; const g = c.getContext('2d')!; g.fillStyle = '#6e7370'; g.fillRect(0, 0, 64, 8); g.fillStyle = '#d7b25a'; g.fillRect(0, 0, 10, 8); const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(6, 1); this.handrailTex = tx; }
-    const topY = 0.45; const drop = topY - this.deckY; const midY = (topY + this.deckY) / 2;
+    const topY = this.hallY; const drop = topY - this.deckY; const midY = (topY + this.deckY) / 2;
     const stairLen = Math.hypot(11, drop); const stairAng = Math.atan2(drop, 11);
     for (const z of [-2.25, 2.25]) {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(stairLen, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x6e7370, roughness: 0.4, metalness: 0.6, map: this.handrailTex, emissive: 0x2a2210, emissiveIntensity: 0.3 }));
@@ -731,7 +733,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     for (const zz of [-2.3, 2.3]) for (let i = 0; i < 5; i++) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 0.08), new THREE.MeshStandardMaterial({ color: 0xffe3a8, emissive: 0xffc56e, emissiveIntensity: 1.1 }));
       m.name = 'handrail-marker';
-      const t0 = i / 5; m.position.set(o.x + 11 * t0, this.deckY + ((0.45) - this.deckY) * t0 + 0.9, o.z + zz); s.add(m); this.handrailMarkers.push(m);
+      const t0 = i / 5; m.position.set(o.x + 11 * t0, this.deckY + ((this.hallY) - this.deckY) * t0 + 0.9, o.z + zz); s.add(m); this.handrailMarkers.push(m);
     }
     // 扶梯井封板：地下抬头时挡住天空（不参与楼层剔除，否则站在地下会被隐藏）
     this.box(13, 0.22, 7.6, o.x + 5.5, 4.72, o.z, new THREE.MeshStandardMaterial({ color: 0x6f7679, roughness: 0.9 }), false).name = 'shaft-hood';
@@ -1719,7 +1721,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
         // 站厅与坡道对齐：原来站厅西边缘压在站台/坡道上方，heightAt 会判成站台高度，
         // 玩家在站厅地板上走两步就掉到地下。这里把整组右移到坡道顶端，并记录实际包围盒。
         {
-          group.position.set(this.origin.x + 8, 0.45, this.origin.z);
+          group.position.set(this.origin.x + 8, this.hallY, this.origin.z);
           group.updateMatrixWorld(true);
           group.traverse((o) => {
             const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return;
@@ -1980,7 +1982,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.prevWalk = player.opts.walkSpeed; this.prevRun = player.opts.runSpeed; this.prevEye = player.opts.eyeHeight;
     player.opts.walkSpeed = 3.0; player.opts.runSpeed = 6.0; (player as any).maxStep = Math.max((player as any).maxStep ?? 0.55, 0.75); player.heightAt = (px, pz, py) => {
       if (Math.abs(pz - this.origin.z) <= 2.2 && px >= this.origin.x && px <= this.origin.x + 11 && (px > this.origin.x + 6.8 || (py ?? 0) < -0.5))
-        return this.deckY + (0.45 - this.deckY) * (px - this.origin.x) / 11;
+        return this.deckY + (this.hallY - this.deckY) * (px - this.origin.x) / 11;
       // 终点站（同场景行驶）：楼梯段插值 + 站台平层（M2）
       {
         const jeD = (this as any).journeyExit as { x: number; dir: 1 | -1 } | undefined;
@@ -2095,14 +2097,14 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const je = (this as any).journeyExit as { x: number; dir: 1 | -1 } | undefined;
       if (je && Math.abs(pz - this.origin.z) < 2.2) {
         const t = ((px - (je.x - je.dir * 22)) * je.dir) / 22;
-        if (t >= 0 && t <= 1) return this.deckY + (0.45 - this.deckY) * t;
+        if (t >= 0 && t <= 1) return this.deckY + (this.hallY - this.deckY) * t;
       } else if (je && Math.abs(px - (je.x - je.dir * 6)) < 20) {
       }
       const jb = (this as any).journeyBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
       if (jb && px > jb.minX && px < jb.maxX && pz > jb.minZ && pz < jb.maxZ) return this.deckY;
       const dx = px - this.origin.x;
       const sb = (this as any).stationBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
-      const hallY = this.groundStation ? 0.15 : 0.45;
+      const hallY = this.groundStation ? 0.15 : this.hallY;
       const hall = (this as any).hallBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
       const py2 = typeof py === 'number' ? py : hallY;
       const onHallLevel = py2 > hallY - 0.35;
@@ -2148,7 +2150,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       });
       this.ctx.interactor.add({
         id: 'escalator-down', kind: 'generic',
-        position: new THREE.Vector3(this.origin.x + 13.0, 0.45, this.origin.z), radius: 4.2,
+        position: new THREE.Vector3(this.origin.x + 13.0, this.hallY, this.origin.z), radius: 4.2,
         enabled: () => !this.ride && player.position.y > -1 && Math.abs(player.position.z - this.origin.z) < 2.2, label: () => '乘扶梯下行 · 到站台', onActivate: () => this.startEscalator(true),
       });
     }
@@ -2160,7 +2162,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.escalatorDir = down ? -1 : 1;
     this.ride = {
       from: this.ctx.player.position.clone(),
-      to: new THREE.Vector3(this.origin.x + (down ? -1 : 13), down ? this.deckY : 0.45, this.origin.z),
+      to: new THREE.Vector3(this.origin.x + (down ? -1 : 13), down ? this.deckY : this.hallY, this.origin.z),
       t: 0, down,
     };
     this.ctx.ui.toast(down ? '扶梯下行中…' : '扶梯上行中…', 'info', 1600);
@@ -2401,7 +2403,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const stairM = new THREE.MeshStandardMaterial({ color: 0x8a8d8a, roughness: 0.78 });
       for (let i = 0; i < 44; i++) {
         const sx2 = exitX - dir * (22 - i * 0.5);
-        const sy = this.deckY + ((i + 1) / 44) * (0.45 - this.deckY);
+        const sy = this.deckY + ((i + 1) / 44) * (this.hallY - this.deckY);
         this.box(0.5, 0.21, 4.2, sx2, sy - 0.105, this.origin.z, stairM, false);
       }
       this.box(3.0, 3.6, 0.2, exitX - dir * 11, this.deckY + 1.8, this.origin.z - 2.6, shellM, false);
@@ -2481,7 +2483,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const pos = this.ctx.player.position;
       pos.lerpVectors(this.ride.from, this.ride.to, e);
       const progress = THREE.MathUtils.clamp((pos.x - this.origin.x) / 11, 0, 1);
-      pos.y = this.deckY + (0.45 - this.deckY) * progress;
+      pos.y = this.deckY + (this.hallY - this.deckY) * progress;
       this.ctx.player.syncView();
       if (k >= 1) {
         this.zone = 'station';
@@ -2563,7 +2565,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       m.position.x += dt * 2.2 * this.escalatorDir;
       if (m.position.x > this.origin.x + 11) m.position.x = this.origin.x;
       if (m.position.x < this.origin.x) m.position.x = this.origin.x + 11;
-      const tt = (m.position.x - this.origin.x) / 11; m.position.y = this.deckY + ((0.45) - this.deckY) * tt + 0.9;
+      const tt = (m.position.x - this.origin.x) / 11; m.position.y = this.deckY + ((this.hallY) - this.deckY) * tt + 0.9;
     }
     this.signalT = (this.signalT + dt) % 14;
     for (const sg of this.signals) { const ph = (this.signalT + sg.offset) % 14; sg.red.emissiveIntensity = ph >= 8.4 ? 1.4 : 0.08; sg.green.emissiveIntensity = ph < 7 ? 1.4 : 0.08; }

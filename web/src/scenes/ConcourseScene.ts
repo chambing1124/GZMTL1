@@ -107,11 +107,11 @@ export class ConcourseScene implements GameScene<'concourse'> {
       const sideWall = seg.az === seg.bz && (seg.az === HALL.z0 || seg.az === HALL.z1);
       const endWall = seg.ax === HALL.x1 && seg.bx === HALL.x1;
       if (!gate && !sideWall && !endWall) continue;
-      collision.addSegment(seg.ax + offset.x, seg.az + offset.z, seg.bx + offset.x, seg.bz + offset.z, 0, 3);
+      collision.addSegment(seg.ax + offset.x, seg.az + offset.z, seg.bx + offset.x, seg.bz + offset.z, offset.y, offset.y + 3);
     }
     this.passages.forEach((pass, i) => {
       const x = offset.x + GATE_X;
-      const barrier = collision.addSegment(x, offset.z + pass.z0, x, offset.z + pass.z1, 0, 3);
+      const barrier = collision.addSegment(x, offset.z + pass.z0, x, offset.z + pass.z1, offset.y, offset.y + 3);
       this.embeddedGates.push({ pass: i, barrier });
     });
     for (const it of this.items) {
