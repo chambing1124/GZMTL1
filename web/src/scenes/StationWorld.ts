@@ -2258,8 +2258,15 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const g = new THREE.Group();
       for (const ch of [...c.scene.children]) g.add(ch);
       try { dedupeMaterials(g); } catch { /* 合批失败不影响可见性 */ }
-      g.position.set(x1 - dir * 30, 0.45, this.origin.z);
+      // 先算出站厅自身尺寸，再把它的近端对齐到终点楼梯顶（exitX），避免压在站台 kit 上
+      const ex = (this as any).journeyExit as { x: number; dir: 1 | -1 } | undefined;
+      const exX = ex?.x ?? (x1 + dir * 68);
+      // 让站厅的"近端"正好贴到楼梯顶：先按原地测量世界包围盒，再整体平移
+      g.position.set(0, 0.45, this.origin.z);
       this.scene.add(g);
+      const b0 = new THREE.Box3().setFromObject(g);
+      const near = dir > 0 ? b0.min.x : b0.max.x;
+      g.position.x += (exX + dir * 0.6) - near;
       this.destHall = g;
       const bb = new THREE.Box3().setFromObject(g);
       this.destHallBox = { minX: bb.min.x, maxX: bb.max.x, minZ: bb.min.z, maxZ: bb.max.z };
