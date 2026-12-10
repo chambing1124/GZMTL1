@@ -1935,14 +1935,14 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     player.collision = this.collision; player.bounds = null; player.opts.eyeHeight = 1.6;
     this.prevWalk = player.opts.walkSpeed; this.prevRun = player.opts.runSpeed; this.prevEye = player.opts.eyeHeight;
-    player.opts.walkSpeed = 3.0; player.opts.runSpeed = 6.0; player.heightAt = (px, pz, py) => {
+    player.opts.walkSpeed = 3.0; player.opts.runSpeed = 6.0; (player as any).maxStep = Math.max((player as any).maxStep ?? 0.55, 0.75); player.heightAt = (px, pz, py) => {
       if (Math.abs(pz - this.origin.z) <= 2.2 && px >= this.origin.x && px <= this.origin.x + 11 && (px > this.origin.x + 6.8 || (py ?? 0) < -0.5))
         return this.deckY + (0.45 - this.deckY) * (px - this.origin.x) / 11;
       // 终点站（同场景行驶）：楼梯段插值 + 站台平层（M2）
       {
         const jeD = (this as any).journeyExit as { x: number; dir: 1 | -1 } | undefined;
         if (jeD && Math.abs(pz - this.origin.z) < 2.4) {
-          const td = ((px - (jeD.x - jeD.dir * 11)) * jeD.dir) / 11;
+          const td = ((px - (jeD.x - jeD.dir * 22)) * jeD.dir) / 22;
           if (td >= 0 && td <= 1) return this.deckY + (0.45 - this.deckY) * td;
         }
         const jbD = (this as any).journeyBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
@@ -2045,7 +2045,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       //   4) 其余 → 地面 0.18
       const je = (this as any).journeyExit as { x: number; dir: 1 | -1 } | undefined;
       if (je && Math.abs(pz - this.origin.z) < 2.2) {
-        const t = ((px - (je.x - je.dir * 11)) * je.dir) / 11;
+        const t = ((px - (je.x - je.dir * 22)) * je.dir) / 22;
         if (t >= 0 && t <= 1) return this.deckY + (0.45 - this.deckY) * t;
       } else if (je && Math.abs(px - (je.x - je.dir * 6)) < 20) {
       }
@@ -2272,14 +2272,16 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const exitX = cx + dir * 68;
       (this as any).journeyExit = { x: exitX, dir };
       const stairM = new THREE.MeshStandardMaterial({ color: 0x8a8d8a, roughness: 0.78 });
-      for (let i = 0; i < 22; i++) {
-        const sx2 = exitX - dir * (11 - i * 0.5);
-        const sy = this.deckY + (i + 1) * 0.41;
-        this.box(0.5, 0.41, 4.2, sx2, sy - 0.205, this.origin.z, stairM, false);
+      for (let i = 0; i < 44; i++) {
+        const sx2 = exitX - dir * (22 - i * 0.5);
+        const sy = this.deckY + ((i + 1) / 44) * (0.45 - this.deckY);
+        this.box(0.5, 0.21, 4.2, sx2, sy - 0.105, this.origin.z, stairM, false);
       }
       this.box(3.0, 3.6, 0.2, exitX - dir * 11, this.deckY + 1.8, this.origin.z - 2.6, shellM, false);
       this.box(3.0, 3.6, 0.2, exitX - dir * 11, this.deckY + 1.8, this.origin.z + 2.6, shellM, false);
       this.box(3.0, 0.3, 5.4, exitX - dir * 11, this.deckY + 3.7, this.origin.z, shellM, false);
+      // 楼梯通道清障：站台端头到站厅之间的碰撞段全部裁掉，否则走不上去
+      this.collision.cutRect(exitX - dir * 14, this.origin.z - 4, exitX + dir * 3, this.origin.z + 4);
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.6),
         new THREE.MeshBasicMaterial({ map: textBoard([{ text: '↑ 站厅 · Concourse', size: 46, color: '#f0e6cf', weight: 700 }], 1024, 192) }));
       sign.position.set(exitX - dir * 11.2, this.deckY + 3.2, this.origin.z);
