@@ -158,6 +158,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private journeyDestName = '';
   /** 车厢内 PIS 屏（发车/到站时改字） */
   private pisScreens: Array<(title: string, sub: string) => void> = [];
+  /** 车窗景滚动贴图（M3） */
+  private journeyScroll: THREE.Texture | null = null;
   /** 地铁口朝向：+1 表示口朝 +z（北侧），-1 朝 -z */
   private metroFacing = 1;
   private exitRef = '';
@@ -2441,11 +2443,39 @@ export default class StationWorld implements GameScene<'stationworld'> {
     for (const d of this.pisScreens) d('下一站 · ' + this.journeyDestName, 'Next station · ' + this.journeyDestName);
     const half = Math.abs(x1 - x0) / 2 + 30;
     const mid = (x0 + x1) / 2;
-    const shell = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 3.2, half * 2, 18, 1, true).rotateZ(Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: 0x36383b, roughness: 1, side: THREE.BackSide }));
-    shell.position.set(mid, this.deckY + 1.1, svc.z);
-    this.scene.add(shell);
+    // 隧道：顶棚 + 地板 + 两侧"窗下墙/窗上墙"，中间留 1.2m 窗带（M3 车窗景）
+    const tunnelM = new THREE.MeshStandardMaterial({ color: 0x36383b, roughness: 1 });
+    this.box(half * 2, 0.3, 6.6, mid, this.deckY + 3.05, svc.z, tunnelM, false);
+    this.box(half * 2, 0.3, 6.6, mid, this.deckY - 0.95, svc.z, tunnelM, false);
+    for (const zz of [-3.25, 3.25]) {
+      this.box(half * 2, 1.15, 0.25, mid, this.deckY + 0.55, svc.z + zz, tunnelM, false);
+      this.box(half * 2, 0.75, 0.25, mid, this.deckY + 2.65, svc.z + zz, tunnelM, false);
+    }
+    // 窗外滚动的城市景片
+    {
+      const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256;
+      const g2 = cv.getContext('2d')!;
+      const sky = g2.createLinearGradient(0, 0, 0, 256);
+      sky.addColorStop(0, '#bcd4e6'); sky.addColorStop(0.55, '#e6e2d8'); sky.addColorStop(1, '#c9c4b8');
+      g2.fillStyle = sky; g2.fillRect(0, 0, 1024, 256);
+      for (let i = 0; i < 42; i++) {
+        const bw = 40 + Math.random() * 90, bh = 60 + Math.random() * 140, bx = (i * 97) % 1024, by = 256 - bh;
+        g2.fillStyle = ['#8f9aa6', '#a9a294', '#b8b2a4', '#8a8f96'][i % 4];
+        g2.fillRect(bx, by, bw, bh);
+        g2.fillStyle = 'rgba(255,238,200,0.55)';
+        for (let wy = by + 10; wy < 250; wy += 16) for (let wx = bx + 6; wx < bx + bw - 8; wx += 14) if (Math.random() > 0.35) g2.fillRect(wx, wy, 6, 8);
+      }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(6, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      for (const zz of [-5.2, 5.2]) {
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 3.6), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+        plane.position.set(mid, this.deckY + 1.5, svc.z + zz);
+        plane.rotation.y = zz > 0 ? Math.PI : 0;
+        this.scene.add(plane);
+      }
+      this.journeyScroll = tex;
+    }
     const rail = new THREE.MeshStandardMaterial({ color: 0x535457, roughness: 0.76 });
     for (const gauge of [-0.72, 0.72]) this.box(half * 2, 0.15, 0.07, mid, this.deckY - 1.08, svc.z + gauge, rail, false);
     // 终点站台：复制本站 kit 放到 x1
@@ -2505,6 +2535,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
         const move = Math.min(step, remain);
         const beforeX = j.car.position.x;
         j.car.position.x += j.dir * move;
+        if (this.journeyScroll) this.journeyScroll.offset.x -= j.dir * move * 0.0022;
         const afterX = j.car.position.x;
         this.ctx.player.position.y = this.deckY;
         this.ctx.player.syncView();
