@@ -1130,6 +1130,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
         const thp = (this as any).tianhe as { x: number; z: number } | undefined;
         if (this.station === 'TYXL' && thp) { kx = ex + 46; kz = ez - front - 3.2; }
       }
+      // 六站统一：地铁口必须靠近站厅出口（XMK 99m / LSLY 137m 会让出站落在空路段）
+      { const exx = this.exitAt?.x ?? (this.origin.x + 70); kx = Math.min(Math.max(kx, exx - 32), exx + 32); }
       this.metroAt = new THREE.Vector3(kx, 0.18, kz); this.metroFacing = f;
       const kiosk = buildMetroEntrance(this.shortName, this.stationName.en);
       kiosk.position.set(kx, 0.18, kz);
