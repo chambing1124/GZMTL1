@@ -1827,6 +1827,15 @@ export default class StationWorld implements GameScene<'stationworld'> {
             hall.expandByPoint(bb.min); hall.expandByPoint(bb.max);
           });
           (this as any).hallBox = { minX: hall.min.x, maxX: hall.max.x, minZ: hall.min.z, maxZ: hall.max.z };
+          // 站厅地面补边：ConcourseScene 的地板比站厅包围盒小（东侧差 1.5m），
+          // 下沉后缝隙里是黑色虚空，看起来就是"贴墙的黑边"。沿东/南北三条边补地板条。
+          {
+            const fm = new THREE.MeshStandardMaterial({ color: 0xb9b3a6, roughness: 0.95 });
+            const y = this.hallY - 0.06, x0 = hall.min.x, x1 = hall.max.x, z0 = hall.min.z, z1 = hall.max.z;
+            this.box(x1 - 148.5, 0.14, z1 - z0, (148.5 + x1) / 2, y, (z0 + z1) / 2, fm, false);   // 东边
+            this.box(x1 - x0, 0.14, 1.6, (x0 + x1) / 2, y, z0 + 0.8, fm, false);                     // 北边
+            this.box(x1 - x0, 0.14, 1.6, (x0 + x1) / 2, y, z1 - 0.8, fm, false);                     // 南边
+          }
           // 站厅体量也是"建筑"：把与其相交的城市楼整栋隐藏，避免站厅与街区互相穿模
           this.blockBoxes.push(hall.clone().expandByScalar(2));
           this.hideCityInFrontage();
