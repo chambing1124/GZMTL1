@@ -141,6 +141,8 @@ export class CollisionWorld {
   }
 
   addSegment(ax: number, az: number, bx: number, bz: number, y0?: number, y1?: number): Seg {
+    const tr = (globalThis as any).__colTrace;
+    if (tr) tr({ ax, az, bx, bz, y0, y1, stack: new Error().stack });
     // 退化成点的墙段没有碰撞意义，却会被当作 80m 高的"空气墙"拦人（CJC 曾出现 30 多段）
     if (Math.hypot(bx - ax, bz - az) < 0.05) return { ax, az, bx, bz, y0, y1 } as Seg;
     const s: Seg = y0 === undefined && y1 === undefined ? { ax, az, bx, bz } : { ax, az, bx, bz, y0, y1 };
