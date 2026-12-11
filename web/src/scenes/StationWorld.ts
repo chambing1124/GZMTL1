@@ -2113,7 +2113,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
         const st = (this as any).hallStair as { x0: number; x1: number; z: number; y0: number; y1: number } | undefined;
         if (st && Math.abs(pz - st.z) < 3.4 && px >= st.x0 - 0.4 && px <= st.x1 + 0.4) {
           const t = Math.min(1, Math.max(0, (px - st.x0) / (st.x1 - st.x0)));
-          return st.y0 + (st.y1 - st.y0) * t;
+          const stairH = st.y0 + (st.y1 - st.y0) * t;
+          // 站在街面（比梯面高 1.2m 以上）时不吃阶梯高度，否则会掉进梯井
+          if (typeof py === 'number' && py > stairH + 1.2) { /* fallthrough */ } else return stairH;
         }
       }
       if (Math.abs(pz - this.origin.z) <= 2.2 && px >= this.origin.x && px <= this.origin.x + 11 && (px > this.origin.x + 6.8 || (py ?? 0) < -0.5))
