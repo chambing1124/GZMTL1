@@ -187,6 +187,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       p.teleport(this.origin.x + 74, this.origin.z, -Math.PI / 2);
     }
     p.position.y = 0.18;
+    console.warn('[exit] station=', this.station, 'pos=', p.position.x.toFixed(0), p.position.z.toFixed(0));
     this.zone = 'street'; this.ctx.store.setLocation({ scene: 'city', station: this.station }); this.setZone();
   }
   private returnToHall() {
@@ -194,6 +195,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.lastHallExit = at;
     this.ctx.player.teleport(at.x, at.z, Math.PI / 2);
     this.ctx.player.position.y = this.hallY;
+    console.warn('[enter] station=', this.station);
     this.zone = 'station'; this.ctx.store.setLocation({ scene: 'platform', station: this.station }); this.setZone();
   }
   private readonly boards: { face: number; texture: THREE.CanvasTexture; panels: THREE.Mesh[] }[] = [];
@@ -2042,6 +2044,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   enter() {
+    (window as any).__gzl1Station = this.station;
     (window as any).__gzl1Probe = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
       const rc = new THREE.Raycaster(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, dy, dz).normalize(), 0, 400);
       const list: THREE.Object3D[] = [];
