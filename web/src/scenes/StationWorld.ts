@@ -377,7 +377,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     try { const n = this.dropOrphanRoofs(); console.warn('[station] 清理漂浮屋顶:', n); } catch (e) { console.warn('[station] 漂屋检测失败', e); }
     // 全场合批：所有分站建造分支都走完后再合并（减少 draw call）
     try {
-      const keepRe = /(train|car|board|door|psd|handrail-marker|metro-portal|human|npc|guide|arrow|marker|spark|water|sky|glass|yanglou|villa)/i;
+      const keepRe = /(train|car|board|door|psd|handrail-marker|metro-portal|shaft-hood|human|npc|guide|arrow|marker|spark|water|sky|glass|yanglou|villa)/i;
       const kitNodes = new Set<THREE.Object3D>();
       this.kitRoot?.traverse(node => { kitNodes.add(node); });
       const movingDoors = new Set(this.screenDoors.map(door => door.obj));
@@ -783,6 +783,11 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     // 扶梯井封板：地下抬头时挡住天空（不参与楼层剔除，否则站在地下会被隐藏）
     this.box(13, 0.22, 7.6, o.x + 5.5, 4.72, o.z, new THREE.MeshStandardMaterial({ color: 0x6f7679, roughness: 0.9 }), false).name = 'shaft-hood';
+    // 站厅下沉后：井口还要在"街面标高附近"补一层盖板，否则从扶梯抬头直接看到天空
+    this.box(52, 0.2, 12, o.x + 24, 0.16, o.z, new THREE.MeshStandardMaterial({ color: 0x5f6669, roughness: 0.95 }), false).name = 'shaft-hood';
+    // 扶梯两侧墙碰撞：上升过程中不再穿墙（此前只有视觉墙或根本没有）
+    this.collision.addSegment(o.x - 1.2, o.z - 2.95, o.x + 12.2, o.z - 2.95, this.deckY, this.hallY + 3);
+    this.collision.addSegment(o.x - 1.2, o.z + 2.95, o.x + 12.2, o.z + 2.95, this.deckY, this.hallY + 3);
     for (const zx of [-2.2, 0.4, 3.0]) this.box(9.5, 0.05, 0.16, o.x + 5.5, 4.60, o.z + zx, new THREE.MeshBasicMaterial({ color: 0xffe8bf }), false).name = 'shaft-hood';
     // street-side portal
     for (const x of [o.x + 10.6]) for (const z of [-2.6, 2.6]) this.box(0.35, 4.2, 0.35, x, 2.1, o.z + z, new THREE.MeshStandardMaterial({ color: 0xd2c8b6, roughness: 0.8 }));
@@ -2694,7 +2699,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const atShaft = this.ride !== null || (Math.abs(this.ctx.player.position.z - this.origin.z) < 2.6 &&
         Math.abs(this.ctx.player.position.x - this.origin.x - 9) < 6);
       // Both regions remain visible while traversing the stairs/ramp.
-      for (const o of this.cullSplit.above) o.visible = feetY > this.deckY + 2.0;
+      for (const o of this.cullSplit.above) o.visible = feetY > this.deckY + 2.0 || atShaft;   // 扶梯井里保留地面层，避免抬头见天空
       for (const o of this.cullSplit.below) o.visible = atShaft || feetY < -1;
     }
     // 扶梯载人推进（并入主循环，避免独立 rAF 泄漏）
