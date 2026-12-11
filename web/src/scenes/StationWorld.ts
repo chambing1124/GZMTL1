@@ -1,3 +1,5 @@
+import { createWetPlatform } from '../world/wetPlatform';
+import { finishMetroInterior } from '../world/metroInterior';
 import { buildPlatformShell } from '../world/platformShell';
 import * as THREE from 'three';
 import { swallow } from '../core/log';
@@ -55,6 +57,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private stationLights: Array<{ l: THREE.Light; i: number }> = [];
   /** 到站后先保持车内观感，下车再恢复站台 look */
   private trainLook = false;
+  private wetPlatform: ReturnType<typeof createWetPlatform> | null = null;
+  private stationKey: THREE.DirectionalLight | null = null;
+  private exposure = 1;
+  private readonly exteriorFog = new THREE.Color();
+  private readonly undergroundFog = new THREE.Color(0x5e6164);
+  private exteriorBlend = 0;
   private streetSky!: Sky;
   private stationParams!: SceneParams['stationworld'];
   private stationName = { zh: '陈家祠站', en: 'Chen Clan Academy' };
@@ -229,7 +237,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
     await this.city.load({ station: this.station, exitRef: ex.ref, spawn: ex.spawn }, (f) => progress(f * 0.75));
     // flatten the OSM city into this one Scene (no nested city scene at runtime)
     this.scene.background = this.city.scene.background;
-    this.scene.fog = new THREE.FogExp2(this.streetSky.opts.horizon, 0.0041);
+    this.exteriorFog.set(this.streetSky.opts.horizon);
+    this.scene.fog = new THREE.FogExp2(this.exteriorFog, 0.0038);
     this.scene.environment = this.city.scene.environment;
     this.scene.environmentIntensity = this.streetSky.opts.envIntensity;
     this.origin.copy(this.city.spawnWorld);
@@ -268,7 +277,10 @@ export default class StationWorld implements GameScene<'stationworld'> {
       // 看到地面城市"漂浮"在头顶，站台也失去顶棚
       const kitFile = 'SM_platform_underground.glb';
       const kit = await this.ctx.assets.gltf('/assets/export/kit/' + kitFile);
-      this.kitRoot = kit.scene.clone(true); buildPlatformShell(this.kitRoot); this.kitRoot.updateMatrixWorld(true);
+      this.kitRoot = kit.scene.clone(true);
+      buildPlatformShell(this.kitRoot);
+      await finishMetroInterior(this.kitRoot, this.ctx.engine.renderer, this.ctx.assets, 'platform');
+      this.kitRoot.updateMatrixWorld(true);
       this.kitRoot.traverse(o => {
         // The stock kit seals its east end. StationWorld continues through that wall.
         if (/^SM_PIS_Screen|^(SM_EndWall_East|COL_EndWall_E)$/.test(o.name)) {
@@ -309,6 +321,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
       }
     }
     await this.buildExitStreet(this.origin.x + 70, this.origin.z);
+    // 车行道全站清障：任何墙段都不该横在车道上（"马路上有空气墙"的直接来源）
+    this.collision.cutRect(this.origin.x - 420, this.origin.z - 6.2, this.origin.x + 420, this.origin.z + 6.2);
     await yieldFrame();   // 街区建完后让出一帧
     this.lightStreet(this.origin.x + 70, this.origin.z);
     // solid street walls framing the exit, like the reference city
@@ -362,8 +376,19 @@ export default class StationWorld implements GameScene<'stationworld'> {
     // 全场合批：所有分站建造分支都走完后再合并（减少 draw call）
     try {
       const keepRe = /(train|car|board|door|psd|handrail-marker|metro-portal|human|npc|guide|arrow|marker|spark|water|sky|glass|yanglou|villa)/i;
+      const kitNodes = new Set<THREE.Object3D>();
+      this.kitRoot?.traverse(node => { kitNodes.add(node); });
+      const movingDoors = new Set(this.screenDoors.map(door => door.obj));
       const keep = (o: THREE.Object3D) => {
-        if (keepRe.test(o.name || '')) return true;
+        if (kitNodes.has(o)) {
+          // Batch the repeating fixed frames. Keep animated leaves and sort
+          // the transparent glazing independently from the opaque batches.
+          if (movingDoors.has(o)) return true;
+          if (o instanceof THREE.Mesh) {
+            const materials = Array.isArray(o.material) ? o.material : [o.material];
+            if (materials.some(mat => mat.transparent)) return true;
+          }
+        } else if (keepRe.test(o.name || '')) return true;
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh) return false;
         if ((mesh as any).isSkinnedMesh) return true;
@@ -409,6 +434,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     // Finish the hall before App budgets lights and prewarms shaders. Appending its lights
     // after the first rendered frame changed shader light counts while walking.
     await this.buildDeferred({ ref: ex.ref });
+    this.wetPlatform = createWetPlatform(this.ctx.engine, this.scene, this.origin.x - 36, this.deckY, this.origin.z + 0.4);
     const streets = new CollisionWorld(8);
     for (const seg of this.collision.segments()) {
       if ((seg.y1 ?? Infinity) < 0 || (seg.y0 ?? -Infinity) > 2) continue;
@@ -703,7 +729,17 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.services.push(svc);
     }
     // a few fill lights under the platform ceiling
-    for (const x of [-118, -86, -54]) { const l = new THREE.PointLight(0xffe8c8, 2.8, 26, 1.7); l.position.set(o.x + x, -2.5, o.z); s.add(l); this.stationLights.push({ l, i: l.intensity }); }
+    const stationKey = new THREE.DirectionalLight(0xd8e8fa, 0.64);
+    stationKey.position.set(o.x - 43, this.deckY + 8, o.z - 2.6);
+    stationKey.target.position.set(o.x - 39, this.deckY, o.z + 2.8);
+    this.stationKey = stationKey;
+    s.add(stationKey, stationKey.target);
+    for (const [x, z, color] of [[-116, -1.8, 0xd7ecff], [-77, 2.2, 0xfce7cb], [-38, -1.9, 0xe2ecfd]]) {
+      const lamp = new THREE.PointLight(color, 13, 18, 2);
+      lamp.position.set(o.x + x, this.deckY + 3.03, o.z + z);
+      s.add(lamp);
+      this.stationLights.push({ l: lamp, i: lamp.intensity });
+    }
     // stair shaft from platform level up to the street at the east end
     const wall = new THREE.MeshStandardMaterial({ color: 0x88959c, roughness: 0.85 });
     for (const side of [-1, 1]) {
@@ -760,12 +796,49 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.collision.addSegment(o.x - 145, o.z + 10.2, o.x - 8, o.z + 10.2, this.deckY - 1.5, this.deckY + 5);
     this.collision.addSegment(o.x + 8, o.z + 10.2, o.x + 26, o.z + 10.2, this.deckY - 1.5, this.deckY + 5);
     this.collision.addSegment(o.x - 145, o.z - 5.9, o.x - 145, o.z + 5.9, this.deckY - 1.5, this.deckY + 5);
-    // a couple of people on the platform
-    for (let i = 0; i < 6; i++) {
-      const q = new Character(outfitFor(i % 2 ? 'passenger' : 'tourist', 90 + i), 7);
-      q.position.set(o.x - 15 - i * 6, this.deckY, o.z + (i % 2 ? 3 : -3));
-      this.collision.addDisc(q.position.x, q.position.z, 0.42);   // 站台上的人别被穿过去
-      q.traverse((obj) => { const m = obj as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); s.add(q); this.people.push(q);
+    this.replacePlatformPeople(kit);
+  }
+
+  private replacePlatformPeople(kit: THREE.Object3D) {
+    // Replace static mannequins embedded in the GLB with the same skinned
+    // model used on the train. Each source material shares its instance
+    // transforms, so collect each placement once before hiding the meshes.
+    const poses = new Map<string, { position: THREE.Vector3; yaw: number }>();
+    const instance = new THREE.Matrix4(), world = new THREE.Matrix4();
+    const rotation = new THREE.Quaternion(), scale = new THREE.Vector3();
+    const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+    kit.updateMatrixWorld(true);
+    kit.traverse(mesh => {
+      if (!(mesh instanceof THREE.Mesh) || Array.isArray(mesh.material) ||
+          !mesh.material.name.startsWith('M_Human_')) return;
+      mesh.visible = false;
+      const instanced = mesh instanceof THREE.InstancedMesh;
+      for (let i = 0; i < (instanced ? mesh.count : 1); i++) {
+        if (instanced) {
+          mesh.getMatrixAt(i, instance);
+          world.multiplyMatrices(mesh.matrixWorld, instance);
+        } else world.copy(mesh.matrixWorld);
+        const position = new THREE.Vector3();
+        world.decompose(position, rotation, scale);
+        if (Math.abs(position.y - this.deckY) > 0.35) continue;
+        const key = position.x.toFixed(2) + '/' + position.z.toFixed(2);
+        poses.set(key, { position, yaw: euler.setFromQuaternion(rotation).y });
+      }
+    });
+
+    const candidates = [...poses.values()].sort((a, b) => a.position.x - b.position.x);
+    const count = Math.min(9, candidates.length);
+    for (let i = 0; i < count; i++) {
+      const { position, yaw } = candidates[Math.floor((i + 0.5) * candidates.length / count)];
+      const actor = new Character(outfitFor('passenger', 93 + i * 13), 93 + i * 13);
+      actor.name = 'platform-passenger';
+      actor.position.copy(position);
+      actor.rotation.y = yaw;
+      actor.activity = i % 3 === 0 ? 'phone' : 'wait';
+      actor.ensurePosed();
+      this.collision.addDisc(position.x, position.z, 0.26, this.deckY, this.deckY + 1.75);
+      this.scene.add(actor);
+      this.people.push(actor);
     }
   }
 
@@ -1650,12 +1723,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
       if (!m.isMesh || descendants.has(m) || keep.test(m.name)) return;
       if ((m as THREE.InstancedMesh).isInstancedMesh) {
         const im = m as THREE.InstancedMesh;
+        im.updateWorldMatrix(true, false);
         const mat4 = new THREE.Matrix4();
         let touched = false;
         for (let i = 0; i < im.count; i++) {
           im.getMatrixAt(i, mat4);
-          wp.setFromMatrixPosition(mat4);
-          if (inPark(wp.x, wp.z)) { mat4.scale(new THREE.Vector3(0, 0, 0)); im.setMatrixAt(i, mat4); touched = true; }
+          wp.setFromMatrixPosition(mat4).applyMatrix4(im.matrixWorld);
+          if (wp.y >= 0 && inPark(wp.x, wp.z)) { mat4.scale(new THREE.Vector3(0, 0, 0)); im.setMatrixAt(i, mat4); touched = true; }
         }
         if (touched) im.instanceMatrix.needsUpdate = true;
         return;
@@ -1663,6 +1737,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       m.getWorldPosition(wp);
       if (!inPark(wp.x, wp.z)) return;
       const b = new THREE.Box3().setFromObject(m);
+      if (b.min.y < -0.25) return;
       b.getSize(sz);
       // 只放过"又薄又大的地坪"，其余（含幕墙碎片、栏杆、招牌）一律清掉
       if (sz.y < 0.6 && (sz.x > 60 || sz.z > 60)) return;
@@ -1924,14 +1999,45 @@ export default class StationWorld implements GameScene<'stationworld'> {
     });
   }
 
+  // A single camera-height blend approximates denser air at street level.
+  // During the walk out of the station, the haze and exposure adapt together.
+  private updateAtmosphere(dt: number) {
+    const outside = this.zone === 'street';
+    const target = outside ? LIGHT.exposure : this.trainLook ? 0.91 : 0.89;
+    const exposure = THREE.MathUtils.damp(this.exposure, target, 3, dt);
+    if (Math.abs(target - this.exposure) > 0.001) {
+      this.exposure = exposure;
+      this.ctx.engine.setExposure(exposure);
+    }
+
+    this.exteriorBlend = THREE.MathUtils.damp(this.exteriorBlend, outside ? 1 : 0, 2.6, dt);
+    this.streetSky.hemi.intensity = this.streetSky.opts.hemiIntensity * this.exteriorBlend;
+    this.streetSky.sun.intensity = this.streetSky.opts.sunIntensity * this.exteriorBlend;
+    this.scene.environmentIntensity = this.streetSky.opts.envIntensity * this.exteriorBlend;
+    if (this.stationKey) this.stationKey.intensity = (this.trainLook ? 0.24 : 0.64) * (1 - this.exteriorBlend);
+    const player = this.ctx.player.position;
+    if (this.wetPlatform) {
+      this.wetPlatform.visible = this.ctx.engine.quality !== 'low' && !this.trainLook &&
+        player.y < this.deckY + 0.7 && Math.abs(player.x - this.wetPlatform.position.x) < 15 &&
+        Math.abs(player.z - this.wetPlatform.position.z) < 7;
+    }
+    if (this.scene.fog instanceof THREE.FogExp2) {
+      const eyeHeight = this.ctx.engine.camera.position.y;
+      const streetHaze = 0.0028 + 0.00115 * Math.exp(-Math.max(0, eyeHeight) / 28);
+      this.scene.fog.density = THREE.MathUtils.lerp(0.001, streetHaze, this.exteriorBlend);
+      this.scene.fog.color.copy(this.undergroundFog).lerp(this.streetSky.sun.color, 0.04 * this.exteriorBlend);
+      this.scene.fog.color.lerp(this.exteriorFog, this.exteriorBlend);
+    }
+  }
+
   private applyStationLook() {
     const { engine } = this.ctx;
     engine.setCityPost(true);
     engine.setGrade({
-      saturation: 1.02, contrast: 1.06, vignette: 0.1, tint: [1, 1, 1],
-      shadowTint: [0.93, 0.99, 1.05], highlightTint: [1.04, 1.01, 0.96],
+      saturation: 0.98, contrast: 1.10, vignette: 0.115, grain: 0.017,
+      tint: [1, 1, 1], shadowTint: [0.94, 0.98, 1.04], highlightTint: [1.035, 1.015, 0.98],
     });
-    engine.setLook({ toneMapping: THREE.ACESFilmicToneMapping, exposure: LIGHT.exposure,
+    engine.setLook({ toneMapping: THREE.ACESFilmicToneMapping, exposure: this.exposure,
       bloom: { strength: 0.065, radius: 0.35, threshold: 1.45 } });
   }
 
@@ -2169,7 +2275,11 @@ export default class StationWorld implements GameScene<'stationworld'> {
     ui.showHud(true, 'walk'); ui.root.classList.add('commuting'); this.setZone();
     this.ctx.store.setLocation({ scene: this.zone === 'street' ? 'city' : 'platform', station: this.station });
     ui.toast(this.stationName.zh + ' · 站台 → 站厅 → 出站', 'info', 5000);
+    this.exteriorBlend = this.zone === 'street' ? 1 : 0;
+    this.exposure = this.zone === 'street' ? LIGHT.exposure : this.trainLook ? 0.91 : 0.89;
     if (!this.trainLook) this.applyStationLook();
+    else engine.setExposure(this.exposure);
+    this.updateAtmosphere(0);
     // 扶梯：上行 / 下行两个独立交互点（不再用"切换方向"，避免只看到上行）
     {
       this.ctx.interactor.add({
@@ -2180,7 +2290,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.ctx.interactor.add({
         id: 'escalator-down', kind: 'generic',
         position: new THREE.Vector3(this.origin.x + 13.0, this.hallY, this.origin.z), radius: 4.2,
-        enabled: () => !this.ride && player.position.y > -1 && Math.abs(player.position.z - this.origin.z) < 2.2, label: () => '乘扶梯下行 · 到站台', onActivate: () => this.startEscalator(true),
+        enabled: () => !this.ride && Math.abs(player.position.y - this.hallY) < 0.45 && Math.abs(player.position.z - this.origin.z) < 2.2, label: () => '乘扶梯下行 · 到站台', onActivate: () => this.startEscalator(true),
       });
     }
     this.state = 'ready';
@@ -2395,6 +2505,16 @@ export default class StationWorld implements GameScene<'stationworld'> {
       if (Math.max(size.x, size.z) > 90) continue;
       if (!boxes.some(b => b.intersectsBox(g.box))) continue;
       for (const m of g.meshes) m.visible = false;
+      // 隐藏城市楼时同步清掉它的碰撞：否则楼没了墙还在，形成"街边/马路上到处是空气墙"
+      this.collision.cutRect(g.box.min.x - 1, g.box.min.z - 1, g.box.max.x + 1, g.box.max.z + 1);
+      // 城市楼碰撞是 CityScene 用 addBox 单独加的（y -1.5..80），和 mesh 无关：
+      // 只隐藏 mesh 不清它，就会在"楼已经不显示的位置"留下一堵看不见的高墙（空气墙根因）
+      for (const s of this.collision.segments()) {
+        const y0 = s.y0 ?? -100, y1 = s.y1 ?? 100;
+        if (y1 - y0 < 20) continue;                       // 只处理建筑级高墙
+        const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2;
+        if (mx > g.box.min.x - 1.5 && mx < g.box.max.x + 1.5 && mz > g.box.min.z - 1.5 && mz < g.box.max.z + 1.5) s.enabled = false;
+      }
       hidden += g.meshes.length; ghost++;
     }
     console.warn('[station] 站前城市建筑整栋隐藏:', hidden, 'mesh /', ghost, '组; 候选', groups.size, 'blockBoxes', boxes.length, boxes.map(b => [Math.round(b.min.x), Math.round(b.min.z), Math.round(b.max.x), Math.round(b.max.z)].join(',')).join(' | '));
@@ -2622,6 +2742,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       for (const e of this.stationLights) e.l.intensity = e.i;
       this.applyStationLook();
     }
+    this.updateAtmosphere(dt);
     const sec = Math.floor(time);
     const showBoards = this.groundStation ? this.zone === 'station' : this.ctx.player.position.y < -1;
     for (const board of this.boards) for (const panel of board.panels) panel.visible = showBoards;
@@ -2655,7 +2776,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     const pp = this.ctx.player.position;
     if (!this.ride && Math.abs(pp.z - this.origin.z) < 2.2) {
       if (oldX <= this.origin.x && pp.x > this.origin.x && pp.y < -5) this.startEscalator(false);
-      if (oldX >= this.origin.x + 11 && pp.x < this.origin.x + 11 && pp.y > -1) this.startEscalator(true);
+      if (oldX >= this.origin.x + 11 && pp.x < this.origin.x + 11 && Math.abs(pp.y - this.hallY) < 0.45) this.startEscalator(true);
     }
     if (this.handrailTex) this.handrailTex.offset.x += dt * 0.55 * this.escalatorDir;
     for (const m of this.handrailMarkers) {
@@ -2763,6 +2884,6 @@ export default class StationWorld implements GameScene<'stationworld'> {
   }
 
   leave() { this.ctx.ui.root.classList.remove('commuting'); this.ctx.player.ceilingAt = null; this.ctx.player.heightAt = () => 0; this.ctx.engine.setCityPost(false); this.guide?.dispose(); this.guide = null; this.ctx.player.opts.walkSpeed = this.prevWalk; this.ctx.player.opts.runSpeed = this.prevRun; this.ctx.player.opts.eyeHeight = this.prevEye; }
-  dispose() { for (const service of this.services) service.dispose(); this.streetSky?.dispose(); disposeObject(this.scene); }
+  dispose() { for (const service of this.services) service.dispose(); this.wetPlatform?.dispose(); this.wetPlatform?.removeFromParent(); this.wetPlatform?.geometry.dispose(); this.streetSky?.dispose(); disposeObject(this.scene); }
 }
 

@@ -102,6 +102,14 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
         const small = Math.max(size.x, size.z) < 90;
         if (hide.containsPoint(c) || (footprintHit && small && g.box.max.y > -1)) {
           for (const m of g.meshes) m.visible = false;
+          // 城市楼的碰撞是 host 侧 addBox 加的（y -1.5..80），与 mesh 无关联：
+          // 只隐藏 mesh 会留下"看不见的高墙"，必须同时 disable 掉
+          for (const s of host.collision.segments()) {
+            const y0 = s.y0 ?? -100, y1 = s.y1 ?? 100;
+            if (y1 - y0 < 20) continue;
+            const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2;
+            if (mx > g.box.min.x - 1.5 && mx < g.box.max.x + 1.5 && mz > g.box.min.z - 1.5 && mz < g.box.max.z + 1.5) s.enabled = false;
+          }
           hidden += g.meshes.length;
         }
       }
