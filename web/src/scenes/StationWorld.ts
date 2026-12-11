@@ -2242,14 +2242,14 @@ export default class StationWorld implements GameScene<'stationworld'> {
       const hallY = this.groundStation ? 0.15 : this.hallY;
       const hall = (this as any).hallBox as { minX: number; maxX: number; minZ: number; maxZ: number } | undefined;
       const py2 = typeof py === 'number' ? py : hallY;
-      const onHallLevel = py2 > hallY - 0.35;
+      const onHallLevel = py2 > hallY - 1.2 && py2 < hallY + 4.0;
       if (hall && onHallLevel && px > hall.minX - 1 && px < hall.maxX + 1 && pz > hall.minZ - 1 && pz < hall.maxZ + 1) {
         return hallY;                       // 站在站厅地板上：整块都是实的
       }
-      if (sb && px > sb.minX - 1 && px < sb.maxX + 1 && pz > sb.minZ - 1 && pz < sb.maxZ + 1) return this.deckY;
+      if (sb && py2 < this.deckY + 4.5 && px > sb.minX - 1 && px < sb.maxX + 1 && pz > sb.minZ - 1 && pz < sb.maxZ + 1) return this.deckY;
       const sbEast = sb ? sb.maxX : this.origin.x - 40;
       const rampEnd = sbEast + 14;   // 固定 14m 坡道；站厅包围盒可能比坡道更靠西，不能拿它当坡道终点（会把坡道压成 2m 的陡壁）
-      if (rampEnd - sbEast > 1 && px >= sbEast && px < rampEnd && Math.abs(pz - this.origin.z) < 16) {
+      if (rampEnd - sbEast > 1 && py2 < this.deckY + 6.0 && px >= sbEast && px < rampEnd && Math.abs(pz - this.origin.z) < 16) {
         const t = Math.min(1, Math.max(0, (px - sbEast) / (rampEnd - sbEast)));
         return this.deckY + (hallY - this.deckY) * t;
       }
