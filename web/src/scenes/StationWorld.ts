@@ -921,7 +921,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
             lm.updateMatrixWorld(true);
             const ib = new THREE.Box3().setFromObject(inner);
             const ic = ib.getCenter(new THREE.Vector3());
-            this.guideAt = new THREE.Vector3(ic.x + 3.4, ib.min.y + 0.3, ic.z + 0.9);
+            this.guideAt = new THREE.Vector3(ic.x + 2.75, ib.min.y + 0.3, ic.z + 2.5);
             this.placeLandmarkGuide();
             for (const off of [-8, 0, 8]) {
               const lamp = new THREE.PointLight(0xffe5bf, 18, 18, 1.35);
@@ -1190,7 +1190,17 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.collision.addBox(kx - f * 6.7, kz + f * 5.4, 4, 0.9, 0, 0, 0.5);
       for (const side of [-1,1]) this.collision.addSegment(kx + side * 3.65, kz + f * 3.68, kx + side * 6.3, kz + f * 3.68, 0, 1.7);
       for (const side of [-1, 1]) this.collision.addBox(kx + side * 7.55, kz - f * 0.2, 1.1, 7.6, 0, 0, 0.5);
-      const stripe = new THREE.MeshStandardMaterial({color: 0xd6d3c5, roughness: 0.83});
+      const stripe = new THREE.MeshStandardMaterial({color: 0xc3c0b4, roughness: 0.83});
+      // Let aggregate show through the paint at the same scale as the adjacent road.
+      if (this.streetMaps.roadMap) {
+        stripe.map = this.streetMaps.roadMap;
+        stripe.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+            vec3 grain = texture2D(map, vMapUv).rgb;
+            diffuseColor.rgb *= .42 + .63 * smoothstep(.018, .195, grain.r);
+          `);
+        };
+      }
       const trees: [number, number][] = [];
       for (const side of [-1, 1]) for (const offset of [10.4, 15.5, 21.2]) {
         const x = kx + side * offset, z = kz + f * 4.5;
@@ -1218,8 +1228,16 @@ export default class StationWorld implements GameScene<'stationworld'> {
         this.box(11,1.6,9,x-2,h+0.7,z,skyline,false);
         this.collision.addBox(x,z,22,14,0,0,h);
       }
+      const paint = (x:number,z:number,w:number,d:number) => {
+        const slab = this.box(w, .012, d, x, .233, z, stripe, false);
+        slab.receiveShadow = true;
+        slab.geometry = slab.geometry.clone();
+        const uv = slab.geometry.getAttribute('uv');
+        for (let j=0;j<uv.count;j++) uv.setXY(j,(x-ex+43+w*(uv.getX(j)-.5))/693,.5-(z-ez+d*(.5-uv.getY(j)))/rw);
+      };
       for (let z = -rw / 2 + 0.55; z < rw / 2 - 0.25; z += 0.92)
-        this.box(4.6, 0.012, 0.43, kx - 5.6, 0.233, ez + z, stripe, false);
+        paint(kx - f*5.6, ez + z, 4.6, .43);
+      for (const side of [-1,1]) paint(kx-f*5.6+side*3.15,ez+side*rw*.24,.23,rw*.46);
       (this as any).xmkBackAt = new THREE.Vector3(kx, 0.18, kz + f * 4.7);
       // 背景楼脚下没有地面（城市地面只铺到街边），所以整排楼看起来悬空——先补一块场地
       this.box(96, 0.12, 44, kx + 4, 0.06, kz + 22, new THREE.MeshStandardMaterial({ color: 0xb6b1a6, roughness: 0.95 }), false).receiveShadow = true;
@@ -1240,6 +1258,29 @@ export default class StationWorld implements GameScene<'stationworld'> {
     {
       const farMat = new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.92, map: this.streetMaps.facadeMap ?? null });
       const farMat2 = new THREE.MeshStandardMaterial({ color: 0xb9b2a2, roughness: 0.92, map: this.streetMaps.facadeMap ?? null });
+      // Recessed glazing, balcony slabs and end walls on the blocks flanking the entrance.
+      const bays: THREE.Matrix4[] = [], colors: number[] = [];
+      const detail = (x:number,y:number,z:number,w:number,h:number,d:number,c:number) => {
+        bays.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
+        colors.push(c);
+      };
+      for (const [x,z,h] of [[ex-33,ez-27,14],[ex-50,ez-27,23],[ex-32,ez+29,12],[ex-48,ez+29,20]]) {
+        const face = Math.sign(ez-z);
+        detail(x,h+.23,z,14.5,.34,12.5,0xc9c3b5);
+        for(let y=2.05;y<h-1;y+=3.08) {
+          detail(x,y-1,z+face*6,14.15,.22,1.1,0xb8b09f);
+          detail(x+7,y-1,z,1.1,.22,12.15,0xb8b09f);
+          for(let j=0;j<5;j++) {
+            const glass = [0x465559,0x637475,0x364448,0x78817e][(j+Math.floor(y))%4];
+            detail(x-5.5+j*2.75,y,z+face*6.05,1.97,1.65,.12,glass);
+            detail(x+7.05,y,z-4.7+j*2.35,.12,1.65,1.58,glass);
+            detail(x+7.14,y,z-4.7+j*2.35,.1,1.68,.08,0xaaa99e);
+          }
+        }
+      }
+      const windows = new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({roughness:.69}),bays.length);
+      bays.forEach((matrix,i)=>{windows.setMatrixAt(i,matrix);windows.setColorAt(i,new THREE.Color(colors[i]));});
+      this.scene.add(windows);
       for (const [bx, h, m] of [[ex - 66, 17, farMat], [ex - 50, 23, farMat2], [ex - 33, 14, farMat]] as Array<[number, number, THREE.Material]>) {
         const b = this.box(14, h, 12, bx, h / 2 + 0.18, ez - 27, m, false);
         b.castShadow = false;

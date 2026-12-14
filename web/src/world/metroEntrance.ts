@@ -1,3 +1,5 @@
+import { leafCardGeometry } from './streetProps';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Assets } from '../core/Assets';
 import * as THREE from 'three';
 import { textBoard } from './markers';
@@ -21,6 +23,7 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   const granite = new THREE.MeshStandardMaterial({ color: 0xb5b0a6, roughness: 0.9 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x141a1c, roughness: 0.95 });
   const leaf = new THREE.MeshStandardMaterial({ color: 0x486132, roughness: 0.85 });
+  leaf.name = 'planter-leaf';
   const steel = new THREE.MeshStandardMaterial({ color: 0x9aa2a4, roughness: 0.32, metalness: 0.75 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xd6ecef, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22 });
   const tactile = new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: 0.8 });
@@ -96,7 +99,7 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
 
   // ---- 信号带：绿色灯箱（站名 + 线路）+ 蓝色 D 口牌 ----
   const strip = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 0.62), new THREE.MeshStandardMaterial({
-    map: textBoard([{ text: `地铁 Metro · ${name}`, size: 40, color: '#eef6f0', weight: 700 }, { text: `${en} · Exit D`, size: 16, color: '#bcd6c8' }], 900, 150, '#1d5b3a'),
+    map: textBoard([{ text: `地铁 Metro · ${name}`, size: 56, color: '#eef6f0', weight: 700 }, { text: `${en} · Exit D`, size: 24, color: '#bcd6c8' }], 900, 150, '#1d5b3a'),
     roughness: 0.6, emissive: 0x0d2a1a, emissiveIntensity: 0.6,
   }));
   strip.position.set(-1.2, 0.14 + H - 0.55, D / 2 - 0.34); g.add(strip);
@@ -140,6 +143,17 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   shade.rotation.x = -Math.PI / 2;
   shade.position.y = 0.145;
   g.add(shade);
+  for (const side of [-1,1]) {
+    const foot = shade.clone();
+    foot.scale.set(.28,.23,1);
+    foot.position.set(side*4.65,.15,3.45);
+    g.add(foot);
+    // Fine cap rails and a contrasting sill give the glass a visible edge.
+    for (const y of [.61,1.51]) box(2.7,.048,.077,side*5,y,3.68,steel,false);
+    for (const x of [3.68,5.02,6.32]) box(.047,1.38,.07,side*x,.83,3.68,steel,false);
+    box(.92,.025,7.32,side*7.55,.301,-.2,dark,false);
+  }
+  box(3.82,.025,.75,-6.7,.301,5.4,dark,false);
 
   // ---- 闸机组：参考图里入口内侧一排 4 台
   for (const gx of [-2.1, -0.7, 0.7, 2.1]) {
@@ -174,7 +188,7 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
     box(pw, 0.9, 0.05, sx * (WELL_W / 2 + 0.35 + pw / 2), 1.05, D / 2 - 0.32, glass, false);
   }
 
-  g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = m.material !== glass; m.receiveShadow = true; } });
+  g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = m.material !== glass && m.material !== shade.material; m.receiveShadow = true; } });
   return g;
 }
 
@@ -205,4 +219,42 @@ export async function finishEntrance(root: THREE.Group, assets: Assets) {
     m.roughness = 1;
     m.color.multiplyScalar(1.45);
   }));
+  const shrubs = root.children.filter((o): o is THREE.Mesh<THREE.SphereGeometry,THREE.MeshStandardMaterial> =>
+    o instanceof THREE.Mesh && o.material.name === 'planter-leaf');
+  const map = await assets.texture('/assets/textures/surfaces/T_Leaf_Card.png',{wrap:false});
+  const leaves = new THREE.InstancedMesh(leafCardGeometry(),
+    new THREE.MeshStandardMaterial({map,alphaTest:.39,side:THREE.DoubleSide,roughness:.93}), shrubs.length*4);
+  const card = new THREE.Object3D();
+  shrubs.forEach((b,i)=>{
+    for(let j=0;j<4;j++){
+      card.position.copy(b.position);
+      card.position.y += .045+.035*Math.sin(13*i+j);
+      card.rotation.set(.38*Math.sin(i+j),i*1.8+j*.785,.15*Math.cos(i-j));
+      card.scale.set(.88+.16*Math.sin(i*7+j),.58+.14*Math.cos(i+j),1);
+      card.updateMatrix();
+      leaves.setMatrixAt(i*4+j,card.matrix);
+      leaves.setColorAt(i*4+j,new THREE.Color(j%2 ? 0xb5bb93 : 0x84947a));
+    }
+    root.remove(b);
+    b.geometry.dispose();
+  });
+  leaves.receiveShadow = true;
+  root.add(leaves);
+  // Retain individual collision anchors, batch the rest after metric UV projection.
+  const groups = new Map<THREE.Material,THREE.BufferGeometry[]>();
+  for(const o of [...root.children]){
+    if(!(o instanceof THREE.Mesh) || !(o.geometry instanceof THREE.BoxGeometry) ||
+       o.name || o.material.transparent) continue;
+    o.updateMatrix();
+    const parts = groups.get(o.material) ?? [];
+    parts.push(o.geometry.applyMatrix4(o.matrix));
+    groups.set(o.material,parts);
+    root.remove(o);
+  }
+  for(const [mat,parts] of groups){
+    const merged = new THREE.Mesh(mergeGeometries(parts)!,mat);
+    merged.castShadow = merged.receiveShadow = true;
+    root.add(merged);
+    parts.forEach(g=>g.dispose());
+  }
 }

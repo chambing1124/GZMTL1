@@ -49,10 +49,16 @@ try {
         if(d<.16){index++;continue;}
         face(a,b);
         throttle=Math.min(1,d*1.7);
+        const {x:oldX,z:oldZ,y:feet}=p.position;
         c.update(1/60,time+=1/60);
+        if(c.collision.crosses(oldX,oldZ,p.position.x,p.position.z,0,feet)){
+          record.error='crossed wall or post';
+          record.crossing=[oldX,oldZ,p.position.x,p.position.z];
+          return;
+        }
         if(p.position.y < -0.1){record.error='below pavement';record.y=p.position.y;return;}
         if(k%60===0) (record.trace??=[]).push(xy());
-        const moved=Math.hypot(p.position.x-x,p.position.z-z);
+        const moved=Math.hypot(p.position.x-oldX,p.position.z-oldZ);
         record.metres+=moved;
         stuck=moved<.009?stuck+1:0;
       }

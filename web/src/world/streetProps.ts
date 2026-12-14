@@ -3,6 +3,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const rnd = (seed: number) => { let s = seed * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); };
 
+// scripts/06_leaf_card.py packs an opaque bark strip to the right of the canopy.
+export function leafCardGeometry() {
+  const plane = new THREE.PlaneGeometry(1, 1);
+  const uv = plane.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * .9);
+  return plane;
+}
+
 export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number]>, seed = 3, canopyScale = 1, foliage?: THREE.Texture) {
   const r = rnd(seed);
   const trunkGeo = new THREE.CylinderGeometry(0.13, 0.18, 2.4, 6); trunkGeo.translate(0, 1.2, 0);
@@ -20,9 +28,9 @@ export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number
   scene.add(trunk);
   if (!foliage) { scene.add(crown); return; }
   const leaves = new THREE.MeshStandardMaterial({
-    map: foliage, color: 0xe6e3c1, side: THREE.DoubleSide, alphaTest: 0.36, roughness: 0.85
+    map: foliage, color: 0xc5c5ad, side: THREE.DoubleSide, alphaTest: 0.36, roughness: 0.85
   });
-  const cards = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1), leaves, points.length * 9);
+  const cards = new THREE.InstancedMesh(leafCardGeometry(), leaves, points.length * 9);
   const wood = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.14,2,7), trunk.material, points.length * 3);
   const axis = new THREE.Vector3(0,1,0);
   points.forEach(([x,z],i) => {
@@ -36,11 +44,11 @@ export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number
         const base = new THREE.Vector3(x,1.83*scale,z);
         const delta = pos.clone().sub(base);
         wood.setMatrixAt(i*3+j,m.compose(base.lerp(pos,.5), new THREE.Quaternion().setFromUnitVectors(axis,delta.clone().normalize()),
-          new THREE.Vector3(.69,delta.length()*.42,.69)));
+          new THREE.Vector3(.69,delta.length()*.5,.69)));
       }
       cards.setMatrixAt(i*9+j,m.compose(pos,new THREE.Quaternion().setFromEuler(new THREE.Euler(.42*r()-.21,a,.6*r()-.3)),
         new THREE.Vector3((2.3+r()*.7)*scale,(1.9+r()*.6)*scale,1)));
-      cards.setColorAt(i*9+j,new THREE.Color(j < 6 ? 0xadb89d : 0xfff4c4));
+      cards.setColorAt(i*9+j,new THREE.Color(j < 6 ? 0x949e8f : 0xd9d6b9));
     }
   });
   cards.castShadow = cards.receiveShadow = wood.castShadow = wood.receiveShadow = true;

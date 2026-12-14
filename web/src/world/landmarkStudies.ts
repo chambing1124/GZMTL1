@@ -18,13 +18,25 @@ export function addStudies(scene: THREE.Scene, station: string, at: THREE.Vector
   const bronze = new THREE.MeshStandardMaterial({ color:0xd2a469, metalness:.46, roughness:.39 });
   const body = new THREE.MeshStandardMaterial({ color:theme[3], roughness:.56 });
   const oak = new THREE.MeshStandardMaterial({ color:0x46362f, roughness:.66 });
-  const paper = new THREE.MeshStandardMaterial({color:0xe2d4b2, emissive:0x372c20});
+  const paper = new THREE.MeshStandardMaterial({color:0xc1ae86, emissive:0x1a1109});
   const lamp = new THREE.MeshBasicMaterial({color:0xffe4ac});
+  const occlusion = document.createElement('canvas');
+  occlusion.width=occlusion.height=96;
+  const ctx=occlusion.getContext('2d')!;
+  ctx.filter='blur(6px)';
+  ctx.fillStyle='rgba(28,18,12,.65)';
+  ctx.fillRect(14,19,68,58);
+  const shadow = new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(occlusion),transparent:true,depthWrite:false});
+  const glazing = new THREE.MeshBasicMaterial({color:0xa3d7d4,transparent:true,opacity:.085,depthWrite:false});
   const cube = new THREE.BoxGeometry();
   for (const side of [-1,1]) {
     const root = new THREE.Group();
     let found = false;
-    for (const [dx,dz] of [[2.15,-2.45],[2.8,-1.45],[1.55,-3.4],[3.4,-.5],[3.5,-3.4]]) {
+    // Keep the first pair clear of the villa staircase, temple partitions and mall storefront.
+    const compact = station === 'DSK' || station === 'XMK' || station === 'TYXL';
+    const candidates = compact ? [[1.58,-1.25],[1.68,-.65],[1.45,-1.86],[2.2,-1.1]] : [];
+    candidates.push([2.15,-2.45],[2.8,-1.45],[1.55,-3.4],[3.4,-.5],[3.5,-3.4]);
+    for (const [dx,dz] of candidates) {
       root.position.set(at.x+side*dx,at.y,at.z+dz);
       if ([-.62,0,.62].some(offset=>collision.resolve(root.position.clone().add(new THREE.Vector3(offset,0,0)),.55))) continue;
       found = true;
@@ -39,6 +51,12 @@ export function addStudies(scene: THREE.Scene, station: string, at: THREE.Vector
       m.position.set(x,y,z); m.scale.set(w,h,d); m.receiveShadow=true;
       root.add(m); return m;
     };
+    const foot = new THREE.Mesh(new THREE.PlaneGeometry(2.18,1.22),shadow);
+    foot.rotation.x=-Math.PI/2;
+    foot.position.y=.012;
+    root.add(foot);
+    box(glazing,1.42,1.47,.006,0,1.5,.317);
+    box(bronze,1.48,.025,.71,0,.09,0);
     box(oak,1.46,.7,.69,0,.35,0);
     box(bronze,1.52,.045,.74,0,.71,0);
     box(paper,1.48,.04,.72,0,.75,0);

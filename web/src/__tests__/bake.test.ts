@@ -58,3 +58,19 @@ test('an invisible city or landmark parent cannot leak into a visible static bat
   assert.equal(result.removed, 0);
   assert.equal(hidden.children.length, 1);
 });
+
+test('bakeStatic preserves per-instance glazing tint without changing the shared material', () => {
+  const root = new THREE.Group();
+  const material = new THREE.MeshStandardMaterial();
+  const panes = new THREE.InstancedMesh(new THREE.PlaneGeometry(), material, 2);
+  panes.setColorAt(0, new THREE.Color(1, 0, 0));
+  panes.setColorAt(1, new THREE.Color(0, 1, 0));
+  root.add(panes);
+  const { merged } = bakeStatic(root, () => false);
+  assert.equal(merged.children.length, 1);
+  const mesh = merged.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  assert.equal(material.vertexColors, false);
+  assert.equal(mesh.material.vertexColors, true);
+  const rgb = mesh.geometry.getAttribute('color');
+  assert.deepEqual([rgb.getX(0), rgb.getY(0), rgb.getX(4), rgb.getY(4)], [1, 0, 0, 1]);
+});

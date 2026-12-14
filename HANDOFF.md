@@ -2,8 +2,10 @@
 
 D:/GZL1_Project 为仓库根目录，GitHub chambing1124/GZMTL1 的 main。旧条目中“未提交”仅针对当时状态，以 git log 和远端为准。
 本轮加入地标双展台、植被分层、路面与入口细节。修复烈士陵园地面误吸附站厅、西门口离馆落点、路径穿墙回退、圆形障碍寻路和贴墙移动。树干、灯杆及停车位车辆与渲染同步注册碰撞。
-启动前后端后将 BASE_URL 指向 Vite 根地址，设置 SMOKE_DIR 输出目录，运行 node web/scripts/district-walk.mjs。用 FPController 逐步走三店、地标、核验讲解员或店员焦点、出馆回站。六站均通过，约 1.71 km。不要用直接传送替代该回归。另用 node web/scripts/street-smoke.mjs 拍照和测帧。npm run ci 通过，CJC-CK1 inside building 682114504 仍有警告。
-待做：继续排查主线外小巷及建筑足迹与门洞，复核 CJC-CK1。街景尚未确认达到参考图 9 分，重点对照树冠、建筑立面、远景及投影。不要把定点帧时间当全程实测。
+启动前后端后将 BASE_URL 指向 Vite 根地址，设置 SMOKE_DIR 输出目录，运行 node web/scripts/district-walk.mjs。用 FPController 逐步走三店、地标、核验讲解员或店员焦点、出馆回站。六站均通过，约 1.71 km。不要用直接传送替代该回归。另用 node web/scripts/street-smoke.mjs 拍照和测帧。npm run ci 通过，陈家祠打卡点已移至建筑外，六站校验无警告。最新 CI 20 + 10 + 32 项全部通过。
+Dream Loop 三轮后仍未达到 9 分。新截图见工作区 outputs/final-audit，步行记录见 outputs/walk-tint 和 outputs/release-walk。不要把树冠卡片的 U 拉到 1，0.93 以后为树皮。bakeStatic 要保留实例色，否则整排窗户变白。展柜不可挡住室内落脚点，光孝寺尤其需要复拍，单看坐标会误判。
+
+待做：继续排查主线外小巷及建筑足迹与门洞，排查未登记的实体墙，重点复核天环展柜和西门口地坪。街景尚未确认达到参考图 9 分，重点对照树冠、建筑立面、远景及投影。不要把定点帧时间当全程实测。
 
 # HANDOFF · 2026-12-13
 

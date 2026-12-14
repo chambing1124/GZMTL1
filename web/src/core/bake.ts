@@ -74,6 +74,9 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
     }
   });
   const m4 = new THREE.Matrix4();
+  // Bake per-instance tint without enabling vertex colours on shared source materials.
+  const tinted = new Map<THREE.Material, THREE.Material>();
+  const tint = new THREE.Color();
   const uvChannelsByMaterial = new Map<THREE.Material, Set<string>>();
   root.traverseVisible((o) => {
     if (keepSet.has(o)) return;
@@ -90,7 +93,13 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
       } else m4.copy(mesh.matrixWorld);
       const groups = src.groups.length ? src.groups : [{ start: 0, count: src.index ? src.index.count : src.attributes.position.count, materialIndex: 0 }];
       for (const g of groups) {
-        const mat = mats[g.materialIndex ?? 0] ?? mats[0];
+        const source = mats[g.materialIndex ?? 0] ?? mats[0];
+        let mat = source;
+        if (inst?.instanceColor && !source.vertexColors) {
+          mat = tinted.get(source) ?? source.clone();
+          mat.vertexColors = true;
+          tinted.set(source, mat);
+        }
         const part = extractGroup(src, g.start, g.count);
         part.applyMatrix4(m4);
         // determinant < 0 flips winding: fix so back-face culling still works
@@ -105,7 +114,15 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
           }
           uvChannelsByMaterial.set(mat, uvChannels);
         }
+        if (inst?.instanceColor && !source.vertexColors) part.deleteAttribute('color');
         normalizeAttributes(part, mat.vertexColors, uvChannels);
+        if (inst?.instanceColor) {
+          inst.getColorAt(i, tint);
+          const rgb = part.getAttribute('color');
+          for (let v = 0; v < rgb.count; v++) {
+            rgb.setXYZ(v, rgb.getX(v) * tint.r, rgb.getY(v) * tint.g, rgb.getZ(v) * tint.b);
+          }
+        }
         let cx = 0, cz = 0;
         if (chunk > 0) {
           part.computeBoundingBox();
