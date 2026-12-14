@@ -34,3 +34,13 @@ test('Rotated wall preserves its diagonal and excludes hidden or animated door g
   assert.equal(col.crosses(11,7.7,11,8.3,.1,.18),false);
   for (const x of [6,14]) assert.equal(col.crosses(x,7,x,9,.3,.18),false);
 });
+
+test('Elevated trim blocks head contact without converting a low step to a wall',()=>{
+  const root=new THREE.Group(), col=new CollisionWorld();
+  wall(root,0,2.35,3,.16);
+  wall(root,5,.18,3,.20);
+  registerWalls(col,root,{elevatedTrim:{minY:2.15,maxY:2.48}});
+  assert.ok(col.crosses(0,-1,0,1,.3,.73));
+  assert.equal(col.crosses(0,-1,0,1,.3,.18),false);
+  assert.equal(col.crosses(5,-1,5,1,.3,.18),false);
+});

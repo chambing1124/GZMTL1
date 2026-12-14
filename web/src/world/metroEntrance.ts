@@ -24,8 +24,8 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   const dark = new THREE.MeshStandardMaterial({ color: 0x141a1c, roughness: 0.95 });
   const leaf = new THREE.MeshStandardMaterial({ color: 0x486132, roughness: 0.85 });
   leaf.name = 'planter-leaf';
-  const steel = new THREE.MeshStandardMaterial({ color: 0x484d4b, roughness: 0.32, metalness: 0.75 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x263c3b, roughness: 0.13, metalness: 0.32, transparent: true, opacity: 0.36, depthWrite:false, envMapIntensity:.55 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x767978, roughness: 0.32, metalness: 0.75 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x385052, roughness: 0.13, metalness: 0.32, transparent: true, opacity: 0.36, depthWrite:false, envMapIntensity:1.13 });
   const tactile = new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: 0.8 });
 
   const box = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material, cast = true) => {
@@ -163,7 +163,7 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   box(6.76,.81,.045,0,.57,-2.43,glass,false);
   // ---- 闸机组：参考图里入口内侧一排 4 台
   for (const gx of [-2.1, -0.7, 0.7, 2.1]) {
-    box(0.24, .85, 1.35, gx, 0.53, -1.35, new THREE.MeshStandardMaterial({ color: 0x484d4b, roughness: 0.4, metalness: 0.5 }));
+    box(0.24, .85, 1.35, gx, 0.53, -1.35, new THREE.MeshStandardMaterial({ color: 0x767978, roughness: 0.4, metalness: 0.5 }));
     box(0.3, 0.06, 1.3, gx, .98, -1.35, new THREE.MeshStandardMaterial({ color: 0x1c2d32, roughness: 0.5, emissive: 0x0c2a55, emissiveIntensity: 0.6 }), false);
   }
   // ---- 井口里两台上行扶梯（参考图里能看到的银色梯级与扶手）----
@@ -183,7 +183,7 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   }
 
   // Rounded black handrail returns and inset stainless cheeks shield the stairwell.
-  const cheek=new THREE.MeshStandardMaterial({color:0x565959,roughness:.32,metalness:.64});
+  const cheek=new THREE.MeshStandardMaterial({color:0x8a8e8d,roughness:.32,metalness:.64});
   for(const sx of [-1.9,1.9])for(const side of [-1,1]){
     const x=sx+side*.42;
     box(.115,.63,3.5,x,.52,-.51,cheek);
@@ -246,8 +246,8 @@ export async function finishEntrance(root: THREE.Group, assets: Assets) {
   }));
   const shrubs = root.children.filter((o): o is THREE.Mesh<THREE.SphereGeometry,THREE.MeshStandardMaterial> =>
     o instanceof THREE.Mesh && o.material.name === 'planter-leaf');
-  const map = await assets.texture('/assets/textures/surfaces/T_Leaf_Card.png',{wrap:false});
-  const leaves = new THREE.InstancedMesh(leafCardGeometry(),
+  const map = await assets.texture('/assets/textures/surfaces/banyan.webp',{wrap:false});
+  const leaves = new THREE.InstancedMesh(leafCardGeometry(true),
     new THREE.MeshStandardMaterial({map,alphaTest:.39,side:THREE.DoubleSide,roughness:.93}), shrubs.length*4);
   const card = new THREE.Object3D();
   shrubs.forEach((b,i)=>{

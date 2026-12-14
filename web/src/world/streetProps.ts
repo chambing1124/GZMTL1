@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const rnd = (seed: number) => { let s = seed * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); };
 
 // scripts/06_leaf_card.py packs an opaque bark strip to the right of the canopy.
-export function leafCardGeometry() {
+export function leafCardGeometry(full=false) {
   // A shallow convex crown avoids razor-thin silhouettes at grazing angles.
   const plane = new THREE.PlaneGeometry(1, 1, 3, 3);
   const pos=plane.getAttribute('position');
@@ -14,11 +14,11 @@ export function leafCardGeometry() {
   }
   plane.computeVertexNormals();
   const uv = plane.getAttribute('uv');
-  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * .9);
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (full?1:.9));
   return plane;
 }
 
-export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number]>, seed = 3, canopyScale = 1, foliage?: THREE.Texture, facing?: number) {
+export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number]>, seed = 3, canopyScale = 1, foliage?: THREE.Texture, facing?: number, bough?:THREE.Texture) {
   const r = rnd(seed);
   const trunkGeo = new THREE.CylinderGeometry(.11,.17,2.4,9,6);
   trunkGeo.translate(0,1.2,0);
@@ -47,13 +47,13 @@ export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number
   scene.add(trunk);
   if (!foliage) { scene.add(crown); return; }
   const leaves = new THREE.MeshStandardMaterial({
-    map: foliage, color: 0xcdc5ae, emissiveMap:foliage, emissive:0x4f5642, emissiveIntensity:.34, side: THREE.DoubleSide, alphaTest: 0.61, roughness: 0.85
+    map: bough??foliage, color: bough?0xa7afa7:0xcdc5ae, emissiveMap:bough??foliage, emissive:bough?0xa9a490:0x4f5642, emissiveIntensity:bough?.83:.34, side: THREE.DoubleSide, alphaTest: bough?.39:.61, roughness: 0.85
   });
-  const layers = facing ? 34 : 13;
-  const cards = new THREE.InstancedMesh(leafCardGeometry(), leaves, points.length * layers);
+  const layers = facing ? 24 : 13;
+  const cards = new THREE.InstancedMesh(leafCardGeometry(!!bough), leaves, points.length * layers);
   const branchMaterial = new THREE.MeshStandardMaterial({ color: 0x584535, roughness:.92 });
   const wood = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.14,2,7), branchMaterial, points.length * 15);
-  const sprays = facing ? makeLeafSprays(points.length,seed) : undefined;
+  const sprays = facing && !bough ? makeLeafSprays(points.length,seed) : undefined;
   const axis = new THREE.Vector3(0,1,0);
   points.forEach(([x,z],i) => {
     trunk.getMatrixAt(i,m);
@@ -86,16 +86,15 @@ export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number
         sprays.setMatrixAt(i*17+j/2,m.compose(end,new THREE.Quaternion().setFromEuler(
           new THREE.Euler(Math.sin(a)*.52,a,Math.cos(a)*.36)),new THREE.Vector3(scale,scale,scale)));
       }
-      const width = (facing ? 1.04+r()*.86 : 1.43+r()*.81)*scale;
+      const width = (facing ? 1.51+r()*1.08 : 1.43+r()*.81)*scale;
       cards.setMatrixAt(i*layers+j,m.compose(pos,new THREE.Quaternion().setFromEuler(new THREE.Euler(.76*r()-.38,Math.PI/2-a,.94*r()-.47)),
         new THREE.Vector3(width,width*(.72+r()*.27),1)));
-      const tint = new THREE.Color(0x687464).lerp(new THREE.Color(0xffefd0),Math.min(1,t+.14*r()));
+      const tint = new THREE.Color(0x929680).lerp(new THREE.Color(0xffefd0),Math.min(1,t+.14*r()));
       cards.setColorAt(i*layers+j,tint);
     }
   });
-  if (facing && sprays) {
-    sprays.receiveShadow=true;
-    scene.add(sprays);
+  if (facing) {
+    if(sprays){sprays.receiveShadow=true;scene.add(sprays);}
     // Dappled contact under the canopy remains visible when shadow maps are disabled.
     const c=document.createElement('canvas'); c.width=c.height=128;
     const ctx=c.getContext('2d')!;

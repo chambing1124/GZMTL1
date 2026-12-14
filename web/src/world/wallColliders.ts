@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { CollisionWorld, Seg } from '../core/Collision';
 
 export type WallSeg = Required<Omit<Seg,'enabled'>>;
-type Options = { minHeight?:number; minLength?:number; maxY?:number; area?:{x:number;z:number;radius:number} };
+type Options = { elevatedTrim?:{minY:number;maxY:number}; minHeight?:number; minLength?:number; maxY?:number; area?:{x:number;z:number;radius:number} };
 
 /** Project only steep wall faces. Preserve the original line and vertical interval.
  * Merging axis-aligned bounds across unrelated meshes can seal doors and stairs. */
@@ -37,12 +37,16 @@ export function wallSegmentsFromTriangles(root:THREE.Object3D, opts:Options={}):
         return;
       }
     }
-    if (bounds.max.y-bounds.min.y<minHeight)return;
+    const trim=opts.elevatedTrim;
+    if (bounds.max.y-bounds.min.y<(trim ? .12 : minHeight))return;
     const read=(p:THREE.Vector3,i:number)=>p.fromBufferAttribute(pos,index?index.getX(i):i).applyMatrix4(o.matrixWorld);
     for(let i=0;i<(index?.count??pos.count);i+=3){
       read(a,i);read(b,i+1);read(c,i+2);
       const y0=Math.min(a.y,b.y,c.y), y1=Math.max(a.y,b.y,c.y);
-      if(y1-y0<minHeight || y1<.12 || y0>maxY)continue;
+      // A thin raised cabinet edge or low lintel can hit the player despite being
+      // shorter than the step filter. Retain only its measured vertical interval.
+      const raised=trim && y0>=trim.minY && y0<=trim.maxY;
+      if(y1-y0<(raised ? .12 : minHeight) || y1<.12 || y0>maxY)continue;
       if(area && (Math.max(a.x,b.x,c.x)<area.x-area.radius || Math.min(a.x,b.x,c.x)>area.x+area.radius ||
         Math.max(a.z,b.z,c.z)<area.z-area.radius || Math.min(a.z,b.z,c.z)>area.z+area.radius))continue;
       u.subVectors(b,a).cross(v.subVectors(c,a));

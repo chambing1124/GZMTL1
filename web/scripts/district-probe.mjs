@@ -47,7 +47,7 @@ try {
       const col=c.collision, {x,y,z}=p.position;
       const rays=48, range=14;
       const hits=Array.from({length:rays},()=>({visual:range,wall:range,label:'',level:null}));
-      function project(ax,az,bx,bz,kind,label='',level=null){
+      function project(ax,az,bx,bz,kind,label='',level=null,span=null){
         if(Math.max(ax,bx)<x-range||Math.min(ax,bx)>x+range||Math.max(az,bz)<z-range||Math.min(az,bz)>z+range)return;
         const dx=bx-ax,dz=bz-az;
         for(let i=0;i<rays;i++){
@@ -56,7 +56,7 @@ try {
           const r=((ax-x)*dz-(az-z)*dx)/det,t=((ax-x)*v-(az-z)*u)/det;
           if(t>=0&&t<=1&&r>=0&&r<hits[i][kind]){
             hits[i][kind]=r;
-            if(kind==='visual'){hits[i].label=label;hits[i].level=level;} else hits[i].contact=label;
+            if(kind==='visual'){hits[i].label=label;hits[i].level=level;hits[i].span=span;} else hits[i].contact=label;
           }
         }
       }
@@ -93,7 +93,7 @@ try {
             const t=(h-a.y)/(b.y-a.y);
             cut.push(a.x+t*(b.x-a.x),a.z+t*(b.z-a.z));
           }
-          project(...cut,'visual',m.name||m.material?.name||m.geometry.type,h-y);
+          project(...cut,'visual',m.name||m.material?.name||m.geometry.type,h-y,[Math.min(...pts.map(q=>q.y))-y,Math.max(...pts.map(q=>q.y))-y]);
           }
         }
         }
@@ -101,14 +101,17 @@ try {
       const summary=hits.map(({visual,wall,label},i)=>[i,+visual.toFixed(2),+wall.toFixed(2),label]);
       // Distinguish a line-of-sight discrepancy from one a player-width body can reach.
       // Stop at the first physical contact so wall sliding cannot bias the ray direction.
-      const reachable=hits.flatMap(({visual,label,level},i)=>{
+      const reachable=hits.flatMap(({visual,label,level,span},i)=>{
         if(visual>=range-.35)return [];
         const q=p.position.clone(),angle=i*2*Math.PI/rays;
         for(let d=.045;d<=visual+.32;d+=.045){
+          const ox=q.x,oz=q.z;
           q.x=x+Math.cos(angle)*d;q.z=z+Math.sin(angle)*d;
+          if(col.crosses(ox,oz,q.x,q.z,.3,q.y,1.75))return [];
+          q.y=p.heightAt(q.x,q.z,q.y);
           if(col.resolve(q,.3,1.75))return [];
         }
-        return [{ray:i,label,level,x:x+Math.cos(angle)*visual,z:z+Math.sin(angle)*visual}];
+        return [{ray:i,label,level,span,foot:q.y-y,x:x+Math.cos(angle)*visual,z:z+Math.sin(angle)*visual}];
       });
       return {at:[x,y,z],reachable,contacts:hits.map(r=>r.contact),suspectedOpen:summary.filter(a=>a[2]-a[1]>.72),suspectedBlocked:summary.filter(a=>a[1]-a[2]>.72),summary};
     }));

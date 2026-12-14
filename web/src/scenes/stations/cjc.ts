@@ -184,7 +184,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
           host.scene.add(hinge);
         }
       } catch (e) { swallow('cjc.gateComp', e); }
-      registerWalls(host.collision,group,{minHeight:.36,minLength:.06,maxY:3.1,area:{x:sx,z:sz+21,radius:8}});
+      registerWalls(host.collision,group,{minHeight:.36,minLength:.06,maxY:3.1,elevatedTrim:{minY:2.15,maxY:2.48},area:{x:sx,z:sz+21,radius:8}});
     } catch (e) { swallow('cjc.compound', e); }
     // 内厅照明（沿用 LSLY 已验证参数）：三座正厅各一盏 210 强度点光 + 一层半球光补底
     {
@@ -379,7 +379,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
         host.collision.addBox(bx, bz, 18, 12);
       }
     }
-    registerWalls(host.collision,site,{minHeight:.36,minLength:.06,maxY:3.1,area:{x:sx,z:sz+21,radius:16}});
+    registerWalls(host.collision,site,{minHeight:.36,minLength:.06,maxY:3.1,elevatedTrim:{minY:2.15,maxY:2.48},area:{x:sx,z:sz+21,radius:16}});
     // trees, planters, market stalls, wayfinding
     const grove: Array<[number,number]> = [];
     for (let i = 0; i < 5; i++) for (const side of [-1, 1]) {
