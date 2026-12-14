@@ -48,6 +48,10 @@ export async function buildXilangPlaza(host: XlHost, ex: number, ez: number) {
     c.cutRect(sx - 135, ez - 260, sx + 135, ez - 10);   // 只剪掉广场占地内的墙段
     registerWalls(c,site,{minHeight:.35,minLength:.055,maxY:2.6,area:{x:sx+12,z:sz+18,radius:36}});
     const x0 = sx - 2, x1 = sx + 38, z0 = sz + 4, z1 = sz + 32;
+    // The GLB plinth spans the collapsed bay, including the walkable threshold.
+    // Clip only its low, width-spanning edge; keep nearby machine and column faces.
+    c.cutRect(sx+10,z1-.45,sx+22,z1+.45,s=>
+      Math.abs(s.bx-s.ax)>30 && (s.y1??Infinity)<.7 && (s.y0??0)>=0);
     c.addSegment(x0, z0, x1, z0); c.addSegment(x1, z0, x1, z1); c.addSegment(x0, z0, x0, z1);
     c.addSegment(x0, z1, sx + 10, z1); c.addSegment(sx + 22, z1, x1, z1);
     for (const cx of [3, 13, 23, 33]) for (const cz of [9, 18, 27]) c.addBox(sx + cx, sz + cz, 1.1, 1.1);
@@ -81,6 +85,7 @@ export async function buildXilangPlaza(host: XlHost, ex: number, ez: number) {
       for (let i = 0; i < 6; i++) {
         const bx = sx + side * 118, bz = ez - 38 - i * 34, h = 18 + ((i * 7) % 13);
         host.box(14, h, 24, bx, h / 2, bz, facade);
+        c.addBox(bx,bz,14,24,0,0,h);
         for (const yy of [h * .34, h * .50, h * .66, h * .82]) {
           host.box(.12, .72, 20, bx + side * 7.03, yy, bz, win, false);
           host.box(.12, .72, 20, bx - side * 7.03, yy, bz, win, false);
@@ -99,6 +104,7 @@ export async function buildXilangPlaza(host: XlHost, ex: number, ez: number) {
     for (let i = 0; i < 7; i++) {
       const bx = sx - 96 + i * 32, h = 15 + ((i * 9) % 12);
       host.box(22, h, 16, bx, h / 2, ez - 242, facade);
+      c.addBox(bx,ez-242,22,16,0,0,h);
       for (const yy of [h * .34, h * .50, h * .66, h * .82]) {
         host.box(18, .72, .12, bx, yy, ez - 233.96, win, false);
         host.box(18, .72, .12, bx, yy, ez - 250.04, win, false);
@@ -112,7 +118,8 @@ export async function buildXilangPlaza(host: XlHost, ex: number, ez: number) {
       shopIdx++;
     }
     // decorative low-rise warehouses/workshops fill the empty lots; solid but not part of the walkable site
-    const brick = new THREE.MeshStandardMaterial({ color: 0x7c4c37, roughness: 0.93 });
+    const brickMap=await host.ctx.assets.texture('/assets/textures/surfaces/T_Brick_Qing.png',{repeat:[7,3]});
+    const brick = new THREE.MeshStandardMaterial({ color:0xf59c7b, map:brickMap,bumpMap:brickMap,bumpScale:.022,roughness:.9 });
     const roof = new THREE.MeshStandardMaterial({ color: 0x4e5553, roughness: 0.8, metalness: 0.25 });
     const warehouse = (cx: number, cz: number, w: number, d: number, h: number, name: string, across = false) => {
       host.box(w, h, d, cx, h / 2, cz, brick);

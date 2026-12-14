@@ -24,8 +24,8 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   const dark = new THREE.MeshStandardMaterial({ color: 0x141a1c, roughness: 0.95 });
   const leaf = new THREE.MeshStandardMaterial({ color: 0x486132, roughness: 0.85 });
   leaf.name = 'planter-leaf';
-  const steel = new THREE.MeshStandardMaterial({ color: 0x9aa2a4, roughness: 0.32, metalness: 0.75 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0xd6ecef, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x484d4b, roughness: 0.32, metalness: 0.75 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x263c3b, roughness: 0.13, metalness: 0.32, transparent: true, opacity: 0.36, depthWrite:false, envMapIntensity:.55 });
   const tactile = new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: 0.8 });
 
   const box = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material, cast = true) => {
@@ -98,16 +98,16 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   for (const s of [-1, 1]) box(0.08, 0.42, D + 1.4, s * (W / 2 + 0.9), 0.14 + H + 0.02, -0.1, teal, false);
 
   // ---- 信号带：绿色灯箱（站名 + 线路）+ 蓝色 D 口牌 ----
-  const strip = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 0.62), new THREE.MeshStandardMaterial({
-    map: textBoard([{ text: `地铁 Metro · ${name}`, size: 56, color: '#eef6f0', weight: 700 }, { text: `${en} · Exit D`, size: 24, color: '#bcd6c8' }], 900, 150, '#1d5b3a'),
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.66), new THREE.MeshStandardMaterial({
+    map: textBoard([{ text: `地铁 Metro · ${name}`, size: 63, color: '#eef6f0', weight: 700 }, { text: `${en} · Exit D`, size: 24, color: '#bcd6c8' }], 900, 150, '#1d5b3a'),
     roughness: 0.6, emissive: 0x0d2a1a, emissiveIntensity: 0.6,
   }));
-  strip.position.set(-1.2, 0.14 + H - 0.55, D / 2 - 0.34); g.add(strip);
+  strip.position.set(-.78, 0.14 + H - 0.55, D / 2 - 0.34); g.add(strip);
   const lineBadge = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.4), new THREE.MeshStandardMaterial({
     map: textBoard([{ text: '地铁 1', size: 40, color: '#ffffff', weight: 700 }], 320, 120, '#b8321f'), roughness: 0.6,
   }));
   lineBadge.position.set(-4.35, 0.14 + H - 0.55, D / 2 - 0.33); g.add(lineBadge);
-  box(6.5, 0.72, 0.1, -1.6, 0.14 + H - 0.55, D / 2 - 0.4, green, false);
+  box(7.38, 0.72, 0.1, -1.24, 0.14 + H - 0.55, D / 2 - 0.4, green, false);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.56), new THREE.MeshStandardMaterial({
     map: textBoard([{ text: '地铁  D', size: 42, color: '#ffffff', weight: 700 }, { text: '出入口 Entrance', size: 15, color: '#dbe6f5' }], 520, 150, '#1e4f9c'), roughness: 0.6,
   }));
@@ -163,12 +163,12 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   box(6.76,.81,.045,0,.57,-2.43,glass,false);
   // ---- 闸机组：参考图里入口内侧一排 4 台
   for (const gx of [-2.1, -0.7, 0.7, 2.1]) {
-    box(0.24, 1.02, 1.35, gx, 0.62, -1.35, new THREE.MeshStandardMaterial({ color: 0x9aa2a4, roughness: 0.4, metalness: 0.5 }));
-    box(0.3, 0.06, 1.3, gx, 1.15, -1.35, new THREE.MeshStandardMaterial({ color: 0x1f4f9c, roughness: 0.5, emissive: 0x0c2a55, emissiveIntensity: 0.6 }), false);
+    box(0.24, .85, 1.35, gx, 0.53, -1.35, new THREE.MeshStandardMaterial({ color: 0x484d4b, roughness: 0.4, metalness: 0.5 }));
+    box(0.3, 0.06, 1.3, gx, .98, -1.35, new THREE.MeshStandardMaterial({ color: 0x1c2d32, roughness: 0.5, emissive: 0x0c2a55, emissiveIntensity: 0.6 }), false);
   }
   // ---- 井口里两台上行扶梯（参考图里能看到的银色梯级与扶手）----
   for (const sx of [-1.9, 1.9]) {
-    const body = box(1.15, 0.5, WELL_D - 0.3, sx, 0.02, -0.55, new THREE.MeshStandardMaterial({ color: 0xb9c0c2, roughness: 0.35, metalness: 0.6 }), false);
+    const body = box(1.15, 0.5, WELL_D - 0.3, sx, 0.02, -0.55, new THREE.MeshStandardMaterial({ color: 0x545a5d, roughness: 0.35, metalness: 0.6 }), false);
     body.rotation.x = -0.22;
     for(const side of [-1,1]){
       const radius=.19;
@@ -182,6 +182,16 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
     for (const dz of [-0.42, 0.42]) box(0.07, 0.85, WELL_D - 0.2, sx + dz, 0.55, -0.55, new THREE.MeshStandardMaterial({ color: 0x23292b, roughness: 0.6 }), false);
   }
 
+  // Rounded black handrail returns and inset stainless cheeks shield the stairwell.
+  const cheek=new THREE.MeshStandardMaterial({color:0x565959,roughness:.32,metalness:.64});
+  for(const sx of [-1.9,1.9])for(const side of [-1,1]){
+    const x=sx+side*.42;
+    box(.115,.63,3.5,x,.52,-.51,cheek);
+    const drum=new THREE.Mesh(new THREE.CylinderGeometry(.186,.186,.119,16),cheek);
+    drum.rotation.z=Math.PI/2;drum.position.set(x,.91,1.2);g.add(drum);
+    box(.116,.64,.36,x,.57,1.2,cheek);
+    box(.136,.62,.07,x,.54,1.407,dark);
+  }
   // ---- 绿化带：两侧长条 + 街侧短条 ----
   for (const s of [-1, 1]) {
     box(1.1, 0.3, D - 0.4, s * (W / 2 + 1.05), 0.15, -0.2, granite);

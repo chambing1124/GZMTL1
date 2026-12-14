@@ -233,12 +233,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
     const shadedStreet = this.station === 'XMK' || this.station === 'LSLY';
     this.streetSky = new Sky({
       ...(dusk ? DUSK_SKY : CLEAR_DAY),
-      sunDir: sunDirection(shadedStreet ? 144 : this.station === 'TYXL' ? 26 : 48, dusk ? 25 : this.station === 'TYXL' ? 37 : 32),
+      sunDir: sunDirection(shadedStreet ? 144 : this.station === 'TYXL' ? 19 : this.station==='DSK' ? 62 : this.station==='CJC'?33:48, dusk ? 25 : this.station === 'TYXL' ? 37 : 32),
       sunColor: dusk ? 0xffce98 : 0xffebd2, sunIntensity: LIGHT.sunIntensity,
-      hemiSky: 0xc8dffe, hemiGround: 0xa09385, hemiIntensity: LIGHT.hemiIntensity * (shadedStreet ? .82 : .9),
-      clouds: 0.5, envIntensity: 0.51,
-      zenith: dusk ? DUSK_SKY.zenith : 0x759dc1,
-      horizon: dusk ? DUSK_SKY.horizon : 0xd1d8dc,
+      hemiSky: 0xc8dffe, hemiGround: 0xa09385, hemiIntensity: LIGHT.hemiIntensity * (shadedStreet ? .94 : .99),
+      clouds: 0.62, envIntensity: 0.56,
+      zenith: dusk ? DUSK_SKY.zenith : 0x6596c5,
+      horizon: dusk ? DUSK_SKY.horizon : 0xc0d0e0,
     }, this.ctx.engine.preset.shadowMapSize);
     this.city = new CityScene({ ...this.ctx, interactor: new Interactor() }, this.streetSky);
     await this.city.load({ station: this.station, exitRef: ex.ref, spawn: ex.spawn }, (f) => progress(f * 0.75));
@@ -841,7 +841,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     buildStreetSurface(this.streetHost(), ex, ez, pf, this.streetMaps);
     // 街区远楼按立面材质合批，屋顶共用实例几何。
     // 近处交给细节楼，远处只有轮廓 + 雾，街道两头不会再"突然断掉"
-    buildSkyline(this.streetHost(), ex, ez);
+    const finishSkyline=buildSkyline(this.streetHost(), ex, ez);
     // 整条街廊的底层地面：一块铺到底，所有建筑/道具都有落脚点，路也不会"突然断掉"
     {
       const ground = new THREE.Shape();
@@ -1166,6 +1166,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
 
     // 讲解员要站在地标前
     }
+    finishSkyline();
     // 六个可出站站统一摆一座 D 口地铁亭（样式一致，站名按站取），
     // 站在街面就能认出"从哪下站"，进站口同时是回站交互点
     {
@@ -1208,7 +1209,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       }
       // Shared alpha-tested crowns have a natural silhouette without transparency sorting.
       const foliage = await this.ctx.assets.texture('/assets/textures/surfaces/T_Leaf_Card.png', {wrap:false});
-      addStreetTrees(this.scene, trees, 31, 1.24, foliage, f);
+      addStreetTrees(this.scene, trees, 19+this.station.charCodeAt(0), 1.21, foliage, f);
       if (this.station === 'TYXL') {
         // Mid-rise podiums frame the plaza, leaving the footpath down the centre open.
         for (const [offset,depth,height] of [[-19,50,25],[9,64,17],[-4,96,31]]) {
@@ -1223,6 +1224,33 @@ export default class StationWorld implements GameScene<'stationworld'> {
         }
         addStreetTrees(this.scene,avenue,77,1.15,foliage);
       }
+      // Stagger street frontages behind the entrance while keeping the landmark axis clear.
+      // Each occupied lot owns both its render footprint and its ground-level boundary.
+      const courts:Record<string,number[][]>={
+        DSK:[[18,31,15,14],[-8,46,17,12],[34,49,13,17],[29,27,13,16]],
+        CJC:[[21,10,12,11],[47,67,19,24],[29,32,14,16],[23,42,18,21],[-24,45,16,15],[8,91,18,24]],
+        XL:[[-22,34,18,17],[-4,49,15,9]],
+        LSLY:[[-24,40,18,24],[15,42,14,12],[32,55,15,31]],
+        XMK:[[20,34,17,17],[-12,43,14,21],[3,57,15,14]],
+        TYXL:[[27,38,14,16],[42,71,21,32],[66,103,17,41],[-35,89,21,46]]
+      };
+      const shadeTrees:[number,number][]=[];
+      for(const [offset,depth,w,h] of courts[this.station]??[]){
+        const x=kx+offset*f,z=kz-f*depth,d=12;
+        const free=!this.collision.segments().some(s=>s.enabled!==false &&
+          (s.y0??0)<2 && (s.y1??Infinity)>.2 &&
+          Math.min(s.ax,s.bx)<x+w/2+1 && Math.max(s.ax,s.bx)>x-w/2-1 &&
+          Math.min(s.az,s.bz)<z+d/2+1 && Math.max(s.az,s.bz)>z-d/2-1);
+        if(!free || this.collision.discs().some(o=>Math.abs(o.x-x)<w/2+1 && Math.abs(o.z-z)<d/2+1))continue;
+        const skin=this.station==='TYXL'?'office':this.station==='DSK'||(this.station==='XL'&&h<12)?'brick':'housing';
+        districtTower(this.scene,skin,x,z,w,h,d,depth,true).castShadow=true;
+        this.collision.addBox(x,z,w,d,0,.12,h+.12);
+        for(const dx of [-.32,.3]){
+          const tx=x+w*dx,tz=z+f*6.76;
+          shadeTrees.push([tx,tz]);this.collision.addDisc(tx,tz,.18,0,3.5);
+        }
+      }
+      if(shadeTrees.length)addStreetTrees(this.scene,shadeTrees,93,1.36,foliage);
       if (south || this.station === 'DSK' || this.station === 'CJC') {
         // Add a second residential layer behind the heritage street, away from landmark doors.
         for (const [offset,depth,h] of [[-33,69,29],[-12,83,31],[9,73,22],[31,86,37]]) {
@@ -1246,6 +1274,73 @@ export default class StationWorld implements GameScene<'stationworld'> {
           this.collision.addBox(x,z,22,14,0,0,h);
         }
       }
+      // Station-specific street furniture, away from the central pedestrian crossing.
+      const iron=new THREE.MeshStandardMaterial({color:0x40433e,metalness:.42,roughness:.55});
+      if(this.station==='XMK'||this.station==='TYXL'){
+        const poleX=kx+f*9.12, poleZ=kz+f*3.92;
+        this.box(.16,6.25,.16,poleX,3.25,poleZ,iron);
+        this.collision.addDisc(poleX,poleZ,.11,0,6.4);
+        this.box(.12,.12,1.65,poleX,6.32,poleZ+f*.76,iron);
+        this.box(.46,.14,.88,poleX,6.33,poleZ+f*1.73,iron);
+        if(this.station==='TYXL'){
+          this.box(.42,1.15,.32,poleX,3.36,poleZ+f*.14,iron);
+          for(let i=0;i<3;i++){
+            const lens=new THREE.Mesh(new THREE.CircleGeometry(.128,12),
+              new THREE.MeshBasicMaterial({color:i===0?0xeb6143:0x191e1b}));
+            lens.position.set(poleX,3.71-i*.35,poleZ+.308);this.scene.add(lens);
+          }
+        }else{
+          for(const dx of [-21,-42]){
+            this.box(.13,6.25,.13,poleX+dx,3.25,poleZ,iron);
+            this.collision.addDisc(poleX+dx,poleZ,.09,0,6.4);
+            for(const y of [5.55,5.78,6.01]){
+              const cable=new THREE.QuadraticBezierCurve3(new THREE.Vector3(poleX,y,poleZ),
+                new THREE.Vector3(poleX+dx/2,y-.91,poleZ),new THREE.Vector3(poleX+dx,y,poleZ));
+              this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(cable,10,.016,4),iron));
+            }
+          }
+        }
+      }
+      if(this.station==='XL'){
+        // Elevated conveyor bridge between the furnaces. Keep the walkable yard below clear.
+        const steel=new THREE.MeshStandardMaterial({color:0x56483a,roughness:.69,metalness:.63});
+        const z=kz-46;
+        for(const y of [18.8,20.6])this.box(29,.16,.42,kx+9,y,z,steel);
+        for(let i=0;i<16;i++){
+          const beam=this.box(.125,2.55,.19,kx-4.6+1.81*i,19.7,z,steel);
+          beam.rotation.z=i%2?.79:-.79;
+        }
+        for(const x of [kx-5.4,kx+23.4]){
+          this.box(.38,20.6,.38,x,10.3,z,steel);
+          this.collision.addBox(x,z,.38,.38,0,0,20.6);
+        }
+      }
+      if(['DSK','CJC','LSLY'].includes(this.station)){
+        const garden=this.station==='LSLY',brick=this.station==='DSK';
+        const masonry=new THREE.MeshStandardMaterial({
+          map:await this.ctx.assets.texture('/assets/textures/surfaces/T_Brick_Qing.png',{repeat:[4,1]}),
+          color:brick?0xff9976:0x908d82,roughness:.92});
+        const side=this.station==='CJC'?-1:1;
+        const x=kx+f*side*14.9,z=kz-f*3.1;
+        const h=garden?.43:brick?2.8:2.15;
+        this.box(12,h,.28,x,h/2,z,masonry);
+        this.box(12.2,.12,.44,x,h,z,iron);
+        for(let i=-6;i<=6;i+=3){
+          this.box(.36,h+.25,.4,x+i,(h+.25)/2,z,masonry);
+          this.box(.47,.11,.52,x+i,h+.28,z,iron);
+        }
+        if(garden){
+          for(let i=-40;i<=40;i++)this.box(.032,1.51,.032,x+i*.15,1.23,z,iron);
+          for(const y of [.66,1.85])this.box(12,.06,.06,x,y,z,iron);
+        }
+        this.collision.addBox(x,z,12.36,.36,0,0,garden?2:h+.25);
+        const grove:[number,number][]=[];
+        for(const dx of [-5,-1,4]){
+          grove.push([x+dx,z-f*1.35]);
+          this.collision.addDisc(x+dx,z-f*1.35,.21,0,3.7);
+        }
+        addStreetTrees(this.scene,grove,64,garden?1.63:1.36,foliage);
+      }
       const paint = (x:number,z:number,w:number,d:number) => {
         const slab = this.box(w, .012, d, x, .233, z, stripe, false);
         slab.receiveShadow = true;
@@ -1256,6 +1351,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
       for (let z = -rw / 2 + 0.55; z < rw / 2 - 0.25; z += 0.92)
         paint(kx - f*5.6, ez + z, 4.6, .43);
       for (const side of [-1,1]) paint(kx-f*5.6+side*3.15,ez+side*rw*.24,.23,rw*.46);
+      if(this.station==='TYXL'){
+        for(let i=-4;i<8;i++)paint(kx+3.8+i*6.2,ez,3.55,.16);
+      }
       (this as any).xmkBackAt = new THREE.Vector3(kx, 0.18, kz + f * 4.7);
       // 背景楼脚下没有地面（城市地面只铺到街边），所以整排楼看起来悬空——先补一块场地
       this.box(96, 0.12, 44, kx + 4, 0.06, kz + 22, new THREE.MeshStandardMaterial({ color: 0xb6b1a6, roughness: 0.95 }), false).receiveShadow = true;
@@ -2330,7 +2428,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
     };
     const sp = this.stationParams as any;
     if (sp.start === 'street' && this.metroAt) {
-      player.teleport(this.metroAt.x, this.metroAt.z + this.metroFacing * 14.5, this.metroFacing > 0 ? 0 : Math.PI);
+      const angled=this.station==='DSK';
+      player.teleport(this.metroAt.x+(angled?2.2:0), this.metroAt.z + this.metroFacing * (angled?15.1:14.5),
+        angled?.208:this.metroFacing > 0 ? 0 : Math.PI, angled?.058:this.station==='XL'?0:.024);
       player.position.y = 0.18;
     }
     else if (sp.start === 'street') { if (this.station === 'XL' && this.landmarkAt) { player.teleport(this.landmarkAt.x, this.origin.z - 2, 0, 0); } else if (this.station === 'CJC' && this.landmarkAt) { player.teleport(this.landmarkAt.x, this.origin.z - 12, 0, 0); } else { player.teleport(this.origin.x + 75, this.origin.z, -Math.PI / 2, 0); } player.position.y = 0.18; this.zone = 'street'; this.setGuideGoals(); }

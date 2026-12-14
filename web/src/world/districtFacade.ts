@@ -30,8 +30,8 @@ function facade(skin: Skin) {
       const a=x+(office?1:17), b=y+(office?2:25), w=office?126:91, h=office?104:71;
       rect('#282b2bd4',a-3,b-4,w+6,h+9);
       const grad=c.createLinearGradient(a,b,a,b+h);
-      grad.addColorStop(0,office?'#56768b':'#242c30');
-      grad.addColorStop(1,office?'#98bad1':'#627071');
+      grad.addColorStop(0,office?'#668599':'#242c30');
+      grad.addColorStop(1,office?'#a0bbcb':'#627071');
       c.fillStyle=grad; c.fillRect(a,b,w,h);
       gloss.fillStyle=office?'#313131':'#494949'; gloss.fillRect(a,b,w,h);
       for(let j=0;j<3;j++){
@@ -130,7 +130,7 @@ export function districtTower(scene:THREE.Scene, skin:Skin, x:number,z:number,w:
     const horizontal = side ? position.getZ(i)/d : position.getX(i)/w;
     const sheen = skin === 'office' ? .94+.19*Math.cos(horizontal*6+variant) : 1;
     const exposure = .91+.09*Math.sin(variant+horizontal*5+height*3);
-    const brightness=(.39+.61*Math.sqrt(height))*(side ? .83 : 1)*sheen*exposure;
+    const brightness=(.5+.56*Math.sqrt(height))*(side ? .83 : 1)*sheen*exposure;
     rgb.setXYZ(i,tone.r*brightness,tone.g*brightness,tone.b*brightness);
     if(normal.getY(i)) uv.setXY(i,.002,.002);
     else uv.setXY(i,uv.getX(i)*Math.round((side?d:w)/3.3)/4+.25*(variant%4),height*floors/4);
@@ -186,7 +186,7 @@ export function infillShops(scene:THREE.Scene, collision:import('../core/Collisi
   const rows = [104,125,148,173,196,219,244];
   for (const side of [1,-1]) {
     // Keep the heritage forecourts and Tianhuan's pedestrian axis open.
-    const lots=side>0 ? rows : cbd ? [12,34,105,131,155,179,204] : [165,189,212,237];
+    const lots=side>0 ? rows : cbd ? [34,105,131,155,179,204] : [165,189,212,237];
     for(const [i,dx] of lots.entries()){
       const x=ex+dx,z=ez+side*(front+8.5+(i%3)*1.4);
       const w=18,d=12;

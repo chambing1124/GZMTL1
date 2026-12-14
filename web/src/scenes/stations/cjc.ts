@@ -370,7 +370,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
         host.box(18, 7, 12, bx, 3.5, bz, wall);
         const rf = new THREE.Mesh(new THREE.ConeGeometry(10, 2.1, 4), tile);
         rf.rotation.y = Math.PI / 4; rf.position.set(bx, 8.05, bz); rf.scale.z = .58; host.scene.add(rf);
-        const fx = bx - side * 6.05;
+        const fx = bx - side * 9.05;
         for (const zz of [-4, 0, 4]) host.box(.24, 4.2, .24, fx, 2.1, bz + zz, wood);
         host.box(.12, 2.6, 10, fx - side * .06, 1.5, bz, glass, false);
         const st = textBoard([{ text: signNames[(i + (side > 0 ? 4 : 0)) % signNames.length], size: 52, color: '#f0dfb8', weight: 700 }], 640, 140, '#2c211b');

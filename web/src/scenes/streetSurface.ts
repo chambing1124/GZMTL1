@@ -38,7 +38,8 @@ export function buildStreetSurface(host: StreetHost, ex: number, ez: number, pf:
     asphalt.onBeforeCompile = shader => {
       shader.vertexShader = 'varying vec2 roadUv;\n' + shader.vertexShader.replace(
         '#include <uv_vertex>', '#include <uv_vertex>\nroadUv = uv;');
-      shader.fragmentShader = 'varying vec2 roadUv;\n' + shader.fragmentShader.replace(
+      shader.uniforms.pavementLight={value:host.station==='TYXL'?1.51:host.station==='CJC'?1.38:host.station==='LSLY'?1.3:1.14};
+      shader.fragmentShader = 'uniform float pavementLight; varying vec2 roadUv;\n' + shader.fragmentShader.replace(
         '#include <roughnessmap_fragment>', `
         #include <roughnessmap_fragment>
         float track = abs(abs(roadUv.y - .5) - .24);
@@ -48,7 +49,7 @@ export function buildStreetSurface(host: StreetHost, ex: number, ez: number, pf:
           + .28*sin(roadUv.x * 437.0 - roadUv.y * 13.0) + .6*(1.0-aggregate));
         roughnessFactor = mix(.76 + .19 * roughnessFactor, .68 - .26 * damp, wear * (.48 + .48 * damp));
         diffuseColor.rgb = mix(diffuseColor.rgb * vec3(1.15,1.04,.92), vec3(.145,.132,.114), .27);
-        diffuseColor.rgb *= 1.0 - wear * (.04 + .14 * damp);
+        diffuseColor.rgb *= pavementLight * (1.0 - wear * (.04 + .14 * damp));
         float edge = smoothstep(.24,.51,abs(roadUv.y-.5));
         float treeShade = .5+.5*sin(roadUv.x*258.+roadUv.y*5.+sin(roadUv.x*94.));
         diffuseColor.rgb *= 1.-edge*(.17+.17*treeShade);`);
@@ -87,7 +88,7 @@ export function buildStreetSurface(host: StreetHost, ex: number, ez: number, pf:
 }
 
 /** 远景轮廓楼：沿街两侧每 46m 一栋剪影楼，共用立面贴图，按材质合批 */
-export function buildSkyline(host: StreetHost, ex: number, ez: number): void {
+export function buildSkyline(host: StreetHost, ex: number, ez: number): () => void {
     {
       const mat = new THREE.MeshStandardMaterial({ color: 0x89877f, roughness: .86 });
       const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -102,18 +103,24 @@ export function buildSkyline(host: StreetHost, ex: number, ez: number): void {
         }
       }
       const m4 = new THREE.Matrix4();
-      cols.forEach((c, i) => {
+      const blocks=cols.map((c, i) => {
         const skin = host.station === 'TYXL' && i%3 ? 'office' : host.station === 'DSK' && i%2 ? 'brick' : 'housing';
-        districtTower(host.scene,skin,c.x,c.z,c.w,c.h,c.d,i);
-        host.collision.addBox(c.x,c.z,c.w,c.d,0,0,c.h);
+        return districtTower(host.scene,skin,c.x,c.z,c.w,c.h,c.d,i);
       });
-      const crown = new THREE.InstancedMesh(geo, mat, cols.length);
-      cols.forEach((c, i) => {
-        m4.makeScale(c.w * (i % 2 ? 0.52 : 0.72), 1.6 + i % 3, c.d * 0.6);
-        m4.setPosition(c.x + 1, c.h + 0.75, c.z);
-        crown.setMatrixAt(i, m4);
-      });
-      host.scene.add(crown);
+      // Landmark builders can hide towers or clear a rectangular plaza. Resolve
+      // roofs and wall footprints together only after those edits are complete.
+      return () => {
+        const visible=cols.filter((_,i)=>blocks[i].visible && blocks[i].parent===host.scene);
+        if(!visible.length)return;
+        const crown = new THREE.InstancedMesh(geo, mat, visible.length);
+        visible.forEach((c, i) => {
+          host.collision.addBox(c.x,c.z,c.w,c.d,0,.12,c.h+.12);
+          m4.makeScale(c.w * (i % 2 ? 0.52 : 0.72), 1.6 + i % 3, c.d * 0.6);
+          m4.setPosition(c.x + 1, c.h + 0.75, c.z);
+          crown.setMatrixAt(i, m4);
+        });
+        host.scene.add(crown);
+      };
     }
 }
 
@@ -127,6 +134,7 @@ export interface StreetState {
 export function buildStreetFurniture(host: StreetHost, ex: number, ez: number, rw: number, sw: number, pf: StreetProfile, state: StreetState, foliage?: THREE.Texture): void {
     state.crossings = [ex + 14, ex + 78, ex + 146];
     state.crossings.forEach((cx, i) => {
+      for(const side of [-1,1])host.collision.addDisc(cx,ez+side*(rw/2+1.4),.075,0,4);
       addCrosswalk(host.scene, cx, ez, rw);
       const sig = addTrafficLights(host.scene, cx, ez, rw); state.signals.push({ red: sig.red, green: sig.green, offset: i * 3.1 });
     });
@@ -140,7 +148,7 @@ export function buildStreetFurniture(host: StreetHost, ex: number, ez: number, r
     }
     addStreetTrees(host.scene, treePts, 11 + host.station.length, Math.max(.91,pf.canopy), foliage);
     // 街道陈设（防撞柱/长椅/垃圾桶/公交站/盲道/路名牌），六站共用
-    addStreetDressing(host.scene, ex, ez, rw, pf.walk);
+    addStreetDressing(host.scene, ex, ez, rw, pf.walk, host.collision);
     // 寺院一侧（z 变小的一侧）是殿前台基，停车会压在台阶上"悬空"，XMK 只停路南
     const carSpots: Array<[number, number, number]> = [[ex + 30, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 44, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 64, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 82, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 112, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 130, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 154, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 172, ez + (rw / 2 - 2.3), -Math.PI / 2]];
     const parked = host.station === 'XMK' ? carSpots.filter(p => p[1] > ez) : carSpots;

@@ -47,12 +47,13 @@ export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number
   scene.add(trunk);
   if (!foliage) { scene.add(crown); return; }
   const leaves = new THREE.MeshStandardMaterial({
-    map: foliage, color: 0xdfdfcb, emissiveMap:foliage, emissive:0x4f5642, emissiveIntensity:.34, side: THREE.DoubleSide, alphaTest: 0.48, roughness: 0.85
+    map: foliage, color: 0xcdc5ae, emissiveMap:foliage, emissive:0x4f5642, emissiveIntensity:.34, side: THREE.DoubleSide, alphaTest: 0.61, roughness: 0.85
   });
-  const layers = facing ? 22 : 11;
+  const layers = facing ? 34 : 13;
   const cards = new THREE.InstancedMesh(leafCardGeometry(), leaves, points.length * layers);
   const branchMaterial = new THREE.MeshStandardMaterial({ color: 0x584535, roughness:.92 });
-  const wood = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.14,2,7), branchMaterial, points.length * 5);
+  const wood = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.14,2,7), branchMaterial, points.length * 15);
+  const sprays = facing ? makeLeafSprays(points.length,seed) : undefined;
   const axis = new THREE.Vector3(0,1,0);
   points.forEach(([x,z],i) => {
     trunk.getMatrixAt(i,m);
@@ -61,22 +62,40 @@ export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number
     for (let j = 0; j < layers; j++) {
       const a = j*2.4+i+r()*.38;
       const t = j/(layers-1);
-      const spread = (.57+r()*.75)*(1-.68*t*t)*scale;
-      const pos = new THREE.Vector3(x + lean*t + Math.cos(a)*spread, (2.68+t*1.94+r()*.67)*scale, z + Math.sin(a)*spread);
+      const spread = (.53+r()*1.23)*(1-.56*t*t)*scale;
+      const pos = new THREE.Vector3(x + lean*t + Math.cos(a)*spread, (2.55+t*2.07+r()*.72)*scale, z + Math.sin(a)*spread);
       if (j < 5) {
         const base = new THREE.Vector3(x,(1.45+.17*j)*scale,z);
         const delta = pos.clone().sub(base);
-        wood.setMatrixAt(i*5+j,m.compose(base.lerp(pos,.5), new THREE.Quaternion().setFromUnitVectors(axis,delta.clone().normalize()),
+        wood.setMatrixAt(i*15+j,m.compose(base.lerp(pos,.5), new THREE.Quaternion().setFromUnitVectors(axis,delta.clone().normalize()),
           new THREE.Vector3(.44,delta.length()*.5,.51)));
       }
-      const width = (facing ? 1.28+r()*.97 : 1.57+r()*.84)*scale;
+      // Forks reach the individual leaf clusters, leaving daylight between them.
+      if(j<10){
+        const fork = new THREE.Vector3(x,(1.8+.04*j)*scale,z);
+        fork.x+=Math.sin(a)*.035;
+        fork.z-=Math.cos(a)*.035;
+        const delta=pos.clone().sub(fork);
+        wood.setMatrixAt(i*15+5+j,m.compose(fork.lerp(pos,.5),
+          new THREE.Quaternion().setFromUnitVectors(axis,delta.clone().normalize()),
+          new THREE.Vector3(.24,delta.length()*.5,.24)));
+      }
+      if(sprays && j%2===0){
+        const reach=.35*scale;
+        const end=pos.clone().add(new THREE.Vector3(Math.cos(a)*reach,.04,Math.sin(a)*reach));
+        sprays.setMatrixAt(i*17+j/2,m.compose(end,new THREE.Quaternion().setFromEuler(
+          new THREE.Euler(Math.sin(a)*.52,a,Math.cos(a)*.36)),new THREE.Vector3(scale,scale,scale)));
+      }
+      const width = (facing ? 1.04+r()*.86 : 1.43+r()*.81)*scale;
       cards.setMatrixAt(i*layers+j,m.compose(pos,new THREE.Quaternion().setFromEuler(new THREE.Euler(.76*r()-.38,Math.PI/2-a,.94*r()-.47)),
         new THREE.Vector3(width,width*(.72+r()*.27),1)));
-      const tint = new THREE.Color(0x89977a).lerp(new THREE.Color(0xfff4c3),Math.min(1,t+.14*r()));
+      const tint = new THREE.Color(0x687464).lerp(new THREE.Color(0xffefd0),Math.min(1,t+.14*r()));
       cards.setColorAt(i*layers+j,tint);
     }
   });
-  if (facing) {
+  if (facing && sprays) {
+    sprays.receiveShadow=true;
+    scene.add(sprays);
     // Dappled contact under the canopy remains visible when shadow maps are disabled.
     const c=document.createElement('canvas'); c.width=c.height=128;
     const ctx=c.getContext('2d')!;
@@ -292,7 +311,7 @@ export function addTrafficLights(scene: THREE.Scene, ex: number, ez: number, roa
  * 街道陈设：这是"真实感"最便宜的一档——防撞柱、长椅、垃圾桶、公交站亭、盲道、路名牌。
  * 重复件一律用 InstancedMesh，整条街只多 5~6 个 drawcall。
  */
-export function addStreetDressing(scene: THREE.Scene, ex: number, ez: number, roadWidth = 14, walk = 2.2) {
+export function addStreetDressing(scene: THREE.Scene, ex: number, ez: number, roadWidth = 14, walk = 2.2, collision?: import('../core/Collision').CollisionWorld) {
   const curbZ = roadWidth / 2;
   const walkZ = curbZ + walk / 2;
   const steel = new THREE.MeshStandardMaterial({ color: 0x8d9496, roughness: 0.42, metalness: 0.65 });
@@ -312,6 +331,7 @@ export function addStreetDressing(scene: THREE.Scene, ex: number, ez: number, ro
     for (const side of [-1, 1]) {
       m4.makeTranslation(x, 0.57, ez + side * (curbZ + 0.35));
       bollard.setMatrixAt(k++, m4);
+      collision?.addDisc(x,ez+side*(curbZ+.35),.105,.18,.96);
     }
   }
   bollard.instanceMatrix.needsUpdate = true;
@@ -321,7 +341,9 @@ export function addStreetDressing(scene: THREE.Scene, ex: number, ez: number, ro
   for (let i = 0; i < 4; i++) {
     const x = ex + 26 + i * 34, z = ez + (walkZ - 0.15);
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 0.52), wood)).position.set(0, 0.45, 0);
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(1.9,.09,.52),wood);
+    seat.position.y=.45; g.add(seat);
+    collision?.addBox(x,z,1.9,.52,0,.3,1.27);
     const back = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.5, 0.08), wood); back.position.set(0, 0.72, -0.22); g.add(back);
     for (const dx of [-0.78, 0.78]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.46), dark); leg.position.set(dx, 0.23, 0); g.add(leg);
@@ -332,6 +354,7 @@ export function addStreetDressing(scene: THREE.Scene, ex: number, ez: number, ro
   // 3) 垃圾桶：2 个，靠柱子位置
   for (const x of [ex + 40, ex + 96]) {
     const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.8, 10), dark);
+    collision?.addDisc(x,ez-walkZ+.1,.28,.2,1.06);
     bin.position.set(x, 0.6, ez - (walkZ - 0.1)); bin.castShadow = true; scene.add(bin);
     const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 10), steel);
     lid.position.set(x, 1.02, ez - (walkZ - 0.1)); scene.add(lid);
@@ -344,9 +367,12 @@ export function addStreetDressing(scene: THREE.Scene, ex: number, ez: number, ro
     roof.position.set(bx, 2.55, bz); roof.castShadow = true; scene.add(roof);
     for (const dx of [-2.3, 2.3]) {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.5, 0.09), steel);
+      collision?.addDisc(bx+dx,bz,.06,0,2.5);
       post.position.set(bx + dx, 1.25, bz); scene.add(post);
     }
     const glass = new THREE.Mesh(new THREE.BoxGeometry(5.0, 1.6, 0.05), new THREE.MeshPhysicalMaterial({ color: 0xcfe4e8, roughness: 0.1, transparent: true, opacity: 0.25 }));
+    collision?.addSegment(bx-2.5,bz-.7,bx+2.5,bz-.7,.75,2.35);
+    collision?.addBox(bx,bz-.5,3.2,.4,0,.51,.59);
     glass.position.set(bx, 1.55, bz - 0.7); scene.add(glass);
     const seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 0.4), wood); seat.position.set(bx, 0.55, bz - 0.5); scene.add(seat);
     const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.08), new THREE.MeshStandardMaterial({ color: 0x2f5f86, roughness: 0.6 }));
@@ -372,6 +398,31 @@ export function addStreetDressing(scene: THREE.Scene, ex: number, ez: number, ro
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.24), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, side: THREE.DoubleSide }));
     plate.position.set(cx - 2.2, 2.28, ez - (walkZ - 0.2)); scene.add(plate);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.3, 6), steel);
+    collision?.addDisc(cx-2.2,ez-walkZ+.2,.04,0,2.3);
     post.position.set(cx - 2.2, 1.15, ez - (walkZ - 0.2)); scene.add(post);
   }
+}
+
+function makeLeafSprays(count:number,seed:number){
+  // Near trees carry a second, open silhouette of individual leaf sprays.
+  // Share one folded leaf geometry across the entire row; no per-frame updates.
+  const sprayGeo=new THREE.BufferGeometry();
+  const verts:number[]=[], tones:number[]=[];
+  const leafRandom=rnd(seed+171);
+  for(let k=0;k<164;k++){
+    const a=leafRandom()*6.283, radial=Math.sqrt(leafRandom())*.68;
+    const x=Math.cos(a)*radial,z=Math.sin(a)*radial;
+    const y=.42-radial*.52+leafRandom()*.32;
+    const len=.045+.085*leafRandom(), dx=len*Math.cos(a),dz=len*Math.sin(a);
+    const droop=(leafRandom()-.7)*len;
+    verts.push(x,y,z,x+dx*.45-dz*.27,y+.014,z+dz*.45+dx*.27,x+dx,y+droop,z+dz,
+      x,y,z,x+dx,y+droop,z+dz,x+dx*.45+dz*.27,y+.014,z+dz*.45-dx*.27);
+    const tint=new THREE.Color(0x34412a).lerp(new THREE.Color(0xa29c5d),leafRandom()**2);
+    for(let n=0;n<6;n++)tones.push(tint.r,tint.g,tint.b);
+  }
+  sprayGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  sprayGeo.setAttribute('color',new THREE.Float32BufferAttribute(tones,3));
+  sprayGeo.computeVertexNormals();
+  const sprays=new THREE.InstancedMesh(sprayGeo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),count*17);
+  return sprays;
 }
