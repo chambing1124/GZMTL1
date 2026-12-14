@@ -1,3 +1,5 @@
+import { trainLed, ledText } from '../world/trainLed';
+import { announceStop, stopAnnouncements } from '../world/announce';
 import * as THREE from 'three';
 import type { ArrivalHandoff, Prepared, SceneContext } from './types';
 import { ACCEL, BRAKE, HANDOFF_DIST } from '../world/train';
@@ -13,6 +15,7 @@ export class StationService {
   timer: number;
   distance = -HANDOFF_DIST;
   private duration = 0;
+  private approachDistance = HANDOFF_DIST;
   private elapsed = 0;
   private aperture = 0;
   private doors: THREE.Object3D[] = [];
@@ -41,10 +44,13 @@ export class StationService {
     const parent = this.car.parent!;
     this.car.removeFromParent();
     parent.add(car);
-    this.distance = -arrival.remaining;
+    const stopped = arrival.remaining <= 0.03;
+    this.distance = stopped ? 0 : -arrival.remaining;
+    this.aperture = 0;
     this.bind(car);
-    this.approach(arrival.v);
     this.aboard = true;
+    if (stopped) this.openAtStop();
+    else this.approach(arrival.v);
     const p = arrival.pose;
     this.ctx.player.teleport(car.position.x + this.dir * p.u, this.z - this.dir * p.w,
       Math.atan2(-this.dir * p.fx, this.dir * p.fw), p.pitch);
@@ -54,7 +60,15 @@ export class StationService {
   private approach(v: number) {
     this.phase = 'arriving';
     this.elapsed = 0;
-    this.duration = 2 * HANDOFF_DIST / Math.max(1, v);
+    this.approachDistance = -this.distance;
+    this.duration = 2 * this.approachDistance / Math.max(1, v);
+  }
+
+  private openAtStop() {
+    this.phase = 'open';
+    this.timer = 16;
+    const station = this.ctx.line.stations.find(s => s.key === this.from);
+    if (this.aboard && station) announceStop(station, 'arrived');
   }
 
   private doorway(x: number) {
@@ -83,7 +97,7 @@ export class StationService {
   update(dt: number, oldZ: number, oldX = this.ctx.player.position.x) {
     if (this.suspended) return;   // 同场景行驶接管后，服务不再写车厢位置（否则会被 distance≤150 钳死在半路）
     const p = this.ctx.player.position;
-    const underground = p.y < this.floor + 4;
+    const underground = p.y < this.floor + 1.2;
     const before = this.distance;
     const platformEdge = this.z - this.dir * 1.54;
     const oldSide = (oldZ - platformEdge) * this.dir;
@@ -95,6 +109,7 @@ export class StationService {
         else if (side > 0) this.aboard = true;
       } else if (this.aboard && side <= 0 && open) {
         this.aboard = false;
+        stopAnnouncements();
         this.ctx.nav.discard(this.ride);
         this.ride = null;
       } else if (this.aboard) {
@@ -116,8 +131,8 @@ export class StationService {
       if (this.timer <= 0) this.approach(Math.sqrt(2 * BRAKE * HANDOFF_DIST));
     } else if (this.phase === 'arriving') {
       this.elapsed += dt;
-      this.distance = -HANDOFF_DIST * Math.pow(Math.max(0, 1 - this.elapsed / this.duration), 2);
-      if (this.distance === 0) { this.phase = 'open'; this.timer = 16; }
+      this.distance = -this.approachDistance * Math.pow(Math.max(0, 1 - this.elapsed / this.duration), 2);
+      if (this.distance === 0) this.openAtStop();
     } else if (this.phase === 'open') {
       if (this.aboard && this.to && !this.ride) this.ride = this.ctx.nav.prepare('ride', { from: this.from, to: this.to, direction: this.dir });
       this.timer -= dt;
@@ -142,6 +157,13 @@ export class StationService {
     }
     for (const d of this.screens) d.obj.position.x = d.base + d.slide * 0.94 * this.aperture;
     const visible = underground && this.phase !== 'waiting';
+    if (visible) {
+      const current = this.ctx.line.stations.find(s => s.key === this.from)!;
+      const next = this.ctx.line.stations.find(s => s.key === this.to);
+      const leaving = next && (this.phase === 'leaving' || this.phase === 'closing');
+      trainLed(this.car, ledText(this.dir, leaving ? 'next' : this.phase === 'arriving' ? 'approach' : 'arrived',
+        leaving ? next.name : current.name), dt);
+    }
     if (visible !== this.visible) { setGroupVisible(this.car, visible); this.visible = visible; }
     // 发车即交接：车厢与玩家一起交给 RideScene，行驶途中不再换场景
     if (this.phase !== 'leaving' || this.distance > 0.6) return;

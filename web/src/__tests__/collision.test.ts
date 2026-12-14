@@ -84,3 +84,22 @@ test('圆形障碍跨格登记：站在柱子边缘也能被检出', () => {
   const hit = w.resolve({ x: -0.9, y: 0, z: 3.0 }, 0.3);
   assert.equal(hit, true, '圆心在邻格时也必须能查到');
 });
+
+test('street cuts retain gate handles, disabled wall fragments, discs and other floors', () => {
+  const world = new CollisionWorld();
+  const gate = world.addSegment(-1,0,1,0,-5,-2);
+  gate.enabled = false;
+  world.addSegment(-4,0,4,0,0,3).enabled = false;
+  world.addDisc(5, 2, 0.4);
+  world.setDynamic([{x:8,z:1,r:0.25}]);
+  world.cutRect(-1,-1,1,1,s => s.y0 === 0);
+  world.filterSegments(() => true);
+  assert.equal(world.segments().length, 3);
+  assert.ok(world.segments().includes(gate));
+  assert.equal(world.resolve({x:3,y:0,z:0.1}, 0.3), false);
+  assert.equal(world.resolve({x:0,y:-5,z:0.1}, 0.3), false);
+  gate.enabled = true;
+  assert.equal(world.resolve({x:0,y:-5,z:0.1}, 0.3), true);
+  assert.equal(world.resolve({x:5,y:0,z:2.1}, 0.3), true);
+  assert.equal(world.dynamicCount, 1);
+});

@@ -96,10 +96,7 @@ export class CollisionWorld {
   /** Keep only segments matching predicate; rebuilds the spatial buckets. */
   filterSegments(predicate: (s: Seg) => boolean) {
     const kept = this.all.filter(predicate);
-    const keepDiscs = this.discList.slice();
-    this.clear();
-    for (const s of kept) this.addSegment(s.ax, s.az, s.bx, s.bz, s.y0, s.y1);
-    for (const d of keepDiscs) this.addDisc(d.x, d.z, d.r, d.y0, d.y1);
+    this.reindex(kept);
   }
 
   /**
@@ -107,11 +104,12 @@ export class CollisionWorld {
    * 旧的 filterSegments 是按整段删除：一条横穿院子的长墙会被整体删掉，
    * 于是院子外侧留下缺口（空气墙/穿墙的常见来源）。这里做 Liang–Barsky 裁剪。
    */
-  cutRect(x0: number, z0: number, x1: number, z1: number) {
+  cutRect(x0: number, z0: number, x1: number, z1: number, include?: (s: Seg) => boolean) {
     const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
     const minZ = Math.min(z0, z1), maxZ = Math.max(z0, z1);
     const out: Seg[] = [];
     for (const s of this.all) {
+      if (include && !include(s)) { out.push(s); continue; }
       const dx = s.bx - s.ax, dz = s.bz - s.az;
       if (Math.abs(dx) < 1e-6 && Math.abs(dz) < 1e-6) {
         // 退化成点：在矩形内就丢，否则保留
@@ -131,13 +129,10 @@ export class CollisionWorld {
         else { if (t < t0) keep = false; else if (t < t1) t1 = t; }
       }
       if (!keep || t0 >= t1) { out.push(s); continue; }   // 与矩形无交
-      if (t0 > 1e-4) out.push({ ax: s.ax, az: s.az, bx: s.ax + dx * t0, bz: s.az + dz * t0, y0: s.y0, y1: s.y1 });
-      if (t1 < 1 - 1e-4) out.push({ ax: s.ax + dx * t1, az: s.az + dz * t1, bx: s.bx, bz: s.bz, y0: s.y0, y1: s.y1 });
+      if (t0 > 1e-4) out.push({ ...s, ax: s.ax, az: s.az, bx: s.ax + dx * t0, bz: s.az + dz * t0, y0: s.y0, y1: s.y1 });
+      if (t1 < 1 - 1e-4) out.push({ ...s, ax: s.ax + dx * t1, az: s.az + dz * t1, bx: s.bx, bz: s.bz, y0: s.y0, y1: s.y1 });
     }
-    const discs = this.discList.slice();
-    this.clear();
-    for (const s of out) this.addSegment(s.ax, s.az, s.bx, s.bz, s.y0, s.y1);
-    for (const d of discs) this.addDisc(d.x, d.z, d.r, d.y0, d.y1);
+    this.reindex(out);
   }
 
   addSegment(ax: number, az: number, bx: number, bz: number, y0?: number, y1?: number): Seg {
@@ -146,6 +141,18 @@ export class CollisionWorld {
     // 退化成点的墙段没有碰撞意义，却会被当作 80m 高的"空气墙"拦人（CJC 曾出现 30 多段）
     if (Math.hypot(bx - ax, bz - az) < 0.05) return { ax, az, bx, bz, y0, y1 } as Seg;
     const s: Seg = y0 === undefined && y1 === undefined ? { ax, az, bx, bz } : { ax, az, bx, bz, y0, y1 };
+    return this.indexSegment(s);
+  }
+
+  private reindex(segments: Seg[]) {
+    // Rebuilding walls must not invalidate door handles, moving obstacles or discs.
+    this.cells.clear();
+    this.all = [];
+    for (const s of segments) this.indexSegment(s);
+  }
+
+  private indexSegment(s: Seg) {
+    const { ax, az, bx, bz } = s;
     this.all.push(s);
     const c = this.cell;
     const x0 = Math.floor(Math.min(ax, bx) / c), x1 = Math.floor(Math.max(ax, bx) / c);
@@ -296,6 +303,7 @@ export class CollisionWorld {
       const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
       let t = len2 > 1e-9 ? ((d.x - ax) * dx + (d.z - az) * dz) / len2 : 0;
       t = t < 0 ? 0 : t > 1 ? 1 : t;
+      if (t === 0 && len2 > 0) continue; // moving away or tangent
       if (Math.hypot(ax + dx * t - d.x, az + dz * t - d.z) < d.r + radius) return true;
     }
     for (const s of this.near((ax + bx) / 2, (az + bz) / 2, r / 2 + radius + 0.5)) {
@@ -318,7 +326,14 @@ function segNear(p0x: number, p0z: number, p1x: number, p1z: number, q0x: number
     t = t < 0 ? 0 : t > 1 ? 1 : t;
     return Math.hypot(x - (ax + dx * t), z - (az + dz * t));
   };
-  return ptSeg(p0x, p0z, q0x, q0z, q1x, q1z) <= r
+  const start = ptSeg(p0x, p0z, q0x, q0z, q1x, q1z);
+  // A capsule touching a wall must still be able to slide along it or step away.
+  if (start <= r + 1e-7 && (p1x !== p0x || p1z !== p0z)) {
+    const x = q1x-q0x, z = q1z-q0z;
+    const t = Math.max(0,Math.min(1,((p0x-q0x)*x+(p0z-q0z)*z)/(x*x+z*z || 1)));
+    if ((p0x-q0x-t*x)*(p1x-p0x)+(p0z-q0z-t*z)*(p1z-p0z) >= -1e-10 && start > 1e-7) return false;
+  }
+  return start <= r
     || ptSeg(p1x, p1z, q0x, q0z, q1x, q1z) <= r
     || ptSeg(q0x, q0z, p0x, p0z, p1x, p1z) <= r
     || ptSeg(q1x, q1z, p0x, p0z, p1x, p1z) <= r;

@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const rnd = (seed: number) => { let s = seed * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); };
 
-export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number]>, seed = 3, canopyScale = 1) {
+export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number]>, seed = 3, canopyScale = 1, foliage?: THREE.Texture) {
   const r = rnd(seed);
   const trunkGeo = new THREE.CylinderGeometry(0.13, 0.18, 2.4, 6); trunkGeo.translate(0, 1.2, 0);
   const crownGeo = new THREE.IcosahedronGeometry(0.95, 1); crownGeo.scale(1, 1.2, 1); crownGeo.translate(0, 3.25, 0);
@@ -17,7 +17,34 @@ export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number
   });
   trunk.castShadow = crown.castShadow = true; trunk.receiveShadow = crown.receiveShadow = true;
   trunk.instanceMatrix.needsUpdate = true; crown.instanceMatrix.needsUpdate = true;
-  scene.add(trunk, crown);
+  scene.add(trunk);
+  if (!foliage) { scene.add(crown); return; }
+  const leaves = new THREE.MeshStandardMaterial({
+    map: foliage, color: 0xe6e3c1, side: THREE.DoubleSide, alphaTest: 0.36, roughness: 0.85
+  });
+  const cards = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1), leaves, points.length * 9);
+  const wood = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.14,2,7), trunk.material, points.length * 3);
+  const axis = new THREE.Vector3(0,1,0);
+  points.forEach(([x,z],i) => {
+    trunk.getMatrixAt(i,m);
+    const scale = m.getMaxScaleOnAxis();
+    for (let j = 0; j < 9; j++) {
+      const a = j * 2.4 + i;
+      const spread = (j < 6 ? .88 : .36) * scale;
+      const pos = new THREE.Vector3(x + Math.cos(a)*spread, ((j < 6 ? 2.83 : 3.65)+r()*.55)*scale, z + Math.sin(a)*spread);
+      if (j < 3) {
+        const base = new THREE.Vector3(x,1.83*scale,z);
+        const delta = pos.clone().sub(base);
+        wood.setMatrixAt(i*3+j,m.compose(base.lerp(pos,.5), new THREE.Quaternion().setFromUnitVectors(axis,delta.clone().normalize()),
+          new THREE.Vector3(.69,delta.length()*.42,.69)));
+      }
+      cards.setMatrixAt(i*9+j,m.compose(pos,new THREE.Quaternion().setFromEuler(new THREE.Euler(.42*r()-.21,a,.6*r()-.3)),
+        new THREE.Vector3((2.3+r()*.7)*scale,(1.9+r()*.6)*scale,1)));
+      cards.setColorAt(i*9+j,new THREE.Color(j < 6 ? 0xadb89d : 0xfff4c4));
+    }
+  });
+  cards.castShadow = cards.receiveShadow = wood.castShadow = wood.receiveShadow = true;
+  scene.add(cards,wood);
 }
 
 function carGeo(color: number, kind: 'sedan' | 'suv' | 'van' = 'sedan') {
@@ -55,9 +82,14 @@ function carGeo(color: number, kind: 'sedan' | 'suv' | 'van' = 'sedan') {
   return g2;
 }
 
-export function addParkedCars(scene: THREE.Scene, points: Array<[number, number, number]>) {
+export function addParkedCars(scene: THREE.Scene, points: Array<[number, number, number]>, collision?: import("../core/Collision").CollisionWorld) {
   const colors = [0x8b2f2b, 0x263b4a, 0xd7d3c8, 0x31383b, 0x5d6b4a];
-  points.forEach(([x, z, rot], i) => { const c = carGeo(colors[i % colors.length], (['sedan', 'suv', 'van'] as const)[i % 3]); c.position.set(x, 0.22, z); c.rotation.y = rot; scene.add(c); });
+  points.forEach(([x, z, rot], i) => { const c = carGeo(colors[i % colors.length], (['sedan', 'suv', 'van'] as const)[i % 3]); c.position.set(x, 0.22, z); c.rotation.y = rot; scene.add(c);
+    if (collision) {
+      const bounds = new THREE.Box3().setFromObject(c);
+      collision.addBox(x, z, bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z, 0, 0, bounds.max.y);
+    }
+  });
 }
 
 export function addCrosswalk(scene: THREE.Scene, ex: number, ez: number, roadWidth = 14) {

@@ -3,6 +3,7 @@ import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts,
 
 /** 街道表面与远景轮廓楼：与具体站点无关的通用几何 */
 export interface StreetHost {
+  readonly collision: import('../core/Collision').CollisionWorld;
   readonly scene: THREE.Scene;
   readonly station: string;
   box(w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material, cast?: boolean): THREE.Mesh;
@@ -32,7 +33,7 @@ export function buildStreetSurface(host: StreetHost, ex: number, ez: number, pf:
     const asphalt = new THREE.MeshStandardMaterial({ color: maps.roadMap ? 0xffffff : 0x3d4244, roughness: 0.92, metalness: 0, map: maps.roadMap ?? null, normalMap: maps.roadNormal ?? null, roughnessMap: maps.roadRough ?? null });
     // The continuous UV across the carriageway is independent of the repeated grain texture.
     asphalt.name = 'street-asphalt';
-    asphalt.normalScale.setScalar(0.46);
+    asphalt.normalScale.setScalar(0.28);
     asphalt.onBeforeCompile = shader => {
       shader.vertexShader = 'varying vec2 roadUv;\n' + shader.vertexShader.replace(
         '#include <uv_vertex>', '#include <uv_vertex>\nroadUv = uv;');
@@ -41,9 +42,12 @@ export function buildStreetSurface(host: StreetHost, ex: number, ez: number, pf:
         #include <roughnessmap_fragment>
         float track = abs(abs(roadUv.y - .5) - .24);
         float wear = 1.0 - smoothstep(.009, .036, abs(track - .052));
-        float damp = smoothstep(.35, .9, sin(roadUv.x * 156.0 + roadUv.y * 5.0));
-        roughnessFactor = mix(.76 + .19 * roughnessFactor, .64 - .16 * damp, wear * (.48 + .48 * damp));
-        diffuseColor.rgb *= 1.0 - wear * (.045 + .07 * damp);`);
+        float aggregate = roughnessFactor;
+        float damp = smoothstep(.32, .88, .55*sin(roadUv.x * 156.0 + roadUv.y * 5.0)
+          + .28*sin(roadUv.x * 437.0 - roadUv.y * 13.0) + .6*(1.0-aggregate));
+        roughnessFactor = mix(.76 + .19 * roughnessFactor, .68 - .26 * damp, wear * (.48 + .48 * damp));
+        diffuseColor.rgb = mix(diffuseColor.rgb * vec3(1.15,1.04,.92), vec3(.145,.132,.114), .27);
+        diffuseColor.rgb *= 1.0 - wear * (.04 + .14 * damp);`);
     };
     const road = new THREE.Mesh(new THREE.PlaneGeometry(693, rw), asphalt);
     road.rotation.x = -Math.PI / 2;
@@ -108,7 +112,7 @@ export interface StreetState {
   traffic: ReturnType<typeof addMovingCars>;
 }
 
-export function buildStreetFurniture(host: StreetHost, ex: number, ez: number, rw: number, sw: number, pf: StreetProfile, state: StreetState): void {
+export function buildStreetFurniture(host: StreetHost, ex: number, ez: number, rw: number, sw: number, pf: StreetProfile, state: StreetState, foliage?: THREE.Texture): void {
     state.crossings = [ex + 14, ex + 78, ex + 146];
     state.crossings.forEach((cx, i) => {
       addCrosswalk(host.scene, cx, ez, rw);
@@ -122,13 +126,15 @@ export function buildStreetFurniture(host: StreetHost, ex: number, ez: number, r
       const tx = ex + 10 + i * pf.tree; if (lampXs.some((lx) => Math.abs(lx - tx) < 6.0)) continue;
       treePts.push([tx, ez + side * (rw / 2 + sw * 0.68)]);
     }
-    addStreetTrees(host.scene, treePts, 11 + host.station.length, pf.canopy);
+    addStreetTrees(host.scene, treePts, 11 + host.station.length, pf.canopy, foliage);
     // 街道陈设（防撞柱/长椅/垃圾桶/公交站/盲道/路名牌），六站共用
     addStreetDressing(host.scene, ex, ez, rw, pf.walk);
     // 寺院一侧（z 变小的一侧）是殿前台基，停车会压在台阶上"悬空"，XMK 只停路南
     const carSpots: Array<[number, number, number]> = [[ex + 30, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 44, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 64, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 82, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 112, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 130, ez + (rw / 2 - 2.3), -Math.PI / 2], [ex + 154, ez - (rw / 2 - 2.3), Math.PI / 2], [ex + 172, ez + (rw / 2 - 2.3), -Math.PI / 2]];
     const parked = host.station === 'XMK' ? carSpots.filter(p => p[1] > ez) : carSpots;
-    addParkedCars(host.scene, parked);
+    for (const x of lampXs) host.collision.addDisc(x, ez + rw / 2 + sw * .55, .09, 0, 5);
+    for (const [x, z] of treePts) host.collision.addDisc(x, z, .17, 0, 2.4);
+    addParkedCars(host.scene, parked, host.collision);
     const shade = contactShade();
     const footprint = (x: number, y: number, z: number, width: number, depth: number) => {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), shade);

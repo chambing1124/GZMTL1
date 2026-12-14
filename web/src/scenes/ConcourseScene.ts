@@ -137,7 +137,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
       const target = now < this.passages[f.pass].until ? 1 : 0;
       f.open += (target - f.open) * Math.min(1, dt * 8);
       f.obj.scale.z = 1 - 0.85 * f.open;
-      f.obj.position.z = f.z + f.side * 0.22 * f.open;
+      f.obj.position.z = f.z + f.side * 0.37 * f.open;
     }
   }
 
@@ -220,11 +220,11 @@ export class ConcourseScene implements GameScene<'concourse'> {
   private async buildHall() {
     const g = new THREE.Group();
     g.name = 'concourse_hall';
-    const floor = new THREE.MeshStandardMaterial({ color: 0xd9d6d0, roughness: 0.55, map: (await this.tex('T_Floor_Granite600', true)) ?? undefined });
-    const wall = new THREE.MeshStandardMaterial({ color: 0xe8e6e1, roughness: 0.5, map: (await this.tex('T_Wall_EnamelPanel', true)) ?? undefined });
-    const ceil = new THREE.MeshStandardMaterial({ color: 0xb9bcbf, roughness: 0.6, map: (await this.tex('T_Ceiling_AluStrip', true)) ?? undefined });
-    const col = new THREE.MeshStandardMaterial({ color: 0xd2d0ca, roughness: 0.4 });
-    const light = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8fa, emissiveIntensity: 2.0 });
+    const floor = new THREE.MeshStandardMaterial({ name: "M_Hall_Floor", color: 0xd9d6d0, roughness: 0.55, map: (await this.tex('T_Floor_Granite600', true)) ?? undefined });
+    const wall = new THREE.MeshStandardMaterial({ name: "M_Hall_Wall", color: 0xe8e6e1, roughness: 0.5, map: (await this.tex('T_Wall_EnamelPanel', true)) ?? undefined });
+    const ceil = new THREE.MeshStandardMaterial({ name: "M_Hall_Slats", color: 0xb9bcbf, roughness: 0.6, map: (await this.tex('T_Ceiling_AluStrip', true)) ?? undefined });
+    const col = new THREE.MeshStandardMaterial({ name: "M_Hall_Pier", color: 0xd2d0ca, roughness: 0.4 });
+    const light = new THREE.MeshStandardMaterial({ name: "M_Hall_Light", color: 0xffffff, emissive: 0xf4f8fa, emissiveIntensity: 2.0 });
     const yellow = new THREE.MeshStandardMaterial({ color: 0xe0b23a, roughness: 0.6 });
     // In StationWorld the hall origin is 8 m east of the platform edge and the incline ends at 11 m.
     const opening = this.embedded ? { ...VOID, x1: 3 } : VOID;
@@ -246,11 +246,14 @@ export class ConcourseScene implements GameScene<'concourse'> {
     this.tiled(ceil, (x0 + x1) / 2, H, 0, x1 - x0, 0.1, z1 - z0, 2.0);
     // walls (exit openings are cut in buildExits by leaving gaps: walls are built per span there)
     this.tiled(wall, x0, 0, 0, 0.2, H, z1 - z0, 1.2);
+    const plinth = new THREE.MeshStandardMaterial({ name: "M_Hall_Gate", color: 0x777570 });
     for (let x = -9; x <= 54; x += 9) {
       if (x > opening.x0 - 1 && x < opening.x1 + 1) continue;
       for (const z of [-7, 7]) {
         if (Math.abs(x - GATE_X) < 2) continue;
-        this.box(col, x, 0, z, 0.8, H, 0.8);
+        this.tiled(col, x, 0, z, 0.8, H, 0.8, 1.6);
+        this.box(plinth, x, 0, z, 0.82, 0.16, 0.82);
+        this.box(plinth, x, H - 0.13, z, 0.87, 0.13, 0.87);
         this.collision.addBox(x, z, 0.85, 0.85);
       }
     }
@@ -373,15 +376,60 @@ export class ConcourseScene implements GameScene<'concourse'> {
   private buildGates() {
     const g = new THREE.Group();
     g.name = 'gates';
-    const body = new THREE.MeshStandardMaterial({ color: 0xc8cbce, roughness: 0.35, metalness: 0.7 });
+    const body = new THREE.MeshStandardMaterial({ name: "M_Hall_Gate", color: 0xc8cbce, roughness: 0.35, metalness: 0.7 });
     const top = new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.5 });
     const reader = new THREE.MeshStandardMaterial({ color: 0x4aa3d8, emissive: 0x2a7fc0, emissiveIntensity: 0.8 });
-    const glass = new THREE.MeshStandardMaterial({ color: 0xd8e4e8, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false });
+    const glass = new THREE.MeshStandardMaterial({ name: "M_Hall_Glass", color: 0x8c9e98, roughness: 0.12, transparent: true, opacity: 0.48, depthWrite: false });
+    const led = new THREE.MeshStandardMaterial({ color: 0x21583a, emissive: 0x27d780, emissiveIntensity: 1.1 });
+    const blocked = new THREE.MeshStandardMaterial({color:0x9d2120,emissive:0xf22519});
     for (const z of GATE_Z) {
-      this.box(body, GATE_X, 0, z, 1.4, 1.0, 0.3);
+      for (const side of [-1,1]) {
+        this.box(top,GATE_X,.17,z+side*.152,.91,.012,.006);
+        this.box(body,GATE_X,.19,z+side*.155,.89,.72,.009);
+        for(const x of [-.39,.39]) this.box(top,GATE_X+x,.81,z+side*.162,.028,.028,.008);
+      }
+      for (const end of [-1, 1]) {
+        const hood = GATE_X + end*.295;
+        // Recessed validator slot, return lip and steel kick plate.
+        const nose = GATE_X + end*.719;
+        this.box(body,nose,.716,z,.02,.062,.178);
+        this.box(top,nose+end*.012,.731,z,.01,.025,.139);
+        this.box(body,nose,.694,z,.045,.018,.178);
+        this.box(body,GATE_X+end*.704,.111,z,.012,.116,.28);
+        for(const d of [-1,1]) {
+          this.box(body,GATE_X+end*.704,.241,z+d*.127,.012,.398,.018);
+          this.box(led,GATE_X+end*.47,1.153,z+d*.064,.109,.004,.006);
+        }
+        this.box(body,hood,.99,z,.133,.103,.26);
+        this.box(top,GATE_X+end*.653,.97,z,.094,.089,.273);
+        this.box(led,GATE_X+end*.703,1.013,z,.008,.013,.19);
+        for(const d of [-1,1]){
+          this.box(top,GATE_X+end*.365,.325,z+d*.163,.223,.535,.012);
+          this.box(glass,GATE_X+end*.365,.349,z+d*.173,.195,.49,.01);
+        }
+        this.put(top,new THREE.BoxGeometry(.092,.213,.25).rotateZ(end*.27),hood,1.132,z);
+        this.put(reader,new THREE.BoxGeometry(.01,.118,.193).rotateZ(end*.27),hood+end*.048,1.151,z);
+        this.box(body,GATE_X+end*.693,.086,z,.032,.014,.302);
+        this.box(top, GATE_X + end * 0.702, 0.66, z, 0.01, 0.29, 0.24);
+        this.box(led, GATE_X + end * 0.709, 0.81, z, 0.008, 0.042, 0.14);
+        this.box(top, GATE_X + end * 0.703, 0.32, z, 0.012, 0.19, 0.18);
+        // Two luminous chevrons on the reader face.
+        for (const dir of [-1, 1]) {
+          const stroke = new THREE.BoxGeometry(0.009, 0.027, 0.088).rotateX(dir * 0.74);
+          if(z===GATE_Z[0] || z===GATE_Z[GATE_Z.length-1]){
+            stroke.scale(1,1,1.65);
+            this.put(blocked,stroke,GATE_X+end*.715,.416,z);
+          } else this.put(led, stroke, GATE_X + end * 0.713, 0.411, z + dir * 0.03, 0);
+        }
+        this.box(body, GATE_X + end * 0.47, 1.04, z, 0.26, 0.085, 0.24);
+        this.box(top, GATE_X + end * 0.47, 1.125, z, 0.24, 0.014, 0.228);
+        for (const side of [-1, 1]) this.box(top, GATE_X + end * 0.52, 0.1, z + side * 0.15, 0.012, 0.9, 0.008);
+      }
+      this.box(top, GATE_X, 0, z, 1.42, 0.07, 0.313);
+      this.tiled(body, GATE_X, 0, z, 1.4, 1.0, 0.3);
       this.box(top, GATE_X, 1.0, z, 1.4, 0.04, 0.32);
-      this.box(reader, GATE_X - 0.45, 1.04, z, 0.18, 0.02, 0.2);
-      this.box(reader, GATE_X + 0.45, 1.04, z, 0.18, 0.02, 0.2);
+      this.box(reader, GATE_X - 0.45, 1.14, z, 0.18, 0.012, 0.17);
+      this.box(reader, GATE_X + 0.45, 1.14, z, 0.18, 0.012, 0.17);
       this.collision.addBox(GATE_X, z, 1.4, 0.34);
     }
     // flaps in each passage: they open for passers-by, and for the player once they tap a card on the reader
@@ -389,11 +437,11 @@ export class ConcourseScene implements GameScene<'concourse'> {
       const zc = (GATE_Z[i] + GATE_Z[i + 1]) / 2;
       this.passages.push({ z0: GATE_Z[i] + 0.17, z1: GATE_Z[i + 1] - 0.17, until: 0 });
       for (const side of [-1, 1]) {
-        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.55, 0.42), glass);
+        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.63, 0.85), glass);
         flap.name = 'gate_flap';
-        flap.position.set(GATE_X, 0.75, zc + side * 0.28);
+        flap.position.set(GATE_X, 0.75, zc + side * 0.45);
         g.add(flap);
-        this.flaps.push({ obj: flap, z: zc + side * 0.28, open: 0, side, pass: i });
+        this.flaps.push({ obj: flap, z: zc + side * 0.45, open: 0, side, pass: i });
       }
       this.items.push({
         id: `gate-${i}`,
@@ -410,14 +458,41 @@ export class ConcourseScene implements GameScene<'concourse'> {
       [HALL.z0, GATE_Z[0] - 0.15],
       [GATE_Z[GATE_Z.length - 1] + 0.15, HALL.z1],
     ]) {
-      this.box(glass, GATE_X, 0, (a + b) / 2, 0.04, 1.1, b - a);
-      this.box(body, GATE_X, 1.08, (a + b) / 2, 0.06, 0.05, b - a);
+      for (let i = 0; i <= 3; i++) {
+        const supportZ = a + (b - a) * i / 3;
+        this.box(body, GATE_X, 0, supportZ, 0.069, 1.1, 0.054);
+        this.box(body, GATE_X, 0, supportZ, 0.135, 0.045, 0.135);
+      }
+      for(let bay=0;bay<3;bay++){
+        const z=a+(bay+.5)*(b-a)/3, span=(b-a)/3;
+        this.box(glass,GATE_X,.15,z,.022,.9,span-.073);
+        this.box(body,GATE_X,.105,z,.045,.046,span);
+        this.box(top,GATE_X,.102,z,.05,.014,span);
+        this.box(top,GATE_X,.56,z,.03,.108,.35);
+        this.box(led,GATE_X,.599,z,.035,.021,.239);
+        this.box(body,GATE_X,.78,z,.032,.054,span);
+        for(const s of [-1,1]) for(const y of [.24,.93])
+          this.box(body,GATE_X,y,z+s*(span/2-.053),.052,.058,.083);
+      }
+      this.put(body,new THREE.CylinderGeometry(.034,.034,b-a,12).rotateX(Math.PI/2),GATE_X,1.106,(a+b)/2);
+      this.box(body,GATE_X,.961,(a+b)/2,.037,.021,b-a);
       this.collision.addSegment(GATE_X, a, GATE_X, b);
     }
     // customer service centre on the paid side, by the south railing
-    const booth = new THREE.MeshStandardMaterial({ color: 0x3f6b8e, roughness: 0.5 });
+    const booth = new THREE.MeshStandardMaterial({ color: 0x737976, roughness: 0.5 });
     const counter = new THREE.MeshStandardMaterial({ color: 0xe9e6df, roughness: 0.4 });
-    this.box(booth, 19, 0, 12, 5, 2.6, 3.4);
+    this.box(booth,19,0,12,5,1.04,3.4);
+    this.box(body,19,.946,10.14,5.07,.104,.59);
+    this.box(top,19,.055,9.888,4.18,.084,.038);
+    for(const dx of [-1.38,-.46,.46,1.38]) this.box(body,19+dx,.144,9.889,.017,.793,.036);
+    this.box(counter,19,1.04,13.58,5,1.56,.18);
+    this.box(body,19,2.42,12,5,.18,3.4);
+    for(const x of [16.54,17.9,20.1,21.46]) this.box(body,x,1.04,10.29,.066,1.38,.072);
+    for(const x of [16.54,21.46]) this.box(glass,x,1.04,12,.024,1.38,3.29);
+    for(const x of [18,20]){
+      this.box(top,x,1.04,10.66,.064,.24,.08);
+      this.box(top,x,1.22,10.66,.45,.28,.05);
+    }
     this.box(counter, 19, 0, 10.15, 4.2, 1.05, 0.5);
     this.box(glass, 19, 1.05, 10.3, 4.2, 1.3, 0.03);
     this.collision.addBox(19, 11.8, 5.2, 4.2);
@@ -430,10 +505,14 @@ export class ConcourseScene implements GameScene<'concourse'> {
   // ------------------------------------------------------------------ exits
   private async buildExits() {
     const exits = [...this.station.exits].sort((a, b) => a.ref.localeCompare(b.ref)).slice(0, SLOTS.length);
-    const wall = new THREE.MeshStandardMaterial({ color: 0xe8e6e1, roughness: 0.5 });
+    const wall = new THREE.MeshStandardMaterial({ name: "M_Hall_Wall", color: 0xe8e6e1, roughness: 0.5 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.8 });
     const stairM = new THREE.MeshStandardMaterial({ color: 0xbdb9b1, roughness: 0.8 });
     const shutter = new THREE.MeshStandardMaterial({ color: 0x6b6e72, roughness: 0.5, metalness: 0.6 });
+    const joint = new THREE.MeshStandardMaterial({color:0x898780,roughness:.71});
+    const equipment = new THREE.MeshStandardMaterial({name:'M_Hall_Gate',color:0x98978f,metalness:.44,roughness:.5});
+    const red = new THREE.MeshStandardMaterial({color:0xa42e22,roughness:.56});
+    const panelLight = new THREE.MeshStandardMaterial({color:0xfff5e4,emissive:0xfff6e6,emissiveIntensity:1.28});
     const g = new THREE.Group();
     g.name = 'exits';
     const W = 3.2; // passage width
@@ -450,7 +529,48 @@ export class ConcourseScene implements GameScene<'concourse'> {
       for (const ox of [...openings('x', zw), HALL.x1 + W / 2]) {
         const b = Math.min(HALL.x1, ox - W / 2);
         if (b > a) {
-          this.box(wall, (a + b) / 2, 0, zw, b - a, HALL.h, 0.2);
+          this.tiled(wall, (a + b) / 2, 0, zw, b - a, HALL.h, 0.2, 1.62);
+          this.tiled(shutter, (a+b)/2, 0, zw, b-a, 0.15, 0.24);
+          const inward=-Math.sign(zw);
+          const facing=(mat:THREE.Material,x:number,y:number,w:number,h:number,d:number)=>
+            this.box(mat,x,y,zw+inward*d,w,h,.022);
+          facing(dark,(a+b)/2,.018,b-a,.064,.134);
+          facing(equipment,(a+b)/2,.082,b-a,.069,.137);
+          // The enamel texture carries filtered seams. Subpixel metal strips shimmer at a distance.
+          facing(equipment,(a+b)/2,3.74,b-a,.044,.142);
+          facing(joint,(a+b)/2,3.79,b-a,.148,.129);
+          facing(joint,(a+b)/2,.153,b-a,.027,.134);
+
+          for(let x=a+3.4;x<b-1.2;x+=9.52){
+            if(zw>0 && x>15 && x<22) continue;
+            facing(dark,x,.22,1.03,1.64,.127);
+            facing(equipment,x,.245,.985,1.59,.144);
+            for(const dir of [-1,1]){
+              facing(shutter,x+dir*.48,.252,.022,1.57,.163);
+              facing(joint,x+dir*.238,1.775,.443,.017,.161);
+              facing(dark,x+dir*.064,.96,.017,.081,.183);
+            }
+            facing(panelLight,x-.246,1.472,.162,.032,.177);
+            facing(shutter,x,.243,.981,.035,.162);
+            facing(shutter,x,.25,.013,1.56,.158);
+            facing(red,x-.24,1.45,.27,.083,.16);
+            facing(dark,x+.065,.94,.036,.146,.164);
+            for(let i=0;i<5;i++) facing(dark,x+.25,.38+i*.036,.32,.013,.159);
+            facing(red,x-.38,1.98,.145,.165,.14);
+            facing(panelLight,x-.38,2.014,.081,.066,.156);
+            facing(dark,x-.696,.29,.164,.608,.154);
+            facing(red,x-.696,.307,.138,.55,.176);
+            facing(equipment,x-.696,.761,.135,.058,.194);
+            facing(red,x-.696,.89,.067,.089,.158);
+            for(const h of [.33,1.63]) facing(dark,x+.45,h,.026,.108,.159);
+            if(x+3.4<b-.65){
+              facing(dark,x+2.72,.69,1.18,1.84,.132);
+              facing(panelLight,x+2.72,.75,1.064,1.72,.157);
+              facing(red,x+2.72,2.27,1.064,.2,.174);
+              for(let i=0;i<6;i++) facing(shutter,x+2.63,1.84-i*.113,.69-(i%3)*.083,.019,.173);
+            }
+          }
+          this.tiled(shutter, (a+b)/2, 3.94, zw, b-a, 0.26, 0.24);
           this.collision.addSegment(a, zw, b, zw);
         }
         a = ox + W / 2;
@@ -678,7 +798,9 @@ export class ConcourseScene implements GameScene<'concourse'> {
     const s = this.scene;
     s.background = new THREE.Color(0x0f1011);
     s.fog = new THREE.Fog(0x15171a, 40, 140);
-    s.add(new THREE.HemisphereLight(0xeef2f5, 0x57534c, 1.0));
+    const bounce = new THREE.DirectionalLight(0xffe7c8, 0.54);
+    bounce.position.set(3, -2, 5);
+    s.add(bounce, bounce.target);
     for (const [x, z] of [
       [2, 0],
       [16, -6],
@@ -687,7 +809,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
       [46, -6],
       [46, 6],
     ]) {
-      const l = new THREE.PointLight(0xf2f6f8, 34, 26, 1.5);
+      const l = new THREE.PointLight(z < 0 ? 0xe6efff : 0xffedd7, 25, 22, 1.6);
       l.position.set(x, HALL.h - 0.4, z);
       s.add(l);
     }
@@ -849,7 +971,7 @@ export class ConcourseScene implements GameScene<'concourse'> {
     for (const f of this.flaps) {
       const target = near(GATE_X, f.z, f.pass) ? 1 : 0;
       f.open += (target - f.open) * Math.min(1, dt * 6);
-      f.obj.position.z = f.z + f.side * 0.22 * f.open;
+      f.obj.position.z = f.z + f.side * 0.37 * f.open;
       f.obj.scale.z = 1 - 0.85 * f.open;
     }
     for (const n of this.npcs) n.update(time, n.position.distanceTo(player.position) < 5 ? player.position : undefined);

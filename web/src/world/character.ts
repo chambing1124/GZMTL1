@@ -3,10 +3,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
  * Low-poly game characters shared by the player body and every NPC: one skinned mesh per person
- * (one draw call), a 20-bone skeleton with rigid binding, vertex colours for clothing, and procedural
+ * (one draw call), a 20-bone skeleton with blended joints, vertex colours for clothing, and procedural
  * animation (idle, walk, talk, phone, wait, ride). Clean semi-realistic proportions (about 7.5 heads),
  * modelled hands with a palm, finger block and thumb so the player recognises their own hands.
- * About 2.2k triangles per figure.
+ * Shared geometry and one draw call per outfit.
  *
  * Built facing -Z (three.js yaw 0 looks along -Z), feet at y = 0; +X is the character's right.
  */
@@ -156,7 +156,7 @@ const ORDER: JointName[] = ['root', ...(Object.keys(PARENT) as JointName[])];
 const IDX = new Map(ORDER.map((n, i) => [n, i]));
 
 // ------------------------------------------------------------------ geometry
-type Part = { g: THREE.BufferGeometry; color: number; bone: JointName };
+type Part = { g: THREE.BufferGeometry; color: number; bone: JointName; joint?: JointName };
 
 /** tapered elliptical tube from y0 (radii r0x, r0z) to y1 (radii r1x, r1z) around (x, z), capped */
 function tube(x: number, z: number, y0: number, y1: number, r0x: number, r0z: number, r1x: number, r1z: number, seg = 10) {
@@ -183,7 +183,8 @@ function limb(a: readonly number[], b: readonly number[], ra: number, rb: number
   return g;
 }
 function ball(c: readonly number[], r: number, sx = 1, sy = 1, sz = 1, detail = 1) {
-  const g = new THREE.IcosahedronGeometry(r, detail);
+  const segments = [6, 8, 16][Math.min(detail, 2)];
+  const g = new THREE.SphereGeometry(r, segments, detail === 2 ? 10 : detail === 1 ? 5 : 4);
   g.scale(sx, sy, sz);
   g.translate(c[0], c[1], c[2]);
   return g;
@@ -197,7 +198,7 @@ function boxAt(x: number, y: number, z: number, w: number, h: number, d: number,
 
 function buildParts(o: Outfit): Part[] {
   const P: Part[] = [];
-  const add = (g: THREE.BufferGeometry, color: number, bone: JointName) => P.push({ g, color, bone });
+  const add = (g: THREE.BufferGeometry, color: number, bone: JointName, joint?: JointName) => P.push({ g, color, bone, joint });
   const forearmColor = o.sleeves === 'long' ? o.top : o.skin;
   const w = o.build;
   // legs
@@ -207,13 +208,13 @@ function buildParts(o: Outfit): Part[] {
   ] as const) {
     const hip = J[th], knee = J[sh], ankle = J[ft];
     add(limb(hip, knee, 0.082 * w, 0.06 * w, 10), o.bottom, th);
-    add(ball(knee, 0.06 * w, 1, 1, 1, 1), o.bottomLen === 'knee' ? o.skin : o.bottom, sh);
+    add(ball(knee, 0.061 * w, 1, 0.92, 1, 1), o.bottomLen === 'knee' ? o.skin : o.bottom, sh, th);
     add(limb(knee, ankle, 0.058 * w, 0.042, 9), o.bottomLen === 'knee' ? o.skin : o.bottom, sh);
     if (o.bottomLen === 'knee') add(limb(knee, [knee[0], knee[1] + 0.06, knee[2]], 0.068 * w, 0.064 * w, 10), o.bottom, th);
     // shoe: heel to toe, slightly rounded toe
-    add(boxAt(ankle[0], 0.045, -0.045, 0.095, 0.09, 0.25), o.shoes, ft);
-    add(ball([ankle[0], 0.045, -0.165], 0.048, 1, 0.85, 0.9, 1), o.shoes, ft);
-    add(boxAt(ankle[0], 0.005, -0.05, 0.1, 0.012, 0.27), 0x2a2a2a, ft);
+    add(ball([ankle[0], 0.044, -0.073], 0.05, 0.99, 0.82, 2.45), o.shoes, ft);
+    add(ball([ankle[0], 0.013, -0.073], 0.05, 1.02, 0.24, 2.49), 0x282727, ft);
+    add(ball([ankle[0], 0.065, -0.012], 0.047, 0.94, 0.74, 0.92), o.shoes, ft);
     void s;
   }
   // pelvis and torso
@@ -242,14 +243,18 @@ function buildParts(o: Outfit): Part[] {
   ] as const) {
     const sh = J[ua], el = J[fa], wr = J[hd];
     add(limb(sh, el, 0.052 * w, 0.044 * w, 8), o.top, ua);
-    add(ball(el, 0.044 * w, 1, 1, 1, 1), forearmColor, fa);
+    add(ball(el, 0.044 * w, 1, 0.93, 1, 1), forearmColor, fa, ua);
     add(limb(el, wr, 0.042 * w, 0.033, 8), forearmColor, fa);
     if (o.sleeves === 'short') add(limb(sh, [sh[0] + (el[0] - sh[0]) * 0.45, sh[1] + (el[1] - sh[1]) * 0.45, 0], 0.06 * w, 0.056 * w, 8), o.top, ua);
     // hand: palm, finger block curled a little forward, thumb on the front side
     const hx = wr[0] + s * 0.004, hy = wr[1];
-    add(boxAt(hx, hy - 0.05, 0, 0.028, 0.095, 0.082), o.skin, hd);
-    add(boxAt(hx, hy - 0.13, -0.008, 0.024, 0.075, 0.076, -0.18), o.skin, hd);
-    add(boxAt(hx - s * 0.012, hy - 0.055, -0.048, 0.022, 0.06, 0.022, 0.35), o.skin, hd);
+    add(ball([hx, hy - 0.046, 0], 0.042, 0.44, 1.14, 0.83), o.skin, hd);
+    for (let finger = 0; finger < 4; finger++) {
+      const z = -0.022 + finger * 0.015;
+      const length = [0.047, 0.058, 0.053, 0.040][finger];
+      add(limb([hx, hy - 0.077, z], [hx - s * 0.009, hy - 0.077 - length, z], 0.009, 0.006, 6), o.skin, hd);
+    }
+    add(limb([hx, hy - 0.035, -0.023], [hx - s * 0.022, hy - 0.078, -0.038], 0.011, 0.007, 6), o.skin, hd);
   }
   if (!o.headless) {
     add(tube(0, 0, 1.44, 1.53, 0.05, 0.05, 0.047, 0.047, 8), o.skin, 'neck');
@@ -257,12 +262,12 @@ function buildParts(o: Outfit): Part[] {
     add(ball(hc, 0.1, 1.0, 1.18, 1.08, 2), o.skin, 'head');
     // jaw / chin and nose
     add(ball([0, 1.565, -0.045], 0.06, 1.15, 0.8, 1, 1), o.skin, 'head');
-    add(boxAt(0, 1.625, -0.112, 0.022, 0.04, 0.03, -0.25), o.skin, 'head');
+    add(ball([0, 1.626, -0.11], 0.018, 0.61, 1.26, 0.98), o.skin, 'head');
     // ears
     for (const s of [-1, 1]) add(ball([s * 0.1, 1.635, 0.005], 0.022, 0.5, 1, 0.8, 0), o.skin, 'head');
     // eyes: sclera, iris, pupil, upper lid line, angled brows
     for (const s of [-1, 1]) {
-      add(ball([s * 0.036, 1.652, -0.099], 0.014, 1, 0.62, 0.5, 1), 0xf3eee4, 'head');
+      add(ball([s * 0.036, 1.652, -0.099], 0.011, 1.14, 0.44, 0.44, 1), 0xd1c5b7, 'head');
       add(ball([s * 0.036, 1.652, -0.108], 0.009, 1, 1, 0.55, 1), 0x3a2418, 'head');
       add(ball([s * 0.036, 1.652, -0.114], 0.0045, 1, 1, 0.5, 0), 0x090807, 'head');
       add(boxAt(s * 0.036, 1.662, -0.108, 0.03, 0.004, 0.006), 0x2a1a12, 'head');
@@ -274,7 +279,7 @@ function buildParts(o: Outfit): Part[] {
     // lips: upper/lower + centre line
     add(boxAt(0, 1.585, -0.103, 0.042, 0.008, 0.008), 0x8c5146, 'head');
     add(boxAt(0, 1.575, -0.102, 0.036, 0.007, 0.008), 0xa86558, 'head');
-    add(boxAt(0, 1.58, -0.108, 0.046, 0.003, 0.004), 0x5e332c, 'head');
+    add(ball([0, 1.583, -0.104], 0.021, 1, 0.088, 0.09), 0x704a43, 'head');
     // cheek/jaw planes for a less spherical face
     for (const s of [-1, 1]) add(ball([s * 0.07, 1.605, -0.05], 0.026, 0.9, 0.9, 0.7, 0), o.skin, 'head');
     if (o.glasses) {
@@ -287,7 +292,7 @@ function buildParts(o: Outfit): Part[] {
     // hair
     if (o.hairStyle !== 'bald') {
       add(ball([0, 1.675, 0.012], 0.106, 1.04, 0.95, 1.08, 1), o.hair, 'head');
-      if (o.hairStyle === 'long') add(boxAt(0, 1.58, 0.06, 0.2, 0.2, 0.08), o.hair, 'head');
+      if (o.hairStyle === 'long') add(ball([0, 1.585, 0.060], 0.102, 1, 1.15, 0.53, 2), o.hair, 'head');
       if (o.hairStyle === 'bun') add(ball([0, 1.7, 0.1], 0.045, 1, 1, 1, 1), o.hair, 'head');
     }
     if (o.cap !== undefined) {
@@ -313,7 +318,7 @@ function releaseGeometry(key: string) {
   geoCache.delete(key);
 }
 
-/** One skinned geometry per outfit: vertex colours, every vertex bound rigidly to its part's bone. */
+/** One skinned mesh per outfit, preserving smooth normals and blending the visible joints. */
 function characterGeometry(o: Outfit): THREE.BufferGeometry {
   const key = outfitKey(o);
   const hit = geoCache.get(key);
@@ -331,10 +336,17 @@ function characterGeometry(o: Outfit): THREE.BufferGeometry {
     const si = new Uint16Array(n * 4);
     const sw = new Float32Array(n * 4);
     const bi = IDX.get(p.bone)!;
+    const parent = p.joint ? IDX.get(p.joint)! : bi;
+    const pos = g.attributes.position;
+    const centerY = p.joint && p.bone !== 'root' ? J[p.bone][1] : 0;
     for (let i = 0; i < n; i++) {
-      col.set([c.r, c.g, c.b], i * 3);
+      const value = 0.95 + 0.035 * Math.sin(pos.getY(i) * 34 + pos.getZ(i) * 12);
+      col.set([c.r * value, c.g * value, c.b * value], i * 3);
+      const parentWeight = p.joint ? THREE.MathUtils.smoothstep(pos.getY(i) - centerY, -0.046, 0.046) : 0;
       si[i * 4] = bi;
-      sw[i * 4] = 1;
+      si[i * 4 + 1] = parent;
+      sw[i * 4] = 1 - parentWeight;
+      sw[i * 4 + 1] = parentWeight;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
@@ -342,7 +354,6 @@ function characterGeometry(o: Outfit): THREE.BufferGeometry {
     geos.push(g);
   }
   const g = mergeGeometries(geos, false)!;
-  g.computeVertexNormals();
   g.computeBoundingSphere();
   g.userData.shared = true; // owned by the cache: disposeObject leaves it, Character.dispose releases it
   geoCache.set(key, { g, refs: 1 });
@@ -413,8 +424,9 @@ export class Character extends THREE.Group {
     this.mesh.castShadow = !outfit.headless;
     this.mesh.receiveShadow = true;
     // 骨骼姿态会让静态包围球偏小：把半径放大后仍可启用剔除（原来直接关闭，全场角色每帧都提交）
-    geo.computeBoundingSphere();
-    if (geo.boundingSphere) geo.boundingSphere.radius *= 1.8;
+    const bounds = geo.boundingSphere!.clone();
+    bounds.radius *= 1.42;
+    this.mesh.boundingSphere = bounds;
     this.mesh.frustumCulled = true;
     this.mesh.scale.setScalar(outfit.height);
     this.add(this.mesh);
@@ -444,7 +456,7 @@ export class Character extends THREE.Group {
     const sitting = this.activity === 'sit';
     const kneeL = Math.max(0, -Math.sin(p - 0.9)) * 0.85 * a + (sitting ? 1.5 : 0);
     const kneeR = Math.max(0, Math.sin(p - 0.9)) * 0.85 * a + (sitting ? 1.5 : 0);
-    const sitHip = sitting ? 1.45 : 0;
+    const sitHip = sitting ? 1.37 : 0;
     this.rot('thighL', s * 0.42 * a + sitHip, 0, -0.02 - sway * 0.4);
     this.rot('thighR', -s * 0.42 * a + sitHip, 0, 0.02 - sway * 0.4);
     this.rot('shinL', -kneeL);
@@ -513,8 +525,10 @@ export class Character extends THREE.Group {
         faL = 0.45;
         break;
       case 'sit':
-        uaL = uaR = 0.35;
-        faL = faR = 0.9;
+        uaL = 0.30 + breathe * 0.3;
+        uaR = 0.37 + sway;
+        faL = 0.94;
+        faR = 1.03;
         break;
     }
     this.rot('upperArmL', uaL, 0, uaLz);

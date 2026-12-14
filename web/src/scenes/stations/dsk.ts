@@ -44,8 +44,16 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
         const s0 = 1.0;   // 1:1 真实尺度
         const bx = lx + 30, bz = ez - front - 6;      // 临街退线外，正面朝街
         yl.scale.setScalar(s0);
+        // The exported facade courses span the full 12 m depth of the villa.
+        // Retain their front face while clearing the furnished ground floor.
+        yl.traverse(node => {
+          if (/^A1_Band/.test(node.name)) {
+            node.scale.z *= 0.02;
+            node.position.z = 5.88;
+          }
+        });
         yl.position.set(bx, 0.18, bz);
-        yl.rotation.y = Math.PI;   // glTF 里正面朝 +Z，转过来面向街道
+        yl.rotation.y = 0;   // glTF 里正面朝 +Z，转过来面向街道
         yl.traverse((o: THREE.Object3D) => {
           const m = o as THREE.Mesh;
           if (!m.isMesh) return;
@@ -69,13 +77,13 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
         });
         // 外壳碰撞（前墙留门洞）
         const hw = 7.2 * s0, hd = 6.0 * s0;
-        host.collision.addSegment(bx - hw, bz - hd, bx - 1.2 * s0, bz - hd);
-        host.collision.addSegment(bx + 1.2 * s0, bz - hd, bx + hw, bz - hd);
-        host.collision.addSegment(bx - hw, bz - hd, bx - hw, bz + hd);
-        host.collision.addSegment(bx + hw, bz - hd, bx + hw, bz + hd);
-        host.collision.addSegment(bx - hw, bz + hd, bx + hw, bz + hd);   // 后墙整段
+        host.collision.addSegment(bx - hw, bz + hd, bx - 1.2 * s0, bz + hd);
+        host.collision.addSegment(bx + 1.2 * s0, bz + hd, bx + hw, bz + hd);
+        host.collision.addSegment(bx - hw, bz + hd, bx - hw, bz - hd);
+        host.collision.addSegment(bx + hw, bz + hd, bx + hw, bz - hd);
+        host.collision.addSegment(bx - hw, bz - hd, bx + hw, bz - hd);   // 后墙整段
         // 室内灯
-        const lamp = new THREE.PointLight(0xfff2dc, 120, 26, 1.3);
+        const lamp = new THREE.PointLight(0xffe8cd, 12, 16, 1.3);
         lamp.position.set(bx, 0.18 + 2.4, bz);
         lamp.castShadow = false;
         host.scene.add(lamp);
@@ -112,7 +120,7 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
           stair: { x0: b2x + 4.8 * s1, x1: b2x + 7.0 * s1, z0: b2z + 3.6 * s1, z1: b2z - 4.8 * s1, top: 0.18 + 3.8 * s1 },
           stair2: { x0: b2x + 1.3 * s1, x1: b2x + 3.5 * s1, z0: b2z + 3.6 * s1, z1: b2z - 4.8 * s1, base: 0.18 + 3.8 * s1, top: 0.18 + 7.4 * s1 },
         });
-        const lamp = new THREE.PointLight(0xfff2dc, 120, 26, 1.3);
+        const lamp = new THREE.PointLight(0xffe8cd, 12, 16, 1.3);
         lamp.position.set(b2x, 0.18 + 2.2, b2z);
         host.scene.add(lamp);
 

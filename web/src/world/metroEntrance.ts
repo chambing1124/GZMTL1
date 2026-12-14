@@ -1,3 +1,4 @@
+import type { Assets } from '../core/Assets';
 import * as THREE from 'three';
 import { textBoard } from './markers';
 
@@ -12,20 +13,24 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   const W = 13.0, D = 8.0, H = 3.35;        // 雨棚覆盖区
   const WELL_W = 6.6, WELL_D = 3.8;         // 楼扶梯井口
 
-  const red = new THREE.MeshStandardMaterial({ color: 0xbe2a20, roughness: 0.5, metalness: 0.25 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xc04235, roughness: 0.5, metalness: 0.25, emissive: 0x320b07 });
   const green = new THREE.MeshStandardMaterial({ color: 0x1d5b3a, roughness: 0.62 });
   const teal = new THREE.MeshStandardMaterial({ color: 0x2f6c78, roughness: 0.35, metalness: 0.45 });
   const canopyGlass = new THREE.MeshPhysicalMaterial({ color: 0x7fb9c8, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
   const paving = new THREE.MeshStandardMaterial({ color: 0xc9c6bd, roughness: 0.93 });
   const granite = new THREE.MeshStandardMaterial({ color: 0xb5b0a6, roughness: 0.9 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x141a1c, roughness: 0.95 });
-  const leaf = new THREE.MeshStandardMaterial({ color: 0x3d7a38, roughness: 0.85 });
+  const leaf = new THREE.MeshStandardMaterial({ color: 0x486132, roughness: 0.85 });
   const steel = new THREE.MeshStandardMaterial({ color: 0x9aa2a4, roughness: 0.32, metalness: 0.75 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xd6ecef, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22 });
   const tactile = new THREE.MeshStandardMaterial({ color: 0xd9b23a, roughness: 0.8 });
 
   const box = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material, cast = true) => {
     const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    if (mat === red && h >= H && w < 0.5) o.name = 'entrance-post';
+    if (mat === red || mat === green || mat === teal) mat.name = 'painted_steel';
+    if (mat === paving || mat === granite) mat.name = 'granite';
+    if (mat === steel) mat.name = 'brushed_steel';
     o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o;
   };
 
@@ -46,7 +51,7 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
     for (const x of [-WELL_W / 2 - 0.1, -WELL_W / 6, WELL_W / 6, WELL_W / 2 + 0.1]) box(0.05, 1.0, 0.05, x, 0.52, z0, steel, false);
     if (z1 !== z0) box(0.06, 0.06, Math.abs(z1 - z0), 0, 1.02, (z0 + z1) / 2, steel, false);
   };
-  railTop(1.15, 1.15);
+  railTop(-2.5, -2.5);
   for (const sx of [-1, 1]) {
     box(0.06, 0.06, WELL_D + 0.3, sx * (WELL_W / 2 + 0.1), 1.02, -0.55, steel, false);
     for (const z of [1.0, -0.3, -1.7]) box(0.05, 1.0, 0.05, sx * (WELL_W / 2 + 0.1), 0.52, z, steel, false);
@@ -56,6 +61,7 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   const colX = [-W / 2 + 0.55, -W / 4, 0, W / 4, W / 2 - 0.55];
   for (const x of colX) {
     for (const z of [-D / 2 + 0.55, D / 2 - 0.55]) {
+      if (!x && z > 0) continue;
       box(0.18, H, 0.18, x, 0.14 + H / 2, z, red);
       box(0.3, 0.26, 0.3, x, 0.14 + 0.13, z, red);           // 柱脚
       box(0.26, 0.12, 0.26, x, 0.14 + H - 0.8, z, steel, false); // 节点板
@@ -106,12 +112,34 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
 
   // 浅色檐底（否则从街面看雨棚底面是一整块黑）
   box(W + 1.6, 0.05, D + 1.2, 0, 0.14 + H + 0.05, -0.1, new THREE.MeshStandardMaterial({ color: 0xd3dcdd, roughness: 0.92 }), false);
-  // 檐下补光
-  for (const x of [-3.2, 0, 3.2]) {
-    const l = new THREE.PointLight(0xeaf3f5, 2.6, 9, 1.6); l.position.set(x, 2.55, 0.4); g.add(l);
-  }
+
   // 檐下灯带
   for (const z of [-1.5, 1.5]) box(W - 2.0, 0.05, 0.12, 0, 0.14 + H + 0.02, z, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf2f6f8, emissiveIntensity: 1.5 }), false);
+
+  // Recessed fascia seams and metal drip edges catch the low sun.
+  for (const side of [-1, 1]) {
+    const front = side * (D / 2 + 0.71) - 0.1;
+    box(W + 1.95, 0.065, 0.16, 0, H + 0.38, front, steel);
+    box(W + 1.85, 0.045, 0.13, 0, H - 0.045, front, dark);
+    for (const x of [-5.8, -3.25, 0, 3.25, 5.8])
+      box(0.025, 0.36, 0.025, x, H + 0.16, front, dark);
+  }
+  // A soft baked falloff keeps the roof grounded even with shadows disabled.
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  const gradient = ctx.createRadialGradient(64,64,8,64,64,64);
+  gradient.addColorStop(0,'rgba(15,22,30,0.62)');
+  gradient.addColorStop(0.64,'rgba(15,22,30,0.39)');
+  gradient.addColorStop(1,'rgba(15,22,30,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,128,128);
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(15,10), new THREE.MeshBasicMaterial({
+    map:new THREE.CanvasTexture(canvas), transparent:true, depthWrite:false
+  }));
+  shade.rotation.x = -Math.PI / 2;
+  shade.position.y = 0.145;
+  g.add(shade);
 
   // ---- 闸机组：参考图里入口内侧一排 4 台
   for (const gx of [-2.1, -0.7, 0.7, 2.1]) {
@@ -148,4 +176,33 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
 
   g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = m.material !== glass; m.receiveShadow = true; } });
   return g;
+}
+
+export async function finishEntrance(root: THREE.Group, assets: Assets) {
+  const used = new Set<THREE.MeshStandardMaterial>();
+  root.traverse(o => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const m = o.material;
+    if (!['painted_steel','granite','brushed_steel'].includes(m.name)) return;
+    used.add(m);
+    // Give large panels and short posts the same grain size.
+    const {width:w,height:h,depth:d} = o.geometry.parameters;
+    const {normal,uv} = o.geometry.attributes;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, uv.getX(i) * (normal.getX(i) ? d : w) / 2,
+        uv.getY(i) * (normal.getY(i) ? d : h) / 2);
+    }
+  });
+  await Promise.all([...used].map(async m => {
+    const prefix = '/assets/textures/metro/' + m.name + '_';
+    const [color,normal,orm] = await Promise.all([assets.texture(prefix + 'color.webp'),
+      assets.texture(prefix + 'normal.webp', {srgb:false}), assets.texture(prefix + 'rough.webp', {srgb:false})]);
+    m.map = color;
+    m.normalMap = normal;
+    m.normalScale.setScalar(m.name === 'granite' ? 0.55 : 0.32);
+    m.roughnessMap = m.metalnessMap = orm;
+    m.metalness = m.name === 'painted_steel' ? .24 : m.name === 'granite' ? 0 : .84;
+    m.roughness = 1;
+    m.color.multiplyScalar(1.45);
+  }));
 }

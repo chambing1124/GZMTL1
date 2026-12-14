@@ -15,7 +15,7 @@ try {
     await page.waitForFunction(() => window.gzl1.current?.id === 'stationworld', null, { timeout: 120000 });
     const arrival = await page.evaluate(() => { const c = window.gzl1.current, s = c.services.find(s => s.occupied); return { direction: s.dir, uuid: s.car.uuid, remaining: -s.distance, y: c.ctx.player.position.y, doors: s.doors.length }; });
     console.log({ arrival });
-    assert.equal(arrival.uuid, uuid); assert.ok(arrival.remaining > 100 && arrival.doors > 0);
+    assert.equal(arrival.uuid, uuid); assert.ok(Math.abs(arrival.remaining) < 0.03 && arrival.doors > 0);
     await page.waitForFunction(dir => window.gzl1.current.services.find(s => s.dir === dir).aperture > 0.95, arrival.direction, { timeout: 60000 });
     const move = async dir => page.evaluate(dir => {
       const app = window.gzl1, p = app.player;

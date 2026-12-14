@@ -67,6 +67,17 @@ export class NavGrid {
     this.blocked = new Uint8Array(this.nx * this.nz);
     // sampled at under half a cell, so a wall is an unbroken (8-connected) chain that 4-connected steps cannot slip through
     const step = cell * 0.45;
+    // A post occupies a circle rather than a single sample. Reserve body clearance too.
+    for (const d of col.discs()) {
+      const radius = d.r + 0.38;
+      const x = Math.floor((d.x-x0)/cell), z = Math.floor((d.z-z0)/cell);
+      const n = Math.ceil(radius/cell);
+      for (let i=Math.max(0,x-n); i<=Math.min(this.nx-1,x+n); i++)
+        for (let j=Math.max(0,z-n); j<=Math.min(this.nz-1,z+n); j++) {
+          if (Math.hypot(x0+(i+.5)*cell-d.x,z0+(j+.5)*cell-d.z) <= radius || (i===x && j===z))
+            this.blocked[j*this.nx+i] = 1;
+        }
+    }
     for (const s of col.segments()) {
       const n = Math.max(1, Math.ceil(Math.hypot(s.bx - s.ax, s.bz - s.az) / step));
       for (let k = 0; k <= n; k++) {
@@ -170,6 +181,7 @@ export class NavGrid {
    * every corner that a straight, wall-clear line can skip. Null when the goal cannot be reached.
    */
   route(field: Uint16Array, x: number, z: number, goal: XZ, clearance: number): Array<[number, number]> | null {
+    if (this.sees([x,z],[goal.x,goal.z],clearance)) return [[x,z],[goal.x,goal.z]] as Array<[number,number]>;
     let c = this.open(x, z, 2.5, field);
     if (c < 0) return null;
     const nx = this.nx, nz = this.nz, B = this.blocked, pts: Array<[number, number]> = [[x, z]];
@@ -203,12 +215,7 @@ export class NavGrid {
 
   /** a straight walk from a to b stays clear of walls by r on both sides */
   sees(a: [number, number], b: [number, number], r: number) {
-    const col = this.col;
-    if (col.crosses(a[0], a[1], b[0], b[1])) return false;
-    if (r <= 0) return true;
-    const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
-    const ox = (-dz / l) * r, oz = (dx / l) * r;
-    return !col.crosses(a[0] + ox, a[1] + oz, b[0] + ox, b[1] + oz) && !col.crosses(a[0] - ox, a[1] - oz, b[0] - ox, b[1] - oz);
+    return !this.col.crosses(a[0],a[1],b[0],b[1],r);
   }
 
   /**
@@ -383,14 +390,14 @@ export class Guide {
         if (grid && f) path = grid.route(f, p.x, p.z, at, r);
         this.routedAt = this.clock;
       }
-      if (!path) path = [[p.x, p.z], [at.x, at.z]];
+      if (!path && (!grid || grid.sees([p.x,p.z],[at.x,at.z],r))) path = [[p.x, p.z], [at.x, at.z]];
     }
     this.path = path;
     this.pathGoal = at;
     let len = 0;
     if (path) for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-    const reached = !!at && len < (g.near ?? 2);
-    const text = reached && g.arrived ? g.arrived() : g.text();
+    const reached = !!at && !!path && len < (g.near ?? 2);
+    const text = at && !path ? g.text() + (i18n.lang === 'zh' ? ' · 请先返回开放通道' : ' · Return to an open path') : reached && g.arrived ? g.arrived() : g.text();
     const multi = this.goals.length > 1;
     const key = `${text}|${multi}|${this.idx}|${this.goals.length}|${i18n.lang}`;
     if (key !== this.shownText) {
@@ -402,7 +409,7 @@ export class Guide {
       this.nextEl.title = i18n.lang === 'zh' ? '切换指引目标' : 'Switch guidance target';
     }
     this.distEl.textContent = at && !reached && len >= 3 ? `${Math.round(len)} m` : '';
-    this.arrowEl.style.visibility = at && !reached ? 'visible' : 'hidden';
+    this.arrowEl.style.visibility = at && path && !reached ? 'visible' : 'hidden';
     this.box.classList.toggle('reached', reached);
     this.lay(reached || !this.o.grid ? null : path, len);
   }

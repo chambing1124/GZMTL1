@@ -38,6 +38,10 @@ function materialKey(mat: THREE.Material): string {
     m.roughness ?? '',
     m.envMapIntensity ?? '', m.bumpScale ?? '', m.normalScale?.toArray().join(',') ?? '',
     t(m.bumpMap), t(m.alphaMap),
+    t(m.envMap), m.envMapRotation?.toArray().join(',') ?? '',
+    t(m.lightMap), m.lightMapIntensity ?? '', m.aoMapIntensity ?? '',
+    (mat as THREE.MeshPhysicalMaterial).transmission ?? '',
+    (mat as THREE.MeshPhysicalMaterial).ior ?? '',
     m.metalness ?? '',
     m.opacity,
     m.transparent ? 1 : 0,
@@ -70,7 +74,8 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
     }
   });
   const m4 = new THREE.Matrix4();
-  root.traverse((o) => {
+  const uvChannelsByMaterial = new Map<THREE.Material, Set<string>>();
+  root.traverseVisible((o) => {
     if (keepSet.has(o)) return;
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || !mesh.visible) return;
@@ -86,11 +91,21 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
       const groups = src.groups.length ? src.groups : [{ start: 0, count: src.index ? src.index.count : src.attributes.position.count, materialIndex: 0 }];
       for (const g of groups) {
         const mat = mats[g.materialIndex ?? 0] ?? mats[0];
-        let part = src.index ? extractGroup(src, g.start, g.count) : src.clone();
+        const part = extractGroup(src, g.start, g.count);
         part.applyMatrix4(m4);
         // determinant < 0 flips winding: fix so back-face culling still works
         if (m4.determinant() < 0) flipWinding(part);
-        part = normalizeAttributes(part, mat.vertexColors);
+        let uvChannels = uvChannelsByMaterial.get(mat);
+        if (!uvChannels) {
+          uvChannels = new Set(['uv']);
+          for (const value of Object.values(mat)) {
+            if (value instanceof THREE.Texture && value.channel >= 1 && value.channel <= 3) {
+              uvChannels.add('uv' + value.channel);
+            }
+          }
+          uvChannelsByMaterial.set(mat, uvChannels);
+        }
+        normalizeAttributes(part, mat.vertexColors, uvChannels);
         let cx = 0, cz = 0;
         if (chunk > 0) {
           part.computeBoundingBox();
@@ -130,13 +145,13 @@ export function bakeStatic(root: THREE.Object3D, keep: (o: THREE.Object3D) => bo
 }
 
 function extractGroup(src: THREE.BufferGeometry, start: number, count: number): THREE.BufferGeometry {
-  const idx = src.index!.array;
+  const idx = src.index?.array;
   const g = new THREE.BufferGeometry();
   const remap = new Map<number, number>();
   const order: number[] = [];
   const newIdx = new Uint32Array(count);
   for (let i = 0; i < count; i++) {
-    const v = idx[start + i];
+    const v = idx ? idx[start + i] : start + i;
     let n = remap.get(v);
     if (n === undefined) {
       n = order.length;
@@ -166,20 +181,22 @@ function flipWinding(g: THREE.BufferGeometry) {
   }
 }
 
-/** mergeGeometries needs identical attribute sets: keep position/normal/uv and material-dependent colors, add missing ones. */
-function normalizeAttributes(g: THREE.BufferGeometry, vertexColors: boolean): THREE.BufferGeometry {
+/** Keep the UV channels actually sampled by this material and align layouts for merging. */
+function normalizeAttributes(g: THREE.BufferGeometry, vertexColors: boolean, uvChannels: Set<string>) {
   const n = g.attributes.position.count;
-  const keep = vertexColors ? ['position', 'normal', 'uv', 'color'] : ['position', 'normal', 'uv'];
-  for (const name of Object.keys(g.attributes)) if (!keep.includes(name)) g.deleteAttribute(name);
+  const keep = new Set(['position', 'normal', ...uvChannels]);
+  if (vertexColors) keep.add('color');
+  for (const name of Object.keys(g.attributes)) if (!keep.has(name)) g.deleteAttribute(name);
   if (vertexColors && !g.attributes.color) {
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
   }
   if (!g.attributes.normal) g.computeVertexNormals();
-  if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  for (const channel of uvChannels) {
+    if (!g.attributes[channel]) g.setAttribute(channel, new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  }
   if (!g.index) {
     const ix = new Uint32Array(n);
     for (let i = 0; i < n; i++) ix[i] = i;
     g.setIndex(new THREE.BufferAttribute(ix, 1));
   }
-  return g;
 }

@@ -1,3 +1,4 @@
+import { finishMetroInterior } from '../world/metroInterior';
 import { bakeStatic } from '../core/bake';
 import * as THREE from 'three';
 import { applyStationPalette, restyleStationNpcs } from '../world/stationStyle';
@@ -9,7 +10,8 @@ import { i18n, t, tBoth, L } from '../core/i18n';
 import { h, clear, icon } from '../ui/dom';
 import { lineStrip } from '../ui/panels/lineStrip';
 import { chime, rollingHum } from '../world/audio';
-import { announce, stopAnnouncements } from '../world/announce';
+import { trainLed, ledText } from '../world/trainLed';
+import { announceStop, preloadStop, stopAnnouncements } from '../world/announce';
 import { textBoard } from '../world/markers';
 import { carryCar, takeCar } from './carCarry';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -238,7 +240,23 @@ export class RideScene implements GameScene<'ride'> {
       // contain continuous bench panels across the doors. Use the walkable
       // cabin's lining, straps, seats and lighting for all six cars.
       if (name === 'M_Train_Gangway' || name.startsWith('M_TrainInt_')) {
-        if (o.parent === cabin && name.startsWith('M_TrainInt_')) interior.add(o.clone());
+        if (o.parent === cabin && name.startsWith('M_TrainInt_') && name !== 'M_TrainInt_Strap') {
+          const part = o.clone();
+          // The old straight side poles stop short of the new curved returns.
+          // They share one indexed primitive with the partitions and aisle poles.
+          if (name === 'M_TrainInt_Steel' && o.geometry.index) {
+            const source = o.geometry as THREE.BufferGeometry;
+            const pos = source.attributes.position, indices = source.index!;
+            const kept: number[] = [];
+            const oldPole = (i: number) => Math.abs(Math.abs(pos.getZ(i)) - 1.06) < 0.026;
+            for (let i = 0; i < indices.count; i += 3) {
+              const a = indices.getX(i), b = indices.getX(i + 1), c = indices.getX(i + 2);
+              if (!(oldPole(a) && oldPole(b) && oldPole(c))) kept.push(a, b, c);
+            }
+            part.geometry = source.clone().setIndex(kept);
+          }
+          interior.add(part);
+        }
         remove.push(o);
       }
     });
@@ -252,6 +270,13 @@ export class RideScene implements GameScene<'ride'> {
       g.add(detail);
     }
     this.buildTrain(g, wallM, dark, steel);
+    const fittings = (await assets.gltf('/assets/export/kit/SM_Train_Fittings.glb')).scene;
+    for (const x of CAR_OFFSETS) {
+      const set = fittings.clone(true);
+      set.position.x = x;
+      g.add(set);
+    }
+    await finishMetroInterior(g, this.ctx.engine.renderer, assets, 'train');
     g.updateMatrixWorld(true);
     const shell = bakeStatic(g, () => false).merged;
     shell.name = 'SM_Train_L1';
@@ -259,6 +284,7 @@ export class RideScene implements GameScene<'ride'> {
     // Batch the 30 left and 30 right leaves separately in train space.
     // The other side is already present as a fixed instance set in the GLB.
     for (const [i, group] of leaves.entries()) {
+      await finishMetroInterior(group, this.ctx.engine.renderer, assets, 'train');
       group.updateMatrixWorld(true);
       const obj = bakeStatic(group, () => false).merged;
       obj.name = i ? 'DOOR_L1_right' : 'DOOR_L1_left';
@@ -267,10 +293,11 @@ export class RideScene implements GameScene<'ride'> {
       this.doors.push({ obj, x0: 0, dir: i ? 1 : -1 });
     }
     // interior light: soft fill + two rows of point lights
-    const fill = new THREE.HemisphereLight(0xf2f5f7, 0x6a6762, 0.75);
-    g.add(fill);
+    const fill = new THREE.DirectionalLight(0xe3ecff, 0.23);
+    fill.position.set(-2, 4, 3);
+    g.add(fill, fill.target);
     for (const x of [-7.5, 0, 7.5]) {
-      const pl = new THREE.PointLight(0xf3f7fa, 7, 9, 1.4);
+      const pl = new THREE.PointLight(x === 0 ? 0xffefdb : 0xf4f6ff, 4.3, 9, 1.7);
       pl.position.set(x, CAR.h - 0.15, 0);
       g.add(pl);
     }
@@ -601,8 +628,8 @@ export class RideScene implements GameScene<'ride'> {
       // no bloom from inside the car: the ceiling light strips would flare across the frame
       engine.setLook({ ...DUSK_LOOK, bloom: null });
     } else {
-      engine.setGrade({ saturation: 1.06, contrast: 1.08, vignette: 0.2, tint: [0.995, 1.0, 1.0] });
-      engine.setLook(DEFAULT_LOOK);
+      engine.setGrade({ saturation: 0.97, contrast: 1.11, vignette: 0.13, grain: 0.015, tint: [0.995, 1.0, 1.0] });
+      engine.setLook({ ...DEFAULT_LOOK, exposure: 0.91 });
     }
   }
 
@@ -771,6 +798,7 @@ export class RideScene implements GameScene<'ride'> {
       },
     ]);
     // the platform the doors will open onto
+    preloadStop(this.dest.key);
     if (this.useWorld) this.prep = nav.prepare('stationworld', { station: this.dest.key, start: 'platform', direction: this.dir }); else this.prep = nav.prepare('platform', { station: this.dest.key, arrival: 'train', direction: this.dir });
     if (ho) {
       this.callNext();
@@ -884,26 +912,9 @@ export class RideScene implements GameScene<'ride'> {
   }
 
   /** "Next stop" call when leaving; the stop call with the get-off / next-station choice comes on approach. */
-  private callNext() {
-    const nx = this.dest;
-    const tr = nx.transfers.filter((x) => x !== 'GF');
-    const express = this.stops.length > 2;
-    announce(
-      `下一站，${nx.name.zh}。${express ? '途经车站不停车。' : ''}${tr.length ? `可换乘${tr.map((x) => x + '号线').join('、')}。` : ''}${nx.explorable ? '本站可出站探索。' : ''}`,
-      `Next station, ${nx.name.en}.${express ? ' This train runs non-stop.' : ''}${tr.length ? ` Transfer to Line ${tr.join(' and ')}.` : ''}`,
-    );
-  }
+  private callNext() { announceStop(this.dest, 'next'); }
 
-  private callApproach() {
-    const nx = this.dest;
-    const key = this.ctx.input.isTouch ? '点击“跳到下一站”' : '按 N 键';
-    if (nx.explorable) {
-      announce(
-        `前方到站，${nx.name.zh}。列车停稳开门后，可下车出站；或${key}，直接前往下一站。`,
-        `Arriving at ${nx.name.en}. When the doors open, step off to leave the train, or ${this.ctx.input.isTouch ? 'tap Next station' : 'press N'} to ride on.`,
-      );
-    } else announce(`前方到站，${nx.name.zh}，终点站。`, `Arriving at ${nx.name.en}, the terminus.`);
-  }
+  private callApproach() { announceStop(this.dest, 'approach'); }
 
   private canJump() {
     if (this.handingOff || this.jumping || this.jumpQueued || this.phase === 'arrived') return false;
@@ -968,7 +979,7 @@ export class RideScene implements GameScene<'ride'> {
     return { u: this.useWorld ? player.position.x : player.position.x - car, w: -player.position.z, fx: f.x, fw: -f.z, pitch: player.pitch };
   }
 
-  /** Hand the braking train over to the prepared platform scene. */
+  /** Attach the stopped train to the prepared platform, retaining its interior and passengers. */
   private tryHandoff() {
     const p = this.prep;
     // not while the player is reading a panel (line map, passport): the swap would close it under them
@@ -989,6 +1000,8 @@ export class RideScene implements GameScene<'ride'> {
 
   update(dt0: number, time: number) {
     const { player } = this.ctx;
+    if (this.carGroup) trainLed(this.carGroup, ledText(this.dir,
+      this.phase === 'arrived' ? 'arrived' : this.approachCalled ? 'approach' : 'next', this.dest.name), dt0);
     player.update(dt0);
     this.guide?.update(dt0);
     const dt = dt0 * this.timeScale;
@@ -1020,7 +1033,7 @@ export class RideScene implements GameScene<'ride'> {
         if (rem <= (this.v * this.v) / (2 * BRAKE) + 0.05) this.v = Math.sqrt(Math.max(0, 2 * BRAKE * rem));
         else this.v = Math.min(VMAX, this.v + ACCEL * dt);
         this.s = Math.min(this.D, this.s + Math.max(this.v, rem < 2 ? 0.3 : 0) * dt);
-        // 行驶途中不交接：距站 150m 只开始后台准备，等停稳后再切场景
+        // 若预载尚未启动，在进站前补发请求
         if (this.useWorld && this.D - this.s <= HANDOFF_DIST && !this.prep) {
           this.prep = this.ctx.nav.prepare('stationworld', { station: this.dest.key, start: 'platform', direction: this.dir });
         }
@@ -1048,12 +1061,14 @@ export class RideScene implements GameScene<'ride'> {
         }
         if (this.stripAt !== si) this.refreshStrip();
         this.updatePis();
-        // 到站不再自动切场景：停稳后由玩家自己按 E 下车（见 arrive() 的出口交互）
-        if (this.D - this.s < 0.03) this.arrive();
+        // 保留整列车实例，最后一段制动在真实站台完成。
+        if (this.useWorld && this.D - this.s <= HANDOFF_DIST && this.prep?.state === 'ready' && !this.ctx.ui.modalOpen) {
+          this.tryHandoff();
+        } else if (this.D - this.s < 0.03) this.arrive();
         break;
       }
       case 'arrived':
-        // 停稳后才交接：行驶途中始终留在这节车厢里
+        // 预载较慢或面板打开时，在停车后补交接
         if (this.useWorld && !this.handingOff && !this.left) {
           if (this.prep?.state === 'ready') this.tryHandoff();
           else if (this.prep?.state === 'failed' && performance.now() >= this.retryAt) {
@@ -1106,7 +1121,7 @@ export class RideScene implements GameScene<'ride'> {
     this.refreshStrip();
     const st = this.dest;
     chime('arrive');
-    announce(`${st.name.zh}到了，本站暂不开放出站探索。请在线路图上选择下一个目的地。`, `We are now at ${st.name.en}. Please choose your next destination on the line map.`);
+    if (!this.useWorld) announceStop(st, 'arrived');
     this.arriveTimer = window.setTimeout(() => {
       if (!this.left && !this.useWorld) this.ctx.nav.openLineMap(true, st.key);   // 统一大场景由停稳交接接管，不弹线路图
     }, 2600 / this.timeScale);
