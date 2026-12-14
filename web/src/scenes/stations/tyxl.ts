@@ -1,8 +1,10 @@
+import { addStreetTrees } from '../../world/streetProps';
+import { districtTower } from '../../world/districtFacade';
 import * as THREE from 'three';
 import type { SceneContext } from '../types';
 import type { CollisionWorld } from '../../core/Collision';
 import { Character, outfitFor } from '../../world/character';
-import { wallSegmentsFromModel, wallSegmentsFromTriangles } from '../../world/wallColliders';
+import { registerWalls } from '../../world/wallColliders';
 
 /** 体育西路 · 天环广场装配所需宿主接口 */
 export interface TyxlHost {
@@ -30,15 +32,6 @@ export async function buildTianhePlaza(host: TyxlHost, lx: number, ez: number, f
           th.position.set(TX, 0.18, TZ);
           th.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
           host.scene.add(th);
-          // 天环内墙：从 GLB 墙面网格补碰撞（原 tianhe_colliders.json 只有洞口，没有内墙）
-          try {
-            const segs = [
-              ...wallSegmentsFromModel(th, { maxSegs: 400 }),
-              ...wallSegmentsFromTriangles(th, { maxSegs: 900 }),
-            ];
-            for (const s of segs) host.collision.addSegment(s.ax, s.az, s.bx, s.bz);
-            console.warn('[tyxl] 天环墙碰撞:', segs.length, '段');
-          } catch { /* 忽略 */ }
           // 清掉天环占地范围内的原有城市建筑（避免遮挡广场）
           {
             const cx0 = TX, cz0 = TZ, R = 135;
@@ -253,49 +246,28 @@ export async function buildTianhePlaza(host: TyxlHost, lx: number, ez: number, f
           console.warn('[tianhe] 广场家具:', nF);
         }
 
+        registerWalls(host.collision,th,{maxY:14});
         // 补种树木：多层树冠 + 渐细树干，沿广场外圈与连接通道两侧密植
         {
-          const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b5136, roughness: 0.9 });
-          const leafM = [
-            new THREE.MeshStandardMaterial({ color: 0x3c6a38, roughness: 0.85, flatShading: true }),
-            new THREE.MeshStandardMaterial({ color: 0x4d7b41, roughness: 0.85, flatShading: true }),
-            new THREE.MeshStandardMaterial({ color: 0x5d8a4b, roughness: 0.85, flatShading: true }),
-          ];
-          let nT = 0;
-          const plant = (x: number, z: number, sc: number) => {
-            // 避开地铁口台面（13×8.6m）与建筑本体
-            if (Math.hypot(x - TX, z - (TZ + 82)) < 16) return;
-            if (Math.hypot(x - TX, z - TZ) < 62) return;
-            const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * sc, 0.26 * sc, 3.0 * sc, 7), trunkM);
-            tr.position.set(x, 0.18 + 1.5 * sc, z);
-            tr.castShadow = true;
-            host.scene.add(tr);
-            for (let k = 0; k < 3; k++) {
-              const r = (1.9 - k * 0.42) * sc;
-              const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leafM[(nT + k) % 3]);
-              lf.position.set(
-                x + Math.cos((nT + k) * 2.1) * 0.3 * sc,
-                0.18 + (2.9 + k * 1.0) * sc,
-                z + Math.sin((nT + k) * 2.1) * 0.3 * sc,
-              );
-              lf.castShadow = true;
-              host.scene.add(lf);
-            }
-            nT++;
+          const grove: Array<[number,number]> = [];
+          const plant = (x: number, z: number) => {
+            if (Math.hypot(x - TX, z - (TZ + 82)) < 16 || Math.hypot(x - TX, z - TZ) < 62) return;
+            grove.push([x,z]);
+            host.collision.addDisc(x,z,.19,0,3.5);
           };
           // 外圈两排
           for (let i = 0; i < 26; i++) {
             const a = (i / 26) * Math.PI * 2 + 0.12;
             const r = 76 + (i % 2) * 7;
-            plant(TX + Math.cos(a) * r, TZ + Math.sin(a) * r, 0.9 + ((i * 13) % 25) / 100);
+            plant(TX + Math.cos(a) * r, TZ + Math.sin(a) * r);
           }
           // 连接通道两侧
           for (let i = 0; i < 10; i++) {
             const zz = TZ + 90 + i * 13;
-            plant(TX - 16, zz, 0.95);
-            plant(TX + 16, zz, 0.95);
+            plant(TX - 16, zz);
+            plant(TX + 16, zz);
           }
-          console.warn('[tianhe] 补种树木:', nT);
+          addStreetTrees(host.scene,grove,41,1.21,await host.ctx.assets.texture('/assets/textures/surfaces/T_Leaf_Card.png',{wrap:false}));
         }
         // 出站指引：从地铁口到天环的发光箭头（沿路径等距摆放，朝向地标）
         {
@@ -428,18 +400,32 @@ export async function buildTianhePlaza(host: TyxlHost, lx: number, ez: number, f
 
         // 天环四周补一圈城市建筑（避开广场半径 100m 与地铁口）
         {
-          const mat = new THREE.MeshStandardMaterial({ color: 0x8d8a92, roughness: 0.85 });
+          const trim = new THREE.MeshStandardMaterial({ color: 0x647581, roughness: .44, metalness: .35 });
           let placed = 0;
           for (let i = 0; i < 26; i++) {
             const a = (i / 26) * Math.PI * 2 + 0.15;
             const rad = 130 + ((i * 37) % 70);
             const bx2 = TX + Math.cos(a) * rad, bz2 = TZ + Math.sin(a) * rad;
             if (Math.hypot(bz2 - (TZ + 82), bx2 - TX) < 26) continue;
-            const w = 16 + (i % 4) * 6, h = 26 + ((i * 53) % 46), d = 16 + (i % 3) * 7;
-            const bld = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-            bld.position.set(bx2, 0.18 + h / 2, bz2);
-            bld.castShadow = true; bld.receiveShadow = true;
-            host.scene.add(bld);
+            const office = i === 8 || i === 6 || i % 3 !== 1;
+            const w = 16 + (i % 4) * 6, d = 16 + (i % 3) * 7;
+            const h = i === 8 ? 83 : i === 7 ? 40 : 26 + ((i * 53) % 46);
+            // Keep the approach to the south entrance clear of the office cluster.
+            const x = i === 6 ? TX - 33 : bx2;
+            const tower = districtTower(host.scene,office?'office':'housing',x,bz2,w,h,d,i);
+            tower.castShadow = true;
+            host.collision.addBox(x,bz2,w,d,0,0,h);
+            const detail = (width:number,height:number,depth:number,dx:number,y:number) => {
+              const part = new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),trim);
+              part.position.set(x+dx,y,bz2);
+              host.scene.add(part);
+            };
+            detail(w+.4,.55,d+.4,0,h+.14);
+            detail(w*.56,2+i%4,d*.65,-w*.09,h+1);
+            if (office) {
+              for (const side of [-1,1]) detail(.58,h,d+.48,side*(w*.5-.38),h*.5);
+              for (let y=14; y<h-4; y+=23) detail(w+.32,.64,d+.35,0,y);
+            }
             placed++;
           }
           console.warn('[tianhe] 周边建筑:', placed);

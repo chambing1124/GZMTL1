@@ -47,6 +47,23 @@ page.on('pageerror',e=>errors.push(e.message));
     });
     console.log(station,audit.routes,audit.staff,audit.approach);
     if(dir) await page.screenshot({path:dir+'/'+station+'-entry.png'});
+    // Optional fixed-position street panoramas. Restore the entry view before exercising the landmark.
+    if (dir && process.env.PANORAMA === '1') {
+      const view=await page.evaluate(()=>{
+        const {player:p,engine}=window.gzl1;
+        const gl=engine.renderer.getContext(), ext=gl.getExtension('WEBGL_debug_renderer_info');
+        return {yaw:p.yaw,pitch:p.pitch,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown'};
+      });
+      console.log(station,view.renderer);
+      for (const [name,yaw] of [['street',-Math.PI/2],['corner',view.yaw+.74],['restore',view.yaw]]) {
+        await page.evaluate(([yaw,pitch])=>{
+          const p=window.gzl1.player;
+          p.yaw=yaw; p.pitch=pitch; p.syncView();
+        },[yaw,name==='restore'?view.pitch:-.035]);
+        await page.waitForTimeout(330);
+        if(name!=='restore') await page.screenshot({path:dir+'/'+station+'-'+name+'.png'});
+      }
+    }
     const inside=await page.evaluate(()=>{
      const c=window.gzl1.current,p=c.ctx.player,a=c.ctx.interactor.items;
      a.get('enter-landmark')?.onActivate();

@@ -1,3 +1,17 @@
+# 2026-12-14 六站街区和地标回归
+
+以此节为准。项目在 D:/GZL1_Project。六站主路线通过 Edge 逐帧步行测试，覆盖三个店铺焦点、进地标、室内讲解员或店员焦点、出地标和回站。西门口台阶调整后已单独复测。npm run ci 通过，web 34、server 20、pipeline 10，六站校验无警告。
+运行 API 和 Vite 后设置 BASE_URL、SMOKE_DIR，以 node web/scripts/district-walk.mjs 验主路，district-probe.mjs 检测站口与室内各 48 方向的三高度可见面和碰撞差异。探针差异需要现场复核，角色碰撞、花坛和入口防跌落边界可能触发，主路通过不代表所有墙面无漏洞。
+不要把墙投影到长轴后跨门洞合并，也不要忽略楼层高度。活动门单独处理。西门口 minHeight 保持 0.65 避免把低台阶当墙。调整 GLB 后重跑两项检查。
+已补拱窗、设备遮檐、立面雨痕、站口细节和远景建筑。用 PANORAMA=1 运行 web/scripts/street-smoke.mjs 复查三视角。下一步逐项复核西朗和陈家祠的探针差异，提升树冠层次和侧墙细节，尚未确认六站达到 9 分。用户参考图与本地浏览器报告不入库。
+
+# 六站街景重构 · 本地续作
+
+本轮基于 GitHub main 的 cb33aa9，代码位于 D:/GZL1_Project，版本请以 git log -1 为准。新增 web/src/world/districtFacade.ts 为必需源码。以工作区 outputs/realism.html 和 outputs/real-final 为准。公开发布时不要把用户参考图打包进游戏。
+建筑按实际楼层数生成重复窗格与粗糙度、凹凸，同一场景复用材质。天环周边楼群、沿街商铺、灰墙与红砖街坊及树冠已改。站台和通勤流程本轮未动。不要用合批中心距关闭长街的近景投影，也不要在体育西路 kx+81、kz-16 再种树，第三店到天环的路径会被卡住。
+验收使用本机 Edge / Iris Xe。npm run ci 通过 62 项测试，站点校验零警告。启动 API 和 Vite，设置 BASE_URL、SMOKE_DIR，运行 node web/scripts/district-walk.mjs 逐帧走三店、进馆和回程。最后仅微调外观，最终版以 PANORAMA=1 执行 node web/scripts/street-smoke.mjs 采集三个角度和定点帧耗时，P95 为 7.7 至 11.6 ms。步行记录见 outputs/district-walk4。
+下一轮重点检查斜看街角露出的白墙、商铺重复、树叶边缘、光孝寺与陵园外围材质和沿街动态性能。尚未达到照片级效果。
+
 # 2026-12-14 六站街区复测
 
 D:/GZL1_Project 为仓库根目录，GitHub chambing1124/GZMTL1 的 main。旧条目中“未提交”仅针对当时状态，以 git log 和远端为准。

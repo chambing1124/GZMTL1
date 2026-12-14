@@ -1,3 +1,4 @@
+import { districtTower } from '../world/districtFacade';
 import * as THREE from 'three';
 import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts, addMovingCars, addTrafficLights, addStreetDressing } from '../world/streetProps';
 
@@ -47,34 +48,48 @@ export function buildStreetSurface(host: StreetHost, ex: number, ez: number, pf:
           + .28*sin(roadUv.x * 437.0 - roadUv.y * 13.0) + .6*(1.0-aggregate));
         roughnessFactor = mix(.76 + .19 * roughnessFactor, .68 - .26 * damp, wear * (.48 + .48 * damp));
         diffuseColor.rgb = mix(diffuseColor.rgb * vec3(1.15,1.04,.92), vec3(.145,.132,.114), .27);
-        diffuseColor.rgb *= 1.0 - wear * (.04 + .14 * damp);`);
+        diffuseColor.rgb *= 1.0 - wear * (.04 + .14 * damp);
+        float edge = smoothstep(.24,.51,abs(roadUv.y-.5));
+        float treeShade = .5+.5*sin(roadUv.x*258.+roadUv.y*5.+sin(roadUv.x*94.));
+        diffuseColor.rgb *= 1.-edge*(.17+.17*treeShade);`);
     };
     const road = new THREE.Mesh(new THREE.PlaneGeometry(693, rw), asphalt);
     road.rotation.x = -Math.PI / 2;
     road.position.set(ex + 303.5, 0.22, ez);
     road.receiveShadow = true;
     host.scene.add(road);
-    // 西段人行道同步补齐：否则远处的行人站在虚空上（只有 30m 以东才有道牙）
-    for (const side of [-1, 1]) {
-      host.box(72, 0.16, sw, ex - 6, 0.24, ez + side * (rw / 2 + sw / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: maps.walkMap ?? null }), false);
-    }
-    // 人行道向后加宽 6m：原来只有 2m 道牙，建筑几乎贴着车道
-    for (const side of [-1, 1]) {
-      host.box(620, 0.13, 6, ex + 340, 0.2, ez + side * (rw / 2 + sw + 3), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, map: maps.walkMap ?? null }), false);
-    }
-    for (const side of [-1, 1]) {
-      host.box(620, 0.16, sw, ex + 340, 0.24, ez + side * (rw / 2 + sw / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: maps.walkMap ?? null }), false);
+    const paving = new THREE.MeshStandardMaterial({color:0xd2cdc6, roughness:.85, map:maps.walkMap ?? null, vertexColors:true});
+    // Project both pavement strips in metres. Bake edge occlusion into the same batch.
+    const walk = (length:number,x:number,z:number,width:number,top:number) => {
+      const mesh=host.box(length,.16,width,x,top-.08,z,paving,false);
+      const geo=new THREE.BoxGeometry(1,1,1,Math.ceil(length/2),1,6);
+      mesh.geometry=geo;
+      const {uv,position}=geo.attributes;
+      const color=new THREE.BufferAttribute(new Float32Array(position.count*3),3);
+      for(let i=0;i<position.count;i++){
+        const u=x+position.getX(i)*length, v=z+position.getZ(i)*width;
+        uv.setXY(i,u/3.5,v/3.5);
+        const edge=2*Math.abs(position.getZ(i));
+        const light=(.91+.07*Math.cos(.39*(u-ex)+.47*v))*(1-.29*edge**4);
+        color.setXYZ(i,light,light,light);
+      }
+      geo.setAttribute('color',color);
+      mesh.receiveShadow=true;
+    };
+    for (const side of [-1,1]) {
+      walk(72,ex-6,ez+side*(rw/2+sw/2),sw,.32);
+      walk(620,ex+340,ez+side*(rw/2+sw/2),sw,.32);
+      walk(620,ex+340,ez+side*(rw/2+sw+3),6,.265);
       host.box(620, 0.22, 0.18, ex + 340, 0.34, ez + side * (rw / 2 + 0.08), new THREE.MeshStandardMaterial({ color: 0xd6cdb8, roughness: 0.8 }), false);
     }
     for (let i = 0; i < 8; i++) host.box(3.2, 0.02, 0.16, ex + 4 + i * 5, 0.23, ez, new THREE.MeshStandardMaterial({ color: 0xd8d3c4, roughness: 0.7 }), false);
     for (let i = 0; i < 70; i++) host.box(3.2, 0.02, 0.16, ex + 48 + i * 8, 0.23, ez, new THREE.MeshStandardMaterial({ color: 0xd8d3c4, roughness: 0.7 }), false);
 }
 
-/** 远景轮廓楼：沿街两侧每 46m 一栋剪影楼，InstancedMesh 只占 1 个 drawcall */
-export function buildSkyline(host: StreetHost, ex: number, ez: number, map?: THREE.Texture, rough?: THREE.Texture): void {
+/** 远景轮廓楼：沿街两侧每 46m 一栋剪影楼，共用立面贴图，按材质合批 */
+export function buildSkyline(host: StreetHost, ex: number, ez: number): void {
     {
-      const mat = new THREE.MeshStandardMaterial({ color: 0xbbb8b1, roughness: 0.92,
-        map: map ?? null, roughnessMap: rough ?? null, emissiveMap: map ?? null, emissive: 0x131822 });
+      const mat = new THREE.MeshStandardMaterial({ color: 0x89877f, roughness: .86 });
       const geo = new THREE.BoxGeometry(1, 1, 1);
       const cols: Array<{ x: number; z: number; w: number; h: number; d: number }> = [];
       for (let x = ex - 300; x <= ex + 700; x += 46) {
@@ -86,11 +101,11 @@ export function buildSkyline(host: StreetHost, ex: number, ez: number, map?: THR
           cols.push({ x: x + (seed % 9), z: ez + side * (52 + (seed % 14)), w: 16 + (seed % 8), h, d: 14 + (seed % 6) });
         }
       }
-      const inst = new THREE.InstancedMesh(geo, mat, cols.length);
       const m4 = new THREE.Matrix4();
       cols.forEach((c, i) => {
-        m4.compose(new THREE.Vector3(c.x, c.h / 2, c.z), new THREE.Quaternion(), new THREE.Vector3(c.w, c.h, c.d));
-        inst.setMatrixAt(i, m4);
+        const skin = host.station === 'TYXL' && i%3 ? 'office' : host.station === 'DSK' && i%2 ? 'brick' : 'housing';
+        districtTower(host.scene,skin,c.x,c.z,c.w,c.h,c.d,i);
+        host.collision.addBox(c.x,c.z,c.w,c.d,0,0,c.h);
       });
       const crown = new THREE.InstancedMesh(geo, mat, cols.length);
       cols.forEach((c, i) => {
@@ -99,9 +114,6 @@ export function buildSkyline(host: StreetHost, ex: number, ez: number, map?: THR
         crown.setMatrixAt(i, m4);
       });
       host.scene.add(crown);
-      inst.instanceMatrix.needsUpdate = true;
-      inst.castShadow = false; inst.receiveShadow = false;
-      host.scene.add(inst);
     }
 }
 
@@ -123,10 +135,10 @@ export function buildStreetFurniture(host: StreetHost, ex: number, ez: number, r
     const treePts: Array<[number, number]> = [];
     const lampXs = Array.from({ length: 8 }, (_, i) => ex + 6 + i * pf.lamp);
     for (let i = 0; i < 20; i++) for (const side of [-1, 1]) {
-      const tx = ex + 10 + i * pf.tree; if (lampXs.some((lx) => Math.abs(lx - tx) < 6.0)) continue;
+      const tx = ex + 10 + i * pf.tree; if (lampXs.some((lx) => Math.abs(lx - tx) < 2.2)) continue;
       treePts.push([tx, ez + side * (rw / 2 + sw * 0.68)]);
     }
-    addStreetTrees(host.scene, treePts, 11 + host.station.length, pf.canopy, foliage);
+    addStreetTrees(host.scene, treePts, 11 + host.station.length, Math.max(.91,pf.canopy), foliage);
     // 街道陈设（防撞柱/长椅/垃圾桶/公交站/盲道/路名牌），六站共用
     addStreetDressing(host.scene, ex, ez, rw, pf.walk);
     // 寺院一侧（z 变小的一侧）是殿前台基，停车会压在台阶上"悬空"，XMK 只停路南

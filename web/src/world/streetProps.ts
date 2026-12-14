@@ -5,21 +5,40 @@ const rnd = (seed: number) => { let s = seed * 9301 + 49297; return () => ((s = 
 
 // scripts/06_leaf_card.py packs an opaque bark strip to the right of the canopy.
 export function leafCardGeometry() {
-  const plane = new THREE.PlaneGeometry(1, 1);
+  // A shallow convex crown avoids razor-thin silhouettes at grazing angles.
+  const plane = new THREE.PlaneGeometry(1, 1, 3, 3);
+  const pos=plane.getAttribute('position');
+  for(let i=0;i<pos.count;i++) {
+    const x=pos.getX(i),y=pos.getY(i);
+    pos.setZ(i,.16-.56*x*x-.33*y*y);
+  }
+  plane.computeVertexNormals();
   const uv = plane.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * .9);
   return plane;
 }
 
-export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number]>, seed = 3, canopyScale = 1, foliage?: THREE.Texture) {
+export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number]>, seed = 3, canopyScale = 1, foliage?: THREE.Texture, facing?: number) {
   const r = rnd(seed);
-  const trunkGeo = new THREE.CylinderGeometry(0.13, 0.18, 2.4, 6); trunkGeo.translate(0, 1.2, 0);
+  const trunkGeo = new THREE.CylinderGeometry(.11,.17,2.4,9,6);
+  trunkGeo.translate(0,1.2,0);
+  const bark=trunkGeo.getAttribute('position');
+  for(let i=0;i<bark.count;i++) {
+    const y=bark.getY(i);
+    const flare=1+.55*Math.exp(-4*y);
+    bark.setXYZ(i,bark.getX(i)*flare+.048*Math.sin(2.8*y),y,bark.getZ(i)*flare+.033*Math.sin(4*y));
+  }
+  trunkGeo.computeVertexNormals();
+  if (foliage) {
+    const uv=trunkGeo.getAttribute('uv');
+    for(let i=0;i<uv.count;i++) uv.setX(i,.939+.044*uv.getX(i));
+  }
   const crownGeo = new THREE.IcosahedronGeometry(0.95, 1); crownGeo.scale(1, 1.2, 1); crownGeo.translate(0, 3.25, 0);
-  const trunk = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 0.95 }), points.length);
+  const trunk = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: foliage ? 0xeee1d2 : 0x5a4632, map: foliage, roughness: 0.95 }), points.length);
   const crown = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ color: 0x3f5a35, roughness: 0.9 }), points.length);
   const m = new THREE.Matrix4();
   points.forEach(([x, z], i) => {
-    const s = (0.8 + r() * 0.5) * canopyScale;
+    const s = (0.82 + r() * 0.43) * canopyScale;
     m.compose(new THREE.Vector3(x, 0.02, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * Math.PI), new THREE.Vector3(s, s, s));
     trunk.setMatrixAt(i, m); crown.setMatrixAt(i, m);
   });
@@ -28,29 +47,52 @@ export function addStreetTrees(scene: THREE.Scene, points: Array<[number, number
   scene.add(trunk);
   if (!foliage) { scene.add(crown); return; }
   const leaves = new THREE.MeshStandardMaterial({
-    map: foliage, color: 0xc5c5ad, side: THREE.DoubleSide, alphaTest: 0.36, roughness: 0.85
+    map: foliage, color: 0xdfdfcb, emissiveMap:foliage, emissive:0x4f5642, emissiveIntensity:.34, side: THREE.DoubleSide, alphaTest: 0.48, roughness: 0.85
   });
-  const cards = new THREE.InstancedMesh(leafCardGeometry(), leaves, points.length * 9);
-  const wood = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.14,2,7), trunk.material, points.length * 3);
+  const layers = facing ? 22 : 11;
+  const cards = new THREE.InstancedMesh(leafCardGeometry(), leaves, points.length * layers);
+  const branchMaterial = new THREE.MeshStandardMaterial({ color: 0x584535, roughness:.92 });
+  const wood = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.14,2,7), branchMaterial, points.length * 5);
   const axis = new THREE.Vector3(0,1,0);
   points.forEach(([x,z],i) => {
     trunk.getMatrixAt(i,m);
     const scale = m.getMaxScaleOnAxis();
-    for (let j = 0; j < 9; j++) {
-      const a = j * 2.4 + i;
-      const spread = (j < 6 ? .88 : .36) * scale;
-      const pos = new THREE.Vector3(x + Math.cos(a)*spread, ((j < 6 ? 2.83 : 3.65)+r()*.55)*scale, z + Math.sin(a)*spread);
-      if (j < 3) {
-        const base = new THREE.Vector3(x,1.83*scale,z);
+    const lean = (r()-.5)*.78;
+    for (let j = 0; j < layers; j++) {
+      const a = j*2.4+i+r()*.38;
+      const t = j/(layers-1);
+      const spread = (.57+r()*.75)*(1-.68*t*t)*scale;
+      const pos = new THREE.Vector3(x + lean*t + Math.cos(a)*spread, (2.68+t*1.94+r()*.67)*scale, z + Math.sin(a)*spread);
+      if (j < 5) {
+        const base = new THREE.Vector3(x,(1.45+.17*j)*scale,z);
         const delta = pos.clone().sub(base);
-        wood.setMatrixAt(i*3+j,m.compose(base.lerp(pos,.5), new THREE.Quaternion().setFromUnitVectors(axis,delta.clone().normalize()),
-          new THREE.Vector3(.69,delta.length()*.5,.69)));
+        wood.setMatrixAt(i*5+j,m.compose(base.lerp(pos,.5), new THREE.Quaternion().setFromUnitVectors(axis,delta.clone().normalize()),
+          new THREE.Vector3(.44,delta.length()*.5,.51)));
       }
-      cards.setMatrixAt(i*9+j,m.compose(pos,new THREE.Quaternion().setFromEuler(new THREE.Euler(.42*r()-.21,a,.6*r()-.3)),
-        new THREE.Vector3((2.3+r()*.7)*scale,(1.9+r()*.6)*scale,1)));
-      cards.setColorAt(i*9+j,new THREE.Color(j < 6 ? 0x949e8f : 0xd9d6b9));
+      const width = (facing ? 1.28+r()*.97 : 1.57+r()*.84)*scale;
+      cards.setMatrixAt(i*layers+j,m.compose(pos,new THREE.Quaternion().setFromEuler(new THREE.Euler(.76*r()-.38,Math.PI/2-a,.94*r()-.47)),
+        new THREE.Vector3(width,width*(.72+r()*.27),1)));
+      const tint = new THREE.Color(0x89977a).lerp(new THREE.Color(0xfff4c3),Math.min(1,t+.14*r()));
+      cards.setColorAt(i*layers+j,tint);
     }
   });
+  if (facing) {
+    // Dappled contact under the canopy remains visible when shadow maps are disabled.
+    const c=document.createElement('canvas'); c.width=c.height=128;
+    const ctx=c.getContext('2d')!;
+    for(let i=0;i<340;i++){
+      const a=r()*Math.PI*2, radius=Math.sqrt(r())*52;
+      const u=64+Math.cos(a)*radius,v=64+Math.sin(a)*radius;
+      const g=ctx.createRadialGradient(u,v,0,u,v,11);
+      g.addColorStop(0,'rgba(22,30,43,.33)'); g.addColorStop(1,'rgba(22,30,43,0)');
+      ctx.fillStyle=g; ctx.fillRect(u-11,v-11,22,22);
+    }
+    const shade = new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,opacity:.49});
+    for(const [x,z] of points){
+      const patch=new THREE.Mesh(new THREE.PlaneGeometry(6.3,3.2),shade);
+      patch.rotation.x=-Math.PI/2;patch.position.set(x-1.1,.324,z-.42*facing);scene.add(patch);
+    }
+  }
   cards.castShadow = cards.receiveShadow = wood.castShadow = wood.receiveShadow = true;
   scene.add(cards,wood);
 }

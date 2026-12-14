@@ -1,3 +1,4 @@
+import { registerWalls } from '../../world/wallColliders';
 import * as THREE from 'three';
 import type { SceneContext } from '../types';
 import type { CollisionWorld } from '../../core/Collision';
@@ -45,6 +46,7 @@ export async function buildXilangPlaza(host: XlHost, ex: number, ez: number) {
     const c = host.collision;
     // remove stale city walls under the new plaza; only built objects should collide
     c.cutRect(sx - 135, ez - 260, sx + 135, ez - 10);   // 只剪掉广场占地内的墙段
+    registerWalls(c,site,{minHeight:.35,minLength:.055,maxY:2.6,area:{x:sx+12,z:sz+18,radius:36}});
     const x0 = sx - 2, x1 = sx + 38, z0 = sz + 4, z1 = sz + 32;
     c.addSegment(x0, z0, x1, z0); c.addSegment(x1, z0, x1, z1); c.addSegment(x0, z0, x0, z1);
     c.addSegment(x0, z1, sx + 10, z1); c.addSegment(sx + 22, z1, x1, z1);

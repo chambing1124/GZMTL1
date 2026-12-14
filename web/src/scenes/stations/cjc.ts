@@ -1,3 +1,5 @@
+import { registerWalls } from '../../world/wallColliders';
+import { addStreetTrees } from '../../world/streetProps';
 import * as THREE from 'three';
 import { swallow } from '../../core/log';
 import { buildCJCCompound } from '../../world/chenjiaciCompound';
@@ -182,6 +184,7 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
           host.scene.add(hinge);
         }
       } catch (e) { swallow('cjc.gateComp', e); }
+      registerWalls(host.collision,group,{minHeight:.36,minLength:.06,maxY:3.1,area:{x:sx,z:sz+21,radius:8}});
     } catch (e) { swallow('cjc.compound', e); }
     // 内厅照明（沿用 LSLY 已验证参数）：三座正厅各一盏 210 强度点光 + 一层半球光补底
     {
@@ -376,16 +379,17 @@ export async function buildChenjiaciPlaza(host: CjcHost, ex: number, ez: number)
         host.collision.addBox(bx, bz, 18, 12);
       }
     }
+    registerWalls(host.collision,site,{minHeight:.36,minLength:.06,maxY:3.1,area:{x:sx,z:sz+21,radius:16}});
     // trees, planters, market stalls, wayfinding
-    const trunk = new THREE.MeshStandardMaterial({ color: 0x4a3928, roughness: .95 });
-    const leaf = new THREE.MeshStandardMaterial({ color: 0x3b5431, roughness: .95 });
+    const grove: Array<[number,number]> = [];
     for (let i = 0; i < 5; i++) for (const side of [-1, 1]) {
       const tx = sx + side * 12, tz = ez - 36 - i * 14;
       if (Math.abs(tz - gateZ) < 8) continue;   // 大门那一排不种树（原来树长在门里）
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(.26, .34, 3.4, 8), trunk); tr.position.set(tx, 1.7, tz); host.scene.add(tr);
-      const cr = new THREE.Mesh(new THREE.SphereGeometry(1.8, 8, 6), leaf); cr.position.set(tx, 4.1, tz); host.scene.add(cr);
+      grove.push([tx,tz]);
+      host.collision.addDisc(tx,tz,.22,0,3.6);
       host.box(2.6, .3, 2.6, tx, .15, tz, stone, false);
     }
+    addStreetTrees(host.scene,grove,51,1.32,await host.ctx.assets.texture('/assets/textures/surfaces/T_Leaf_Card.png',{wrap:false}));
     for (let i = 0; i < 2; i++) {
       const mx = sx + (i ? -16 : 16), mz = ez - 38;
       for (const dx of [-2.5, 2.5]) for (const dz of [-1.4, 1.4]) host.box(.12, 2.4, .12, mx + dx, 1.2, mz + dz, wood);

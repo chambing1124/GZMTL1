@@ -33,7 +33,7 @@ function windowGlass(color: number, normal?: THREE.Texture) {
 
 export function windowUnit(w: number, h: number, p: KitPalette, lit = false, normal?: THREE.Texture) {
   const g = new THREE.Group();
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, h, w), lit ? new THREE.MeshStandardMaterial({ color: p.lit, emissive: p.lit, emissiveIntensity: 0.55, roughness: 0.5 }) : windowGlass(p.glass, normal));
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, h, w), lit ? new THREE.MeshStandardMaterial({ color: 0x5c5a4e, emissive: p.lit, emissiveIntensity: 0.09, roughness: 0.35 }) : windowGlass(p.glass, normal));
   back.position.set(-0.36, h / 2, 0); g.add(back);
   const reveal = std(p.wall, 0.9);
   for (const y of [0, h]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, w + 0.2), reveal); r.position.set(-0.18, y, 0); g.add(r); }
@@ -41,6 +41,12 @@ export function windowUnit(w: number, h: number, p: KitPalette, lit = false, nor
   const frame = std(p.frame, 0.5, 0.4);
   for (const y of [0, h]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, w + 0.18), frame); bar.position.set(0, y, 0); g.add(bar); }
   for (const s of [-1, 1]) { const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.26, h, 0.1), frame); jamb.position.set(0, h / 2, s * (w / 2 + 0.05)); g.add(jamb); }
+  for (const dz of [-w/6,w/6]) {
+    const mullion=new THREE.Mesh(new THREE.BoxGeometry(.055,h,.045),frame);
+    mullion.position.set(-.17,h/2,dz); g.add(mullion);
+  }
+  const transom=new THREE.Mesh(new THREE.BoxGeometry(.07,.05,w),frame);
+  transom.position.set(-.16,h*.72,0); g.add(transom);
   const sill = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, w + 0.28), std(p.trim, 0.75)); sill.position.set(0.1, -0.08, 0); g.add(sill);
   return g;
 }
@@ -162,6 +168,15 @@ export function buildStationBlock(pack: StationPack, maps: FacadeMaps = {}): THR
       const zz = -4.9 + c * (9.8 / Math.max(1, pack.cols - 1));
       const win = windowUnit(1.75, 1.6, pack.palette, (f * pack.cols + c) % 5 === 0, maps.glass);
       win.position.set(0.02, y, zz); g.add(win);
+      if (pack.key !== 'TYXL' && (c+f)%3 !== 1) {
+        const lattice=std(pack.palette.frame,.52,.55);
+        for(let j=-4;j<=4;j++) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(.025,1.46,.021),lattice);
+          bar.position.set(.08,y+.79,zz+j*.18);g.add(bar);
+        }
+        const guard=new THREE.Mesh(new THREE.BoxGeometry(.038,.038,1.75),lattice);
+        guard.position.set(.085,y+.67,zz);g.add(guard);
+      }
       if (pack.balcony && f > 0 && c === (f % 2 ? 0 : pack.cols - 1)) {
         const rail = std(pack.palette.frame, 0.48, 0.6);
         const slab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 2.55), wall2);

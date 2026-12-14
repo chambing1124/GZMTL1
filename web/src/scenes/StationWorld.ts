@@ -1,3 +1,4 @@
+import { districtTower, infillShops } from '../world/districtFacade';
 import { createWetPlatform } from '../world/wetPlatform';
 import { finishMetroInterior } from '../world/metroInterior';
 import { addStudies } from '../world/landmarkStudies';
@@ -22,7 +23,7 @@ import { Guide, NavGrid } from '../world/guide';
 import { STATION_PACKS, buildStationBlock, type FacadeMaps } from '../world/modularKit';
 import { buildMetroEntrance, finishEntrance } from '../world/metroEntrance';
 import { announce } from '../world/announce';
-import { wallSegmentsFromModel, wallSegmentsFromTriangles } from '../world/wallColliders';
+import { registerWalls } from '../world/wallColliders';
 import { GX_DOOR_L, GX_DOOR_R } from '../world/gxDoors';
 import { addStreetTrees, addParkedCars, addCrosswalk, addManholes, addLampPosts, addMovingCars, addTrafficLights, addStreetDressing } from '../world/streetProps';
 import { CityScene } from './CityScene';
@@ -229,12 +230,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
 
     const ex = raw.exits.find((e: any) => e.scene && e.status === 'open' && e.spawn) ?? raw.exits[0];
     const dusk = this.ctx.store.settings.cityLook === 'dusk';
+    const shadedStreet = this.station === 'XMK' || this.station === 'LSLY';
     this.streetSky = new Sky({
       ...(dusk ? DUSK_SKY : CLEAR_DAY),
-      sunDir: sunDirection(121, dusk ? 25 : 31),
+      sunDir: sunDirection(shadedStreet ? 144 : this.station === 'TYXL' ? 26 : 48, dusk ? 25 : this.station === 'TYXL' ? 37 : 32),
       sunColor: dusk ? 0xffce98 : 0xffebd2, sunIntensity: LIGHT.sunIntensity,
-      hemiSky: 0xc8dffe, hemiGround: 0xa09385, hemiIntensity: LIGHT.hemiIntensity,
-      clouds: 0.44, envIntensity: 0.65,
+      hemiSky: 0xc8dffe, hemiGround: 0xa09385, hemiIntensity: LIGHT.hemiIntensity * (shadedStreet ? .82 : .9),
+      clouds: 0.5, envIntensity: 0.51,
       zenith: dusk ? DUSK_SKY.zenith : 0x759dc1,
       horizon: dusk ? DUSK_SKY.horizon : 0xd1d8dc,
     }, this.ctx.engine.preset.shadowMapSize);
@@ -404,9 +406,12 @@ export default class StationWorld implements GameScene<'stationworld'> {
       merged.traverse((m) => {
         const mesh = m as THREE.Mesh;
         if (!mesh.isMesh || !mesh.geometry) return;
-        mesh.geometry.computeBoundingSphere();
-        const c = mesh.geometry.boundingSphere?.center;
-        const d = c ? Math.hypot(c.x - this.origin.x, c.z - this.origin.z) : 0;
+        // The centre of a long material batch may be several blocks away.
+        if (!mesh.castShadow) return;
+        mesh.geometry.computeBoundingBox();
+        const b = mesh.geometry.boundingBox!;
+        const d = Math.hypot(THREE.MathUtils.clamp(this.origin.x,b.min.x,b.max.x)-this.origin.x,
+          THREE.MathUtils.clamp(this.origin.z,b.min.z,b.max.z)-this.origin.z);
         if (d > 140) { if (mesh.castShadow) off++; mesh.castShadow = false; }
         else if (mesh.castShadow) casters++;
       });
@@ -810,7 +815,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       this.streetMaps.roadMap = await T('/assets/textures/pbr/asphalt_02_diffuse_2k.webp', { srgb: true, repeat: [104, 3] });
       this.streetMaps.roadNormal = await T('/assets/textures/pbr/asphalt_02_nor_gl_2k.webp', { srgb: false, repeat: [104, 3] });
       this.streetMaps.roadRough = await T('/assets/textures/pbr/asphalt_02_rough_2k.webp', { srgb: false, repeat: [104, 3] });
-      this.streetMaps.walkMap = await T('/assets/textures/surfaces/T_Ground_Paving.png', { srgb: true, repeat: [48, 1] });
+      this.streetMaps.walkMap = await T('/assets/textures/surfaces/T_Ground_Paving.png', { srgb: true, repeat: [1, 1] });
     } catch { /* keep flat fallbacks */ }
     const facades: Record<string, [string, string]> = {
       CJC: ['T_Fac_Lingnan.png', 'T_Fac_Lingnan_Rough.png'], XMK: ['T_Fac_OldRes.png', 'T_Fac_OldRes_Rough.png'],
@@ -834,9 +839,9 @@ export default class StationWorld implements GameScene<'stationworld'> {
     this.streetExitX = ex;
     const rw = pf.road, sw = pf.walk, front = rw / 2 + sw + pf.setback;
     buildStreetSurface(this.streetHost(), ex, ez, pf, this.streetMaps);
-    // 城市天际线：沿整条街两侧每 46m 一栋剪影楼，InstancedMesh 只占 1 个 drawcall。
+    // 街区远楼按立面材质合批，屋顶共用实例几何。
     // 近处交给细节楼，远处只有轮廓 + 雾，街道两头不会再"突然断掉"
-    buildSkyline(this.streetHost(), ex, ez, this.streetMaps.facadeMap, this.streetMaps.facadeRough);
+    buildSkyline(this.streetHost(), ex, ez);
     // 整条街廊的底层地面：一块铺到底，所有建筑/道具都有落脚点，路也不会"突然断掉"
     {
       const ground = new THREE.Shape();
@@ -903,12 +908,8 @@ export default class StationWorld implements GameScene<'stationworld'> {
         // 寺院投影开回来：不投影时殿身、檐口、斗拱全是平光，黄昏下整栋糊成一片白
         lm.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = true; } });
          this.scene.add(lm); if (this.station === 'TYXL') lm.visible = false;
-    // 地标内墙碰撞：从 GLB 墙面网格生成碰撞段（否则内部墙壁可以直接穿过去）
-    try {
-      const segs = !lm.visible ? [] : [...wallSegmentsFromModel(lm), ...wallSegmentsFromTriangles(lm, { maxSegs: 500 })];
-      for (const s of segs) this.collision.addSegment(s.ax, s.az, s.bx, s.bz);
-      if (segs.length) console.warn('[station] 地标墙碰撞:', segs.length, '段');
-    } catch (e) { swallow('station.wallColliders', e); }
+        // XMK rebuilds its courtyard below. Register its visible faces after the cut.
+        if (lm.visible && this.station !== 'XMK') registerWalls(this.collision,lm,{maxY:12});
         this.tuneLandmarkMaterials(lm);
         if (this.station !== 'XMK') this.placeLandmarkGuide();
         // 光孝寺：外挂内装模块（大殿地坪/发光顶棚/展墙）+ 室内灯
@@ -949,7 +950,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
               const dg = new THREE.Group();
               dg.add(doorL.scene.clone(true));
               dg.add(doorR.scene.clone(true));
-              dg.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+              dg.traverse((o) => { o.userData.movingLeaf = true; const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
               lm.add(dg);
               lm.updateMatrixWorld(true);
               (this as any).gxDoors = dg;
@@ -1011,15 +1012,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
             // The public approach ends at the outer mountain gate, not behind the inner hall walls.
             if (bx === 0 && by === -42) this.landmarkDoor = new THREE.Vector3(wx, 0.18, ez - front + 2.6);
             pads.push({ x: wx, z: wz, hw: ((bw + 1.4) * s) / 2, hd: ((bd + 1.4) * s) / 2, y: 0.18 + ph * s });
-            const dw = Math.min(1.7, hw * 0.95);   // 比模型门洞略宽，避免走位卡门框
-            this.collision.addSegment(wx - hw, wz + hd, wx - dw, wz + hd);
-            this.collision.addSegment(wx + dw, wz + hd, wx + hw, wz + hd);
-            // 门洞两侧的短墙向内收 0.15，形成喇叭口，贴着门框走也不会被夹住
-            this.collision.addSegment(wx - dw, wz + hd, wx - dw + 0.2, wz + hd - 0.35);
-            this.collision.addSegment(wx + dw - 0.2, wz + hd - 0.35, wx + dw, wz + hd);
-            this.collision.addSegment(wx - hw, wz - hd, wx + hw, wz - hd);
-            this.collision.addSegment(wx - hw, wz - hd, wx - hw, wz + hd);
-            this.collision.addSegment(wx + hw, wz - hd, wx + hw, wz + hd);
+          }
+          registerWalls(this.collision,lm,{maxY:4.5,minHeight:.65,minLength:.08});
+          const doors = (this as any).gxDoors as THREE.Group | undefined;
+          if (doors) {
+            const box = new THREE.Box3().setFromObject(doors);
+            const z = (box.min.z + box.max.z) / 2;
+            this.templeDoor = this.collision.addSegment(box.min.x,z,box.max.x,z,box.min.y,box.max.y);
           }
           (this as any).xmkPads = pads;
 
@@ -1209,24 +1208,43 @@ export default class StationWorld implements GameScene<'stationworld'> {
       }
       // Shared alpha-tested crowns have a natural silhouette without transparency sorting.
       const foliage = await this.ctx.assets.texture('/assets/textures/surfaces/T_Leaf_Card.png', {wrap:false});
-      addStreetTrees(this.scene, trees, 31, 1.19, foliage);
-      const distance = this.station === 'TYXL' ? 398 : this.station === 'CJC' || this.station === 'XL' ? 170 : 118;
-      const skyline = new THREE.MeshStandardMaterial({
-        color:0xa0a6a5, roughness:0.89, map:await this.ctx.assets.texture('/assets/textures/surfaces/T_Fac_OldRes.png', {repeat:[4,5]})
-      });
-      const ledge = new THREE.MeshStandardMaterial({color:0xbcb5a8,roughness:.88});
-      const ribbon = new THREE.MeshStandardMaterial({color:0x526469,roughness:.42,metalness:.22});
-      for (let i = -5; i <= 5; i++) {
-        const h = 12 + (i*i*7 + 6*i + 43) % 17;
-        const x = kx + i * 23, z = kz - f * (distance + (i%3)*9);
-        this.box(22,h,14,x,h/2,z,skyline,false);
-        this.box(22.6,.36,14.6,x,h,z,ledge,false);
-        for (let y=3.7;y<h-1;y+=3.25) {
-          this.box(22.3,.19,14.32,x,y-.82,z,ledge,false);
-          for (const bay of [-7,0,7]) this.box(5.85,1.36,.09,x+bay,y,z+f*7.03,ribbon,false);
+      addStreetTrees(this.scene, trees, 31, 1.24, foliage, f);
+      if (this.station === 'TYXL') {
+        // Mid-rise podiums frame the plaza, leaving the footpath down the centre open.
+        for (const [offset,depth,height] of [[-19,50,25],[9,64,17],[-4,96,31]]) {
+          const x=kx+offset,z=kz-depth;
+          districtTower(this.scene,'housing',x,z,16,height,13,height,true).castShadow=true;
+          this.collision.addBox(x,z,16,13,0,0,height);
         }
-        this.box(11,1.6,9,x-2,h+0.7,z,skyline,false);
-        this.collision.addBox(x,z,22,14,0,0,h);
+        const avenue: Array<[number,number]> = [];
+        for (const dx of [-7,4,15,26,37,48,59,70,94,105]) {
+          const x=kx+dx,z=kz-16;
+          avenue.push([x,z]);this.collision.addDisc(x,z,.18,0,3.5);
+        }
+        addStreetTrees(this.scene,avenue,77,1.15,foliage);
+      }
+      if (south || this.station === 'DSK' || this.station === 'CJC') {
+        // Add a second residential layer behind the heritage street, away from landmark doors.
+        for (const [offset,depth,h] of [[-33,69,29],[-12,83,31],[9,73,22],[31,86,37]]) {
+          const x=kx+offset,z=kz-f*(depth+(this.station==='CJC'?68:0));
+          districtTower(this.scene,this.station==='DSK' && offset===9?'brick':'housing',x,z,18,h,15,h,true);
+          this.collision.addBox(x,z,18,15,0,0,h);
+        }
+      }
+      if (this.station !== 'TYXL') {
+        const distance = this.station === 'CJC' || this.station === 'XL' ? 170 : 118;
+        const skyline = new THREE.MeshStandardMaterial({
+          color:0xa0a6a5, roughness:0.89, map:await this.ctx.assets.texture('/assets/textures/surfaces/T_Fac_OldRes.png', {repeat:[4,5]})
+        });
+        const ledge = new THREE.MeshStandardMaterial({color:0xbcb5a8,roughness:.88});
+        for (let i = -5; i <= 5; i++) {
+          const h = 12 + (i*i*7 + 6*i + 43) % 17;
+          const x = kx + i * 23, z = kz - f * (distance + (i%3)*9);
+          districtTower(this.scene,this.station === 'DSK' && i%2 ? 'brick' : 'housing',x,z,22,h,14,i+5);
+          this.box(22.6,.36,14.6,x,h,z,ledge,false);
+          this.box(11,1.6,9,x-2,h+0.7,z,skyline,false);
+          this.collision.addBox(x,z,22,14,0,0,h);
+        }
       }
       const paint = (x:number,z:number,w:number,d:number) => {
         const slab = this.box(w, .012, d, x, .233, z, stripe, false);
@@ -1246,19 +1264,13 @@ export default class StationWorld implements GameScene<'stationworld'> {
     {
       const westGround = new THREE.MeshStandardMaterial({ color: 0xb6b1a6, roughness: 0.95 });
       this.box(150, 0.12, 40, ex - 46, 0.06, ez + 26, westGround, false).receiveShadow = true;
-      const m1 = new THREE.MeshStandardMaterial({ color: 0xcac2b2, roughness: 0.9, map: this.streetMaps.facadeMap ?? null });
-      const m2 = new THREE.MeshStandardMaterial({ color: 0xb2ab9c, roughness: 0.9, map: this.streetMaps.facadeMap ?? null });
-      for (const [bx, h, m] of [[ex - 74, 15, m1], [ex - 58, 21, m2], [ex - 42, 13, m1]] as Array<[number, number, THREE.Material]>) {
-        const b = this.box(14, h, 12, bx, h / 2 + 0.12, ez + 26, m, false);
-        b.castShadow = false;
-        this.collision.addBox(b.position.x, b.position.z, 14, 12, 0, 0, h);
+      for (const [bx,h] of [[ex-74,15],[ex-58,21],[ex-42,13]]) {
+        districtTower(this.scene,this.station==='DSK'?'brick':'housing',bx,ez+26,14,h,12,h);
+        this.collision.addBox(bx,ez+26,14,12,0,0,h);
       }
     }
-    // 街西侧远景：六站通用，带立面贴图的体块（3 个 drawcall）
     {
-      const farMat = new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.92, map: this.streetMaps.facadeMap ?? null });
-      const farMat2 = new THREE.MeshStandardMaterial({ color: 0xb9b2a2, roughness: 0.92, map: this.streetMaps.facadeMap ?? null });
-      // Recessed glazing, balcony slabs and end walls on the blocks flanking the entrance.
+      // Foreground masonry, glazing and external shades use a single tinted batch.
       const bays: THREE.Matrix4[] = [], colors: number[] = [];
       const detail = (x:number,y:number,z:number,w:number,h:number,d:number,c:number) => {
         bays.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
@@ -1267,29 +1279,40 @@ export default class StationWorld implements GameScene<'stationworld'> {
       for (const [x,z,h] of [[ex-33,ez-27,14],[ex-50,ez-27,23],[ex-32,ez+29,12],[ex-48,ez+29,20]]) {
         const face = Math.sign(ez-z);
         detail(x,h+.23,z,14.5,.34,12.5,0xc9c3b5);
-        for(let y=2.05;y<h-1;y+=3.08) {
-          detail(x,y-1,z+face*6,14.15,.22,1.1,0xb8b09f);
-          detail(x+7,y-1,z,1.1,.22,12.15,0xb8b09f);
-          for(let j=0;j<5;j++) {
-            const glass = [0x465559,0x637475,0x364448,0x78817e][(j+Math.floor(y))%4];
-            detail(x-5.5+j*2.75,y,z+face*6.05,1.97,1.65,.12,glass);
-            detail(x+7.05,y,z-4.7+j*2.35,.12,1.65,1.58,glass);
-            detail(x+7.14,y,z-4.7+j*2.35,.1,1.68,.08,0xaaa99e);
-          }
+        // Shade the ground floor and break up the side wall with rainwater pipes.
+        const trim = this.station==='DSK' ? 0xbca484 : 0x888b82;
+        const hood = this.station==='XL' ? 0x7a4933 : this.station==='TYXL' ? 0x244252 : 0x435347;
+        for(const dz of [-4,0,4]){
+          detail(x+7.56,2.89,z+dz,1.22,.12,3.85,hood);
+          detail(x+8.15,2.77,z+dz,.065,.19,3.85,hood);
+        }
+        for(const sign of [-1,1]){
+          detail(x+7.09,h/2+.16,z+sign*5.78,.13,h,.12,trim);
+          detail(x+sign*6.7,h/2+.16,z+face*6.06,.13,h,.12,trim);
+        }
+        detail(x-2.4,h+1.09,z-1,4.8,1.65,3.8,0x8b8678);
+        detail(x-2.4,h+1.95,z-1,5.1,.16,4.1,0xb3aa98);
+        const floors = Math.round(h/3.15), step=h/floors;
+        for (let level=1;level<floors;level++) {
+          const y = .12 + step * level;
+          detail(x,y,z+face*6,14.15,.13,.53,0xb8b09f);
+          detail(x+7,y,z,.54,.13,12.15,0xb8b09f);
+          // Projecting balcony recesses, drip edges and condenser housings above the footpath.
+          const dz = level%2 ? -3 : 3;
+          detail(x+7.29,y,z+dz,.72,.16,2.84,0x9a9489);
+          for (const up of [.23,.91]) detail(x+7.6,y+up,z+dz,.055,.058,2.84,0x4c4d47);
+          for (let k=-6;k<=6;k++) detail(x+7.6,y+.49,z+dz+k*.22,.04,.86,.04,0x474843);
+          detail(x-4.9,y+.44,z+face*6.23,.95,.62,.46,0xc4bdb1);
+          for(let k=-2;k<=2;k++) detail(x-4.9,y+.44+k*.087,z+face*6.47,.79,.042,.035,0x5b5e59);
         }
       }
       const windows = new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({roughness:.69}),bays.length);
       bays.forEach((matrix,i)=>{windows.setMatrixAt(i,matrix);windows.setColorAt(i,new THREE.Color(colors[i]));});
       this.scene.add(windows);
-      for (const [bx, h, m] of [[ex - 66, 17, farMat], [ex - 50, 23, farMat2], [ex - 33, 14, farMat]] as Array<[number, number, THREE.Material]>) {
-        const b = this.box(14, h, 12, bx, h / 2 + 0.18, ez - 27, m, false);
-        b.castShadow = false;
-        this.collision.addBox(b.position.x, b.position.z, 14, 12, 0, 0, h);
-      }
-      for (const [bx, h, m] of [[ex - 64, 15, farMat2], [ex - 48, 20, farMat], [ex - 32, 12, farMat2]] as Array<[number, number, THREE.Material]>) {
-        const b = this.box(14, h, 12, bx, h / 2 + 0.18, ez + 29, m, false);
-        b.castShadow = false;
-        this.collision.addBox(b.position.x, b.position.z, 14, 12, 0, 0, h);
+      for (const [dx,h,dz] of [[-66,17,-27],[-50,23,-27],[-33,14,-27],[-64,15,29],[-48,20,29],[-32,12,29]]) {
+        const block = districtTower(this.scene,this.station==='DSK'?'brick':'housing',ex+dx,ez+dz,14,h,12,h);
+        block.castShadow = true;
+        this.collision.addBox(ex+dx,ez+dz,14,12,0,0,h);
       }
     }
     // 站体搬走后留在街心的门架（远看像一块悬空白板）：按位置+颜色精确隐藏
@@ -1314,9 +1337,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     this.landmarkSpec = spec;
     this.addStalls(ex, ez, front);
-    const farStyle = this.station === 'TYXL' ? 'tower' : this.station === 'XL' ? 'industrial' : this.station === 'CJC' || this.station === 'DSK' ? 'old' : this.station === 'LSLY' ? 'setback' : 'mixed';
-    const heightTier = this.station === 'TYXL' ? 'high' : this.station === 'CJC' || this.station === 'DSK' ? 'low' : 'mid';
-    // distant instanced district disabled: its window bands read as floating black squares
+    infillShops(this.scene, this.collision, this.station, ex, ez, front);
     const streetState: StreetState = { signals: this.signals, crossings: this.crossings, traffic: this.traffic };
     const streetLeaves = await this.ctx.assets.texture('/assets/textures/surfaces/T_Leaf_Card.png', {wrap:false});
     buildStreetFurniture(this.streetHost(), ex, ez, rw, sw, pf, streetState, streetLeaves);
@@ -1676,6 +1697,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     const center = W(-96, 200);
     (this as any).xmkPads = [{ x: center.x, z: center.z, hw: 12*s, hd: 21*s, y: floor }];
     this.landmarkDoor = W(-81, 200);
+    registerWalls(this.collision,park,{maxY:floor+1.7,area:{x:guidePos.x,z:guidePos.z,radius:18}});
     this.guideAt = guidePos;
     const guide = new Character(outfitFor('tourist', 417), 7);
     guide.position.copy(guidePos);
@@ -1977,6 +1999,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
   private indoorReturn: THREE.Vector3 | null = null;
   private landmarkDoor: THREE.Vector3 | null = null;
   private guideAt: THREE.Vector3 | null = null;
+  private templeDoor?: import('../core/Collision').Seg;
   private guidePlaced = false;
   private placeLandmarkGuide() {
     // 同一站会在多处调用（分支收尾 + landmarkAt 赋值后），必须幂等：
@@ -2040,7 +2063,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
     }
     if (this.scene.fog instanceof THREE.FogExp2) {
       const eyeHeight = this.ctx.engine.camera.position.y;
-      const streetHaze = 0.003 + 0.0036 * Math.exp(-Math.max(0, eyeHeight) / 28);
+      const streetHaze = (this.station === 'TYXL' ? .0016 : .0024) + 0.0025 * Math.exp(-Math.max(0, eyeHeight) / 28);
       this.scene.fog.density = THREE.MathUtils.lerp(0.005, streetHaze, this.exteriorBlend);
       this.scene.fog.color.copy(this.undergroundFog).lerp(this.streetSky.sun.color, 0.04 * this.exteriorBlend);
       this.scene.fog.color.lerp(this.exteriorFog, this.exteriorBlend);
@@ -2806,6 +2829,7 @@ export default class StationWorld implements GameScene<'stationworld'> {
       // 铰链在门扇自身的节点上：gltf.scene 只是容器，要转到它的子节点才是绕铰链
       const leafOf = (n: THREE.Object3D) => (n.children[0] ?? n) as THREE.Object3D;
       const k0 = leafOf(gd.children[0]); const k1 = leafOf(gd.children[1]);
+      if (this.templeDoor) this.templeDoor.enabled = a < .55;
       if (k0) k0.rotation.y = a;
       if (k1) k1.rotation.y = -a;
     }

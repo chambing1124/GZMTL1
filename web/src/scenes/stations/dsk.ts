@@ -1,3 +1,4 @@
+import { registerWalls } from '../../world/wallColliders';
 import * as THREE from 'three';
 
 /** 两栋洋楼的讲解词（三轮循环） */
@@ -75,13 +76,7 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
           floors: [0.18 + 4.6 * s0, 0.18 + 8.0 * s0],
           stair: { x0: bx + 2.8 * s0, x1: bx + 6.2 * s0, z0: bz + 1.2 * s0, z1: bz - 4.6 * s0, top: 0.18 + 4.6 * s0 },
         });
-        // 外壳碰撞（前墙留门洞）
-        const hw = 7.2 * s0, hd = 6.0 * s0;
-        host.collision.addSegment(bx - hw, bz + hd, bx - 1.2 * s0, bz + hd);
-        host.collision.addSegment(bx + 1.2 * s0, bz + hd, bx + hw, bz + hd);
-        host.collision.addSegment(bx - hw, bz + hd, bx - hw, bz - hd);
-        host.collision.addSegment(bx + hw, bz + hd, bx + hw, bz - hd);
-        host.collision.addSegment(bx - hw, bz - hd, bx + hw, bz - hd);   // 后墙整段
+        registerWalls(host.collision,yl,{minHeight:.42});
         // 室内灯
         const lamp = new THREE.PointLight(0xffe8cd, 12, 16, 1.3);
         lamp.position.set(bx, 0.18 + 2.4, bz);
@@ -171,13 +166,7 @@ export async function buildDongshanVillas(host: DskHost, lx: number, ez: number,
           npcB.traverse((o: THREE.Object3D) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
           host.scene.add(npcB);
         } catch (e) { console.warn('[yl-npcB]', e); }
-        // 外壳碰撞（前墙留门洞）
-        const hwB = 9.0 * s1, hdB = 5.5 * s1;
-        host.collision.addSegment(b2x - hwB, b2z - hdB, b2x - 1.35 * s1, b2z - hdB);
-        host.collision.addSegment(b2x + 1.35 * s1, b2z - hdB, b2x + hwB, b2z - hdB);
-        host.collision.addSegment(b2x - hwB, b2z - hdB, b2x - hwB, b2z + hdB);
-        host.collision.addSegment(b2x + hwB, b2z - hdB, b2x + hwB, b2z + hdB);
-        host.collision.addSegment(b2x - hwB, b2z + hdB, b2x + hwB, b2z + hdB);   // 后墙整段
+        registerWalls(host.collision,yb,{minHeight:.42});
         host.collision.addSegment(b2x + 4.7 * s1, b2z + 3.55 * s1, b2x + 7.0 * s1, b2z + 3.55 * s1);
       } catch (e) { console.warn('[yanglouB]', e); }
 

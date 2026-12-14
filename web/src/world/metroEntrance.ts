@@ -155,6 +155,12 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   }
   box(3.82,.025,.75,-6.7,.301,5.4,dark,false);
 
+  // Glazed guard and stainless mullions around the stair well.
+  for (const side of [-1,1]) {
+    box(.035,.81,3.76,side*3.37,.57,-.55,glass,false);
+    box(.08,.08,3.81,side*3.37,1.015,-.55,steel,false);
+  }
+  box(6.76,.81,.045,0,.57,-2.43,glass,false);
   // ---- 闸机组：参考图里入口内侧一排 4 台
   for (const gx of [-2.1, -0.7, 0.7, 2.1]) {
     box(0.24, 1.02, 1.35, gx, 0.62, -1.35, new THREE.MeshStandardMaterial({ color: 0x9aa2a4, roughness: 0.4, metalness: 0.5 }));
@@ -164,6 +170,15 @@ export function buildMetroEntrance(name: string, en: string): THREE.Group {
   for (const sx of [-1.9, 1.9]) {
     const body = box(1.15, 0.5, WELL_D - 0.3, sx, 0.02, -0.55, new THREE.MeshStandardMaterial({ color: 0xb9c0c2, roughness: 0.35, metalness: 0.6 }), false);
     body.rotation.x = -0.22;
+    for(const side of [-1,1]){
+      const radius=.19;
+      const end=new THREE.Mesh(new THREE.TorusGeometry(radius,.037,6,14,Math.PI),dark);
+      end.rotation.y=Math.PI/2;end.position.set(sx+side*.42,.91,1.2);
+      g.add(end);
+      box(.073,.74,.085,sx+side*.42,.54,1.39,steel,false);
+      box(.087,.065,3.45,sx+side*.42,1.1,-.525,dark,false);
+      box(.014,.05,3.42,sx+side*.469,1.03,-.525,steel,false);
+    }
     for (const dz of [-0.42, 0.42]) box(0.07, 0.85, WELL_D - 0.2, sx + dz, 0.55, -0.55, new THREE.MeshStandardMaterial({ color: 0x23292b, roughness: 0.6 }), false);
   }
 
